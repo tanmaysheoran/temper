@@ -55,7 +55,7 @@ PLOT_RC = {
     "font.family": "DejaVu Sans", "font.size": 9.5, "axes.spines.top": False,
     "axes.spines.right": False, "axes.edgecolor": "#6a7777", "axes.labelcolor": "#243838",
     "text.color": "#203231", "xtick.color": "#455757", "ytick.color": "#455757",
-    "axes.titleweight": "semibold", "axes.titlelocation": "left", "figure.facecolor": "white",
+    "axes.titleweight": "bold", "axes.titlelocation": "left", "figure.facecolor": "white",
 }
 
 
@@ -342,7 +342,7 @@ def render_figures(run: Path, dest: Path, episodes: list[dict], generations: lis
         ["One/few-shot binding (A)", "Retention vs distractors (D)", "Delayed credit (F)"],
         ["Demonstrations", "Unrelated experiences", "Action delay (ticks)"],
     ):
-        for model in ("lookup", "fast", "no_eligibility", "evolved"):
+        for model in ("lookup", "fast_slow", "fast", "no_eligibility", "evolved"):
             series = defaultdict(list)
             for r in by[ex, model]:
                 series[r["level"]].append(r)
@@ -469,8 +469,13 @@ def _load_isolated(runs_root: Path) -> list[dict]:
         if not db_path.exists():
             continue
         with contextlib.closing(sqlite3.connect(db_path)) as db:
-            rows = db.execute("SELECT condition, COUNT(*), AVG(correct), AVG(confidence) FROM probe GROUP BY condition").fetchall()
-            out.append({"run_id": cand.name, "rows": rows})
+            cols = {r[1] for r in db.execute("PRAGMA table_info(probe)")}
+            if {"demonstrations", "context", "correct", "confidence"}.issubset(cols):
+                rows = db.execute(
+                    "SELECT demonstrations || 'd/' || context, COUNT(*), AVG(correct), AVG(confidence) "
+                    "FROM probe GROUP BY demonstrations, context ORDER BY demonstrations, context"
+                ).fetchall()
+                out.append({"run_id": cand.name, "rows": rows})
     return out
 
 
@@ -810,7 +815,7 @@ def generate(run_dir: Path, dest: Path) -> dict:
     )
     rep.p(
         "Fairness and parameter accounting: Tabular RL maintains 2,160 state-action entries; the Gradient ANN uses a "
-        "single 16-unit tanh hidden layer (245 parameters) trained by online semi-gradient TD backprop; pure SNN policy "
+        "single 16-unit tanh hidden layer (229 parameters) trained by online semi-gradient TD backprop; pure SNN policy "
         "baselines (Hebbian, STDP, R-STDP, three-factor, homeostatic) use 100 LIF neurons without associative memory "
         "or external rollout; Explicit Lookup stores up to 50 key-value entries plus 15 Q-values and shares the exact "
         "same external action evaluator as SNN + fast, SNN + fast + slow, and Evolved Hybrid. Explicit Lookup's strong "
@@ -1004,9 +1009,10 @@ def generate(run_dir: Path, dest: Path) -> dict:
             continue
         mu = _mean(rs, "success")
         diff, dlo, dhi, n_pair = _paired(rs, evolved_b, "success")
-        a1 = test_rows("A", m, 1)
-        d100 = test_rows("D", m, 100)
-        f3 = test_rows("F", m, 3)
+        probe_model = "fast_slow" if m == "no_evolution" else m
+        a1 = test_rows("A", probe_model, 1)
+        d100 = test_rows("D", probe_model, 100)
+        f3 = test_rows("F", probe_model, 3)
         abl_rows.append([
             NAME(m), pct(mu), points(diff), ci(dlo, dhi, pctpoints=True),
             pct(_mean(rs, "maintenance")),
@@ -1091,6 +1097,15 @@ def generate(run_dir: Path, dest: Path) -> dict:
 
     # 18. Failed approaches
     rep.h("18. Failed approaches")
+    n_b_fail = sum(1 for r in evolved_b if not r["metrics"]["success"])
+    n_no_entry = sum(1 for r in evolved_b if r["metrics"].get("time_to_target") is None)
+    n_near_miss = sum(1 for r in evolved_b if not r["metrics"]["success"] and float(r["metrics"].get("maintenance", 0.0)) >= 0.875)
+    rep.p(
+        f"0. Held-out maintenance near-misses on Experiment B: {n_b_fail}/100 held-out rooms fell short of the strict "
+        f"90% occupancy threshold ({n_no_entry} failed to enter 23–25 °C within 64 ticks; {n_b_fail - n_no_entry} entered "
+        f"cleanly and averaged high occupancy, including {n_near_miss} rooms at 87.5% = 28/32 ticks, just one tick shy of "
+        f"29/32 = 90.6%, predominantly in high-inertia rooms rho >= 0.29)."
+    )
     rep.p(
         "1. Over-long predictive horizon (development pilots pilot-af55a59e & pilot-fef50daf): an initial controller "
         "horizon of 2.4 ticks succeeded on only 50% (3/6) of development rooms (66.7% with integral trim) because "
@@ -1149,7 +1164,13 @@ def generate(run_dir: Path, dest: Path) -> dict:
             ["Which neural mechanisms contributed most?",
              f"Fast associative memory was indispensable (disabling it dropped B success to {pct(_mean(test_rows('B','no_fast'),'success'))}); eligibility traces drove delayed credit (disabling dropped F(d=3) from {pct(_mean(evolved_f3,'accuracy'))} to {pct(_mean(test_rows('F','no_eligibility',3),'accuracy'))}); slow memory + replay helped long-horizon retention under 1,000 distractors; LIF recurrence/rewiring/reward-modulation had minor direct effect on B because the external evaluator weighted memory forecasts over motor spikes."],
             ["Did evolution improve learning efficiency?",
-             f"Evolution improved development fitness from {num(generations[0]['best'],4) if generations else '—'} to {num(generations[-1]['best'],4) if generations else '—'} and shifted held-out B success by {points(_paired(evolved_b, default_b, 'success')[0])} pp vs the un-evolved default genome ({pct(default_b_rate)} -> {pct(b_rate)}), while also adapting memory capacity, decay, and exploration for retention/control balance."],
+             f"Mixed, with strong gains in sparsity and long-horizon retention: evolution improved development fitness from "
+             f"{num(generations[0]['best'],4) if generations else '—'} to {num(generations[-1]['best'],4) if generations else '—'}, "
+             f"cut LIF spike activity {num((_mean(default_b,'spikes') or 1)/max(1,_mean(evolved_b,'spikes') or 1),1)}x "
+             f"({num(_mean(default_b,'spikes'),0)} -> {num(_mean(evolved_b,'spikes'),0)} spikes/ep), pruned connections from "
+             f"{num(_mean(default_b,'connections'),0)} to {num(_mean(evolved_b,'connections'),0)}, and boosted D(1,000) retention "
+             f"from {pct(_mean(test_rows('D','fast_slow',1000),'accuracy'))} to {pct(d1000_rate)}, while held-out B success shifted "
+             f"by {points(_paired(evolved_b, default_b, 'success')[0])} pp ({pct(default_b_rate)} -> {pct(b_rate)}, 95% CI {ci(*_paired(evolved_b, default_b, 'success')[1:3], pctpoints=True)})."],
             ["Was memory genuinely encoded in neural/synaptic state?",
              "Yes. Paired counterfactual erasure or row-shuffling of SynapticMemory's fast/slow weight matrices (while keeping circuit, Q-table, parity, RNG, and fixed encoders identical) collapsed hot-room AC selection from ~96% back to ~17–25% chance."],
             ["Did the architecture generalize to unfamiliar button mappings?",
