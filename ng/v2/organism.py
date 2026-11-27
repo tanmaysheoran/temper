@@ -439,10 +439,13 @@ class NeuralOrganismV2:
                     self.wm.adapt[e_id] = 0.0
                     self.wm.adapt[i_id] = 0.0
                     if self.wm_bistable[a] < 0.4:
-                        wm_curr[e_id] += 2.5 * self.wm.threshold_base
+                        self.wm.v[e_id] = max(0.0, self.wm.v[e_id])
+                        wm_curr[e_id] += 2.6 * self.wm.threshold_base
                     elif not self.wm.disable_inhibition:
+                        # Shunting inhibition clamps persistent cell back to resting potential (0.0)
                         wm_curr[i_id] += 2.6 * self.wm.threshold_base
-                        wm_curr[e_id] = -2.5 * self.wm.threshold_base
+                        self.wm.v[e_id] = 0.0
+                        wm_curr[e_id] = -0.3 * self.wm.threshold_base
 
             wm_spk = self.wm.step(wm_curr, modulator=mod_da, learn=(dtemp_override is not None))
 
