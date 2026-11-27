@@ -202,6 +202,38 @@ def main(argv: list[str] | None = None) -> Path:
     parser.add_argument("--skip-robustness", action="store_true")
     args = parser.parse_args(argv)
 
+    # Seamless dispatch to NeuroGenesis V2 when config is V2 YAML/JSON or resuming a V2 run!
+    is_v2 = False
+    if args.resume is not None:
+        ck_cfg_path = args.resume.resolve() / "config.json"
+        if ck_cfg_path.exists():
+            raw_c = json.loads(ck_cfg_path.read_text())
+            is_v2 = raw_c.get("version") == "v2"
+    elif args.config is not None:
+        if args.config.suffix.lower() in (".yaml", ".yml"):
+            is_v2 = True
+        elif args.config.exists():
+            raw_c = json.loads(args.config.read_text())
+            is_v2 = raw_c.get("version") == "v2"
+
+    if is_v2:
+        from .v2.runner import run_v2_study
+        overrides = {
+            "population": args.population,
+            "mutation_rate": args.mutation,
+            "max_generations": args.generations,
+            "workers": args.workers,
+            "seed": args.seed,
+            "search_only": True if args.search_only else None,
+        }
+        return run_v2_study(
+            config_path=args.config if args.resume is None else None,
+            resume_dir=args.resume,
+            output_root=args.output,
+            overrides=overrides,
+            skip_report=args.skip_report,
+        )
+
     if args.resume is not None:
         root = args.resume.resolve()
         cfg = json.loads((root / "config.json").read_text())

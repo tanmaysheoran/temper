@@ -3,53 +3,84 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
-<meta name="theme-color" content="#edf1ec"><meta name="description" content="Control a local thermal simulation and inspect the synaptic activity and evolutionary history of NeuroGenesis agents.">
-<title>NeuroGenesis · Research console</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/lab.css"><script src="/app.js" defer></script>
+<meta name="theme-color" content="#edf1ec"><meta name="description" content="NeuroGenesis V2 interactive neural laboratory, spike raster, causal intervention controls, and multi-seed evolutionary archive.">
+<title>NeuroGenesis V2 · Neural Laboratory</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/lab.css"><script src="/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to simulation</a>
 <header class="bar"><div class="bar-in">
-<div class="brand"><img src="/mark.svg" alt="" width="29" height="29">NeuroGenesis</div>
-<nav aria-label="Research workspace"><button class="tab active" id="tab-live" data-view="live" aria-pressed="true">Chamber</button><button class="tab" id="tab-neural" data-view="neural" aria-pressed="false">Neural inspector</button><button class="tab" id="tab-archive" data-view="archive" aria-pressed="false">Run archive</button><a class="tab tab-link" href="/report">Research report</a></nav>
+<div class="brand"><img src="/mark.svg" alt="" width="29" height="29">NeuroGenesis <small id="modeBadge" style="font-weight:600;color:#1d6b52;margin-left:4px">V2</small></div>
+<nav aria-label="Research workspace"><button class="tab active" id="tab-live" data-view="live" aria-pressed="true">Chamber</button><button class="tab" id="tab-neural" data-view="neural" aria-pressed="false">Neural Lab &amp; Interventions</button><button class="tab" id="tab-archive" data-view="archive" aria-pressed="false">Multi-Seed Archive</button><a class="tab tab-link" href="/report/v2">V2 Report</a><a class="tab tab-link" href="/report/v2/progress">Live Progress</a><a class="tab tab-link" href="/report">V1 Baseline</a></nav>
 <span class="machine"><i class="dot"></i>Local simulator</span>
 </div></header>
 <main id="main" tabindex="-1">
-<div class="head"><div><p class="kicker" id="context">Homeostatic control</p><h1 id="title">Thermal chamber</h1></div>
-<div class="tools" id="liveControls"><button id="configure">Parameters</button><button id="step">Single step</button><button id="run" class="primary">Run simulation</button></div></div>
+<div class="head"><div><p class="kicker" id="context">Autonomous Neural Organism</p><h1 id="title">Thermal chamber</h1></div>
+<div class="tools" id="liveControls"><button id="switchMode">Switch V1/V2</button><button id="configure">Parameters</button><button id="step">Single step</button><button id="run" class="primary">Run simulation</button></div></div>
 <p id="message" class="message" role="status" hidden></p>
 <div id="live" class="view" data-enter>
 <div class="screen-grid">
 <section class="panel room"><div class="panel-head"><h2>Room monitor</h2><span class="tag" id="sessionStatus">Connecting</span></div>
 <div class="room-figure"><div class="thermometer"><span>Room temperature</span><strong id="roomTemp">—</strong></div>
-<canvas id="chamber" aria-label="Thermal chamber schematic with air conditioner, heater, light, sound device, buttons and agent"></canvas></div>
+<canvas id="chamber" aria-label="Thermal chamber schematic"></canvas></div>
 <div class="room-footer"><span>Set point <b>24 °C</b></span><span>Target band <b>23–25 °C</b></span></div></section>
-<section class="panel activity"><div class="panel-head"><h2>Spiking circuit</h2><button class="link" id="openInspector">Inspect</button></div>
-<div class="graph-wrap"><canvas id="miniNet" aria-label="Latest spikes and weighted connections between four neuron populations"></canvas></div>
-<div class="stats ribbon"><div><span>Neurons</span><b id="nCells">—</b></div><div><span>Synapses</span><b id="nEdges">—</b></div><div><span>Total spikes</span><b id="nSpikes">—</b></div></div>
+<section class="panel activity"><div class="panel-head"><h2>Spiking circuit</h2><button class="link" id="openInspector">Inspect &amp; Intervene</button></div>
+<div class="graph-wrap"><canvas id="miniNet" aria-label="Latest spikes and weighted connections"></canvas></div>
+<div class="stats ribbon"><div><span>Spiking Cells</span><b id="nCells">—</b></div><div><span>Synapses</span><b id="nEdges">—</b></div><div><span>Total Spikes</span><b id="nSpikes">—</b></div></div>
 </section>
-<section class="panel"><div class="panel-head"><h2>Temperature trajectory</h2><span class="meta" id="traceRange"></span></div><canvas id="trajectory" class="plot" aria-label="Room temperature over recorded simulation steps"></canvas><div class="legend"><span><i class="swatch line"></i>Measured temperature</span><span><i class="swatch band"></i>Target band</span></div></section>
-<section class="panel"><div class="panel-head"><h2>Agent &amp; devices</h2><span class="meta" id="seedText"></span></div>
+<section class="panel"><div class="panel-head"><h2>Temperature trajectory</h2><span class="meta" id="traceRange"></span></div><canvas id="trajectory" class="plot" aria-label="Room temperature trajectory"></canvas><div class="legend"><span><i class="swatch line"></i>Measured temperature</span><span><i class="swatch band"></i>Target band</span></div></section>
+<section class="panel"><div class="panel-head"><h2>Agent, Drives &amp; Neuromodulation</h2><span class="meta" id="seedText"></span></div>
 <div class="readings"><div><span>Last action</span><b id="lastAction">—</b></div><div><span>Intrinsic reward</span><b id="reward">—</b></div></div>
+<div id="v2Bars" style="margin:8px 0;font-size:12px"></div>
 <ul id="devices" class="device-list"></ul>
 </section></div>
 </div>
 <div id="neural" class="view" hidden>
-<section class="panel"><div class="panel-head"><h2>Circuit connectivity</h2><span id="neuralStep" class="meta"></span></div>
-<div class="inspector-graph"><canvas id="network" aria-label="Full live network. Use the numbered inputs below to inspect any neuron or synapse."></canvas></div>
-<div class="legend"><span><i class="swatch excit"></i>Excitatory</span><span><i class="swatch inhib"></i>Inhibitory</span><span><i class="swatch firing"></i>Spike arrival</span><span>Line width scales with |weight|</span></div></section>
 <div class="split">
-<section class="panel"><div class="panel-head"><h2>Neuron</h2><label class="id-input">ID <input id="neuronId" type="number" value="0" min="0" step="1"></label></div><dl class="detail" id="neuronData"></dl></section>
-<section class="panel"><div class="panel-head"><h2>Synapse</h2><label class="id-input">ID <input id="edgeId" type="number" value="0" min="0" step="1"></label></div><dl class="detail" id="edgeData"></dl></section>
+<section class="panel"><div class="panel-head"><h2>Circuit connectivity</h2><span id="neuralStep" class="meta"></span></div>
+<div class="inspector-graph"><canvas id="network" aria-label="Full live network"></canvas></div>
+<div class="legend"><span><i class="swatch excit"></i>Excitatory</span><span><i class="swatch inhib"></i>Inhibitory</span><span><i class="swatch firing"></i>Spike arrival</span></div></section>
+<section class="panel"><div class="panel-head"><h2>Spike Raster &amp; Motor WTA</h2><span class="meta">Latest 48 ticks</span></div>
+<canvas id="rasterCanvas" class="plot" style="height:185px"></canvas>
+<div id="motorBars" style="margin-top:10px;font-size:12px"></div></section>
 </div>
-<section class="panel"><div class="panel-head"><h2>Memory events</h2><span class="meta">Latest 24 steps</span></div><div id="memoryLog" class="log"></div></section>
+<div class="split">
+<section class="panel"><div class="panel-head"><h2>Live Causal Interventions (Cloned Agent)</h2></div>
+<div id="interventionTools" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px">
+<button id="btnResetWM">Reset Working Memory</button>
+<button id="btnEraseFast">Erase Fast Memory</button>
+<label>Room Temp °C <input id="setTempInput" type="number" value="44" step="1" style="width:62px"></label>
+<label>Delay <input id="setDelayInput" type="number" value="0" min="0" max="6" style="width:48px"></label>
+<button id="btnApplyRoom">Apply Room</button>
+<label>Demo Btn <input id="demoActInput" type="number" value="1" min="1" max="5" style="width:46px"></label>
+<label>ΔT <input id="demoDtInput" type="number" value="-1.8" step="0.2" style="width:58px"></label>
+<button id="btnDemo">Demonstrate</button>
+</div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Synapse &amp; Neuron Editor</h2></div>
+<div class="split">
+<div><label class="id-input">Neuron ID <input id="neuronId" type="number" value="0" min="0" step="1"></label><dl class="detail" id="neuronData"></dl></div>
+<div><label class="id-input">Synapse ID <input id="edgeId" type="number" value="0" min="0" step="1"></label><dl class="detail" id="edgeData"></dl></div>
+</div>
+<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center">
+<select id="synPop"><option value="wm">WM</option><option value="sensory">Sensory</option><option value="motor">Motor</option></select>
+<label>Pre <input id="synPre" type="number" value="0" min="0" style="width:52px"></label>
+<label>Post <input id="synPost" type="number" value="1" min="0" style="width:52px"></label>
+<label>W <input id="synWeight" type="number" value="0.5" step="0.1" style="width:60px"></label>
+<button id="btnEditSyn">Set Weight</button>
+</div>
+</section>
+</div>
+<section class="panel"><div class="panel-head"><h2>Memory, Eligibility &amp; Prediction Events</h2><span class="meta">Latest 24 steps</span></div><div id="memoryLog" class="log"></div></section>
 </div>
 <div id="archive" class="view" hidden>
-<section class="panel"><div class="panel-head"><h2>Recorded study</h2><button id="refreshArchive">Refresh archive</button></div>
-<div class="archive-tools"><label>Run<select id="studySelect"></select></label><label>Generation checkpoint<select id="checkpointSelect"></select></label><button id="loadCheckpoint" class="primary">Load agent into room</button></div><p class="notice" id="archiveNotice"></p></section>
-<div class="split"><section class="panel"><div class="panel-head"><h2>Generation fitness</h2></div><canvas id="fitness" class="plot" aria-label="Best, mean and worst fitness for each generation"></canvas><div class="legend"><span><i class="swatch line"></i>Best</span><span><i class="swatch amber"></i>Mean</span><span><i class="swatch slate"></i>Worst</span></div></section>
-<section class="panel"><div class="panel-head"><h2>Population diversity</h2></div><canvas id="diversity" class="plot" aria-label="Genomic diversity over recorded generations"></canvas><div class="legend">Genomic diversity by generation</div></section></div>
-<section class="panel"><div class="panel-head"><h2>Architecture comparison</h2></div><div class="archive-tools"><label>Phase<select id="phaseSelect"></select></label><label>Experiment<select id="experimentSelect"></select></label></div><div class="table-wrap"><table><thead><tr><th>Architecture</th><th>Episodes</th><th>Success rate</th></tr></thead><tbody id="comparisons"></tbody></table></div></section>
-<section class="panel"><div class="panel-head"><h2>Evolutionary search</h2></div><form class="archive-tools" id="searchForm"><label>Population<input name="population" type="number" min="2" max="128" value="32" required></label><label>Mutation rate<input type="number" name="mutation" min="0" max="1" step=".01" value=".20" required></label><label>Generation budget<input type="number" name="generations" min="1" max="200" value="3" required></label><button class="primary">Start search</button></form><p class="notice" id="searchStatus" role="status"></p></section>
+<section class="panel"><div class="panel-head"><h2>Recorded Study &amp; Multi-Seed Checkpoints</h2><button id="refreshArchive">Refresh archive</button></div>
+<div class="archive-tools"><label>Run<select id="studySelect"></select></label><label>Checkpoint<select id="checkpointSelect"></select></label><button id="loadCheckpoint" class="primary">Load cloned agent</button></div><p class="notice" id="archiveNotice"></p></section>
+<div class="split"><section class="panel"><div class="panel-head"><h2>Generation Fitness (Multi-Seed)</h2></div><canvas id="fitness" class="plot"></canvas><div class="legend"><span><i class="swatch line"></i>Best</span><span><i class="swatch amber"></i>Mean</span><span><i class="swatch slate"></i>Worst / Val L1</span></div></section>
+<section class="panel"><div class="panel-head"><h2>Diversity &amp; Architecture Size</h2></div><canvas id="diversity" class="plot"></canvas><div class="legend">Genomic diversity across generations</div></section></div>
+<section class="panel"><div class="panel-head"><h2>Architecture &amp; Baseline Comparison</h2></div><div class="archive-tools"><label>Phase / Regime<select id="phaseSelect"></select></label><label>Experiment<select id="experimentSelect"></select></label></div><div class="table-wrap"><table><thead><tr><th>Architecture</th><th>Episodes</th><th>Success rate</th></tr></thead><tbody id="comparisons"></tbody></table></div></section>
+<section class="panel" id="intvPanel" hidden><div class="panel-head"><h2>V2 Causal Intervention Results</h2></div><div class="table-wrap"><table><thead><tr><th>Intervention</th><th>L1 Success</th><th>ΔL1 (pp)</th><th>L2 1-Shot</th><th>L4 Del+Int</th><th>Spikes</th></tr></thead><tbody id="intvBody"></tbody></table></div></section>
+<section class="panel"><div class="panel-head"><h2>Quick Evolutionary Search</h2></div><form class="archive-tools" id="searchForm"><label>Population<input name="population" type="number" min="2" max="128" value="32" required></label><label>Mutation rate<input type="number" name="mutation" min="0" max="1" step=".01" value=".20" required></label><label>Generation budget<input type="number" name="generations" min="1" max="200" value="3" required></label><button class="primary">Start search</button></form><p class="notice" id="searchStatus" role="status"></p></section>
 </div>
 <footer><span id="sessionId"></span><label class="speed" id="speedControl">Simulation speed <select id="rate"><option value=".5">0.5 steps/s</option><option value="1">1 step/s</option><option value="2" selected>2 steps/s</option><option value="5">5 steps/s</option><option value="10">10 steps/s</option></select></label></footer>
 </main>

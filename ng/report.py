@@ -1216,10 +1216,19 @@ def generate(run_dir: Path, dest: Path) -> dict:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="Path to a study run directory containing study.sqlite")
-    parser.add_argument("--out", type=Path, default=Path("reports"), help="Output directory for report files")
+    parser.add_argument("--out", type=Path, default=None, help="Output directory for report files")
     args = parser.parse_args(argv)
-    generate(args.run, args.out)
-    print(f"Report written to {args.out.resolve()}", flush=True)
+    cfg_p = args.run / "config.json"
+    is_v2 = cfg_p.exists() and json.loads(cfg_p.read_text()).get("version") == "v2"
+    if is_v2:
+        from .v2.report import generate_v2_report
+        dest = args.out or Path("reports/v2")
+        generate_v2_report(args.run, dest)
+        print(f"V2 report written to {dest.resolve()}", flush=True)
+    else:
+        dest = args.out or Path("reports")
+        generate(args.run, dest)
+        print(f"Report written to {dest.resolve()}", flush=True)
 
 
 if __name__ == "__main__":
