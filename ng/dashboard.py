@@ -283,6 +283,40 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, self.server.lab.frame())
             elif path.path == "/api/archive":
                 self.send(200, self.server.lab.archive(parse_qs(path.query).get("run", [None])[0]))
+            elif path.path == "/report" or path.path == "/report/":
+                report_html = self.server.reports / "final_report.html"
+                if not report_html.exists():
+                    self.send(404, {"error": "Report not generated yet"})
+                    return
+                raw = report_html.read_text(encoding="utf-8")
+                bar = (
+                    '<div style="position:sticky;top:0;z-index:10;background:#fbfcf9;border-bottom:1px solid #d6ded5;'
+                    'padding:10px 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font:14px/1.2 system-ui,sans-serif">'
+                    '<a href="/" style="font-weight:700;color:#0c4446;text-decoration:none">&larr; Interactive Dashboard</a>'
+                    '<span style="color:#8a9b95">|</span>'
+                    '<a href="/report/final_report.pdf">Download PDF</a>'
+                    '<a href="/report/final_report.md">Markdown</a>'
+                    '<a href="/report/experiment_summary.csv">Experiment CSV</a>'
+                    '<a href="/report/generation_summary.csv">Generation CSV</a>'
+                    '<a href="/report/best_architecture.json">Best Architecture JSON</a>'
+                    '</div>'
+                )
+                self.send(200, raw.replace("<body>", "<body>" + bar, 1).encode("utf-8"), "text/html; charset=utf-8")
+            elif path.path.startswith("/report/"):
+                rel = path.path[len("/report/"):]
+                target = (self.server.reports / rel).resolve()
+                if not target.is_relative_to(self.server.reports) or not target.is_file():
+                    self.send(404, {"error": "Unknown report artifact"})
+                    return
+                mime = {
+                    ".html": "text/html; charset=utf-8",
+                    ".pdf": "application/pdf",
+                    ".md": "text/markdown; charset=utf-8",
+                    ".csv": "text/csv; charset=utf-8",
+                    ".json": "application/json; charset=utf-8",
+                    ".png": "image/png",
+                }.get(target.suffix.lower(), "application/octet-stream")
+                self.send(200, target.read_bytes(), mime)
             elif path.path in {"/", "/app.js", "/lab.css", "/mark.svg"}:
                 name, mime = {
                     "/": ("index.html", "text/html; charset=utf-8"),
@@ -321,14 +355,18 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--runs", type=Path, default=PROJECT / "runs")
+    parser.add_argument("--reports", type=Path, default=PROJECT / "reports")
     args = parser.parse_args()
     lab = Lab(args.runs, args.seed)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+    with ThreadingHTTPServer((args.host, args.port), Handler) as server:
         server.lab = lab
-        print(f"NeuroGenesis dashboard at http://127.0.0.1:{server.server_port}/", flush=True)
+        server.reports = args.reports.resolve()
+        print(f"NeuroGenesis dashboard at http://{args.host}:{server.server_port}/", flush=True)
+        print(f"NeuroGenesis research report at http://{args.host}:{server.server_port}/report", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
