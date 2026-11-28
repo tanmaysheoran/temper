@@ -1,8 +1,10 @@
-# NeuroGenesis
+# Temper
 
 Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory in a simulated thermal homeostasis room.
 
-## NeuroGenesis v2
+Temper was previously named NeuroGenesis. The write-up of every version is at [lackofabetter.work/experiments/temper](https://lackofabetter.work/experiments/temper/).
+
+## Temper v2
 
 V2 learns what unfamiliar buttons do and chooses actions through a spiking motor circuit. Five evolutionary seeds produced 28,672 candidates. Across the selected agent's locked tests, it recalled the effect after one demonstration in 30/30 trials and regulated temperature successfully in 313/350 rooms. Recall after 1,000 distinct distractors was 3/10.
 

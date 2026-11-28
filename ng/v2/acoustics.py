@@ -199,7 +199,7 @@ WORD_LEXICON: dict[str, tuple[str, ...]] = {
     "talk":  ("T", "AO", "K"),
     "word":  ("W", "ER", "D"),
     "sound": ("S", "AW", "N", "D"),
-    # Grounded NeuroGenesis thermal/world words
+    # Grounded Temper thermal/world words
     "hot":   ("HH", "AA", "T"),
     "cold":  ("K", "OW", "L", "D"),
     "cool":  ("K", "UW", "L"),

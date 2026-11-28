@@ -221,7 +221,7 @@ class Report:
         (self.dest / "final_report.html").write_text(
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>NeuroGenesis | Experimental Research Report</title>'
+            '<title>Temper | Experimental Research Report</title>'
             f'<style>{css}</style></head><body><main>{body}</main></body></html>'
         )
         self._pdf()
@@ -233,7 +233,7 @@ class Report:
                 pdfmetrics.registerFont(TTFont(name, str(fontdir / file)))
         doc = SimpleDocTemplate(
             str(self.dest / "final_report.pdf"), pagesize=A4, leftMargin=40, rightMargin=40,
-            topMargin=40, bottomMargin=42, title="NeuroGenesis | Experimental Research Report",
+            topMargin=40, bottomMargin=42, title="Temper | Experimental Research Report",
         )
 
         def style(name, font, size, leading, **kw):
@@ -284,7 +284,7 @@ class Report:
         def page(canvas, d):
             canvas.setFont("NG", 7.8)
             canvas.setFillColor(colors.HexColor("#637674"))
-            canvas.drawString(40, 20, "NeuroGenesis  /  " + self.run_id)
+            canvas.drawString(40, 20, "Temper  /  " + self.run_id)
             canvas.drawRightString(A4[0] - 40, 20, str(d.page))
 
         doc.build(story, onFirstPage=page, onLaterPages=page)
@@ -638,7 +638,7 @@ def generate(run_dir: Path, dest: Path) -> dict:
 
     # Assemble all 21 required sections.
     rep = Report(dest, run.name)
-    rep.title("NeuroGenesis: Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory")
+    rep.title("Temper: Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory")
 
     # 1. Executive summary
     rep.h("1. Executive summary")
@@ -1199,7 +1199,7 @@ def generate(run_dir: Path, dest: Path) -> dict:
     rep.code(
         "# Run full automated test suite\n"
         ".venv/bin/python -m pytest -q\n\n"
-        "# Run complete NeuroGenesis study from scratch\n"
+        "# Run complete Temper study from scratch\n"
         "OPENBLAS_NUM_THREADS=1 .venv/bin/python -m ng.run --config configs/study.json\n\n"
         "# Resume an interrupted study from its latest generation checkpoint\n"
         f"OPENBLAS_NUM_THREADS=1 .venv/bin/python -m ng.run --resume runs/{run.name}\n\n"

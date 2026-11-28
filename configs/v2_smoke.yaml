@@ -1,4 +1,4 @@
-# NeuroGenesis V2 fast smoke test configuration (~15-30 seconds)
+# Temper V2 fast smoke test configuration (~15-30 seconds)
 version: v2
 run_prefix: v2-smoke
 seed: 2026

@@ -1,4 +1,4 @@
-# NeuroGenesis V2: Evolution of Autonomous Neural Intelligence, Memory, and Continual Learning
+# Temper V2: Evolution of Autonomous Neural Intelligence, Memory, and Continual Learning
 
 **Run Identifier**: `v2-overnight-e04ca71d440a` | **V1 Immutable Baseline**: `study-4a8c692e2fcc4b15bffcb2d2f4025fb3` | **Evaluated Individuals**: `28,672` | **Locked Held-Out Episodes**: `1,100`
 
@@ -25,13 +25,13 @@
 ## 2. Research Hypothesis
 We test whether a modular hybrid artificial neural organism composed of locally plastic spiking and continuous populations—without global backpropagation and without an external Python action ranker—can learn novel causal associations in 1–2 experiences, retain them in persistent synaptic weights, maintain short-term context in spiking recurrent working memory, resolve delayed and interleaved credit assignment via multi-timescale eligibility traces, and autonomously regulate thermal homeostasis across procedurally generated unseen environments.
 
-## 3. NeuroGenesis V1 Reproduction and Audit
+## 3. Temper V1 Reproduction and Audit
 - **Immutable V1 Archive**: `study-4a8c692e2fcc4b15bffcb2d2f4025fb3` (`11` generations, `352` individuals, `8763` episodes, `214.8s`).
 - **Reproduced V1 Results**: Held-out Experiment B success was `79.0%` (vs explicit Lookup `85.0%`), with a `90.6%` spike reduction.
 - **Root Cause of the V1 Fast-Memory-Off Anomaly**: In V1, `no_fast` achieved `100.0%` on Probe A(1) while collapsing to `1.0%` on Experiment B. Direct inspection of V1 NPZ artifacts and controlled re-execution confirmed: mean prediction magnitude was only `0.00419 °C` (confidence `0.00371`), leaked via `slow_weights` and accepted by V1's uncalibrated `1e-8` argmax threshold. Disabling both fast and slow (`amnesia`) dropped Probe A(1) to `15.0%` (chance). V2 fixes this completely via repetition-gated slow semantic evidence and a calibrated recall threshold (`0.08` signal, `0.12` familiarity).
 - **External Shortcuts Removed in V2**: (1) `Hybrid.choose()` Python action forecast/ranking loop; (2) explicit Python `self.parity` toggle tracker; (3) single overwritten `self.pending` tuple; (4) external Python 2-step `obs_next[3]` loop; (5) passive spiking circuit scaled by `0.025`.
 
-## 4. NeuroGenesis V2 Architecture
+## 4. Temper V2 Architecture
 V2 implements an 8-population modular organism (initial 456 units; champion `611` units): `Sensory (16)`, `Recurrent Working Memory (166)`, `Fast Episodic Memory (155)`, `Slow Semantic Memory (122)`, `Predictive (84)`, `Homeostatic/Value (36)`, `Motor WTA (30)`, and `Neuromodulatory (2)`.
 
 ## 5. Mathematical Neuron and Learning Rules
@@ -226,7 +226,7 @@ Confirmed artifact of slow-pathway leakage combined with zero-threshold argmax s
 12. **Did the system develop reusable knowledge?** Inheriting lifetime episodic weights onto fresh randomized rooms scored `0.0%` vs `83.3%` (`arch_only`) and `0.0%` (`arch_plus_semantic_only`), showing that room-specific button mappings hurt transfer unless isolated by context, while architectural learning rules transfer cleanly.
 13. **What prevented further improvement?** Spiking RF precision noise near the 23–25 °C boundary, finite interference capacity under 1,000 distinct distractors, ACh exploration contention during sparse compositional tests, and CPU-only simulation throughput bounds.
 
-## 26. Recommendations for NeuroGenesis V3
+## 26. Recommendations for Temper V3
 1. Replace fixed random conjunctive projections with locally learned sparse autoencoder / predictive-coding dentate-gyrus representations (Oja + k-WTA lateral competition) to push 1,000-distinct-distractor capacity above 95%.
 2. Evolve continuous-time phase/rate spiking populations on GPU/JAX/CUDA to scale evolutionary search to 10,000+ generations and test whether WM bistable toggle microcircuits can emerge de novo from random E/I connectomes without pre-partitioned toggle pools.
 3. Introduce genuine multi-step latent world-model planning via recurrent spiking attractors (JEPA-style energy minimization in latent space) for arbitrary-depth compositional tasks.

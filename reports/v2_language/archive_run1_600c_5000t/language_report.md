@@ -1,4 +1,4 @@
-# NeuroGenesis V2 — Acoustic Language Cortex Experiments (10 Personas)
+# Temper V2 — Acoustic Language Cortex Experiments (10 Personas)
 
 ## 1. Architecture & Anti-Cheating Guarantees
 - **9th Brain Region (`AcousticLanguageCortex`)** added onto the `v2-exp` champion genome (`s4_g00081_i042`):

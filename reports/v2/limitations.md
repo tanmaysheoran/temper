@@ -1,4 +1,4 @@
-# NeuroGenesis V2 — Scientific Limitations & Honest Boundaries
+# Temper V2 — Scientific Limitations & Honest Boundaries
 
 1. **Architectural Scaffolding vs Pure Emergence**: While V2 removes V1's external Python action ranker, `self.parity`, and single-slot `self.pending`, the organism still uses structured inter-module wiring (innate Gaussian sensory receptive fields, dedicated WM bistable E/I toggle micro-pools, conjunctive random projections into fast/slow memory, dendritic compatibility currents, and a generic spike-count motor WTA decoder). These are explicitly documented innate architectural priors, not evolved from an unstructured primordial soup.
 2. **Simulated Ops Are Not Electrical Joules**: All reported spike counts, synaptic operations, and unit counts are software simulation proxies, not physical neuromorphic energy measurements.

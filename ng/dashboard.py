@@ -1,4 +1,4 @@
-"""Interactive NeuroGenesis V1 & V2 research laboratory dashboard and report server."""
+"""Interactive Temper V1 & V2 research laboratory dashboard and report server."""
 from __future__ import annotations
 
 import argparse
@@ -478,7 +478,7 @@ class Lab:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "NeuroGenesis/2"
+    server_version = "Temper/2"
 
     def send(self, code, content, mime="application/json", head_only=False):
         if mime == "application/json":
@@ -575,10 +575,10 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_v2_progress(self, head_only=False):
         import markdown as md_lib
         prog_md = self.server.reports / "v2" / "latest_progress.md"
-        txt = prog_md.read_text(encoding="utf-8") if prog_md.exists() else "# NeuroGenesis V2 Overnight Run\n\nWaiting for first periodic progress snapshot (updates every 30 minutes). Inspect the **Run archive** tab in the dashboard for live per-generation metrics!"
+        txt = prog_md.read_text(encoding="utf-8") if prog_md.exists() else "# Temper V2 Overnight Run\n\nWaiting for first periodic progress snapshot (updates every 30 minutes). Inspect the **Run archive** tab in the dashboard for live per-generation metrics!"
         html = (
             '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30">'
-            '<title>NeuroGenesis V2 Live Progress</title>'
+            '<title>Temper V2 Live Progress</title>'
             '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:24px;background:#fbfcf9;color:#1b2b25}'
             'table{border-collapse:collapse;width:100%}th,td{border:1px solid #d4ddd6;padding:6px 8px}th{background:#eef4ef}</style></head><body>'
             '<div style="margin-bottom:16px"><a href="/">&larr; Live Lab</a> · <a href="/report/v2">V2 Final Report</a> · <a href="/report">V1 Report</a> (auto-refreshes every 30s)</div>'
@@ -626,10 +626,10 @@ def main():
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:
         server.lab = lab
         server.reports = args.reports.resolve()
-        print(f"NeuroGenesis V2 Lab at http://{args.host}:{server.server_port}/", flush=True)
-        print(f"NeuroGenesis V2 Report at http://{args.host}:{server.server_port}/report/v2", flush=True)
-        print(f"NeuroGenesis V2 Live Progress at http://{args.host}:{server.server_port}/report/v2/progress", flush=True)
-        print(f"NeuroGenesis V1 Baseline Report at http://{args.host}:{server.server_port}/report", flush=True)
+        print(f"Temper V2 Lab at http://{args.host}:{server.server_port}/", flush=True)
+        print(f"Temper V2 Report at http://{args.host}:{server.server_port}/report/v2", flush=True)
+        print(f"Temper V2 Live Progress at http://{args.host}:{server.server_port}/report/v2/progress", flush=True)
+        print(f"Temper V1 Baseline Report at http://{args.host}:{server.server_port}/report", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

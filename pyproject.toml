@@ -3,7 +3,7 @@ requires = ["setuptools>=65"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neurogenesis-room"
+name = "temper"
 version = "1.0.0"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26","matplotlib>=3.8","markdown>=3.5","reportlab>=4"]

@@ -1,4 +1,4 @@
-# NeuroGenesis V2 — Reproducibility Manifest
+# Temper V2 — Reproducibility Manifest
 
 - **Run ID**: `v2-overnight-e04ca71d440a`
 - **Git Commit**: `03bad36ff9bacd8d3d9ce1f33863703267903480`

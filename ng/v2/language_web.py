@@ -1,4 +1,4 @@
-"""Lightweight Threading HTTP Server for the NeuroGenesis V2 Acoustic Language Report & Live Lab.
+"""Lightweight Threading HTTP Server for the Temper V2 Acoustic Language Report & Live Lab.
 
 Serves the static report, figures, JSON data, and playable WAV assets from ``reports/v2_language/``
 with HTTP Range support (for browser audio scrubbing), plus live interactive API endpoints backed
@@ -522,7 +522,7 @@ def make_handler(backend: LiveLanguageBackend) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Host NeuroGenesis V2 Acoustic Language Report & Live Lab")
+    parser = argparse.ArgumentParser(description="Host Temper V2 Acoustic Language Report & Live Lab")
     parser.add_argument("--host", type=str, default="0.0.0.0")
     parser.add_argument("--port", type=int, default=4178)
     parser.add_argument("--report-dir", type=str, default="reports/v2_language")
@@ -531,7 +531,7 @@ def main() -> None:
 
     backend = LiveLanguageBackend(Path(args.report_dir), Path(args.ckpt_dir))
     server = ThreadingHTTPServer((args.host, int(args.port)), make_handler(backend))
-    print(f"NeuroGenesis V2 Acoustic Language Lab serving {backend.report_dir} on http://{args.host}:{args.port}")
+    print(f"Temper V2 Acoustic Language Lab serving {backend.report_dir} on http://{args.host}:{args.port}")
     print(f"  Loaded checkpoints: exp1={backend.exp1 is not None}, exp2={backend.exp2 is not None}, exp3={backend.exp3 is not None}")
     try:
         server.serve_forever()

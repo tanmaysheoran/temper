@@ -1,4 +1,4 @@
-# NeuroGenesis V2 — Failure Analysis
+# Temper V2 — Failure Analysis
 
 ## 1. V1 Fast-Memory-Off Anomaly (Audited & Resolved)
 Confirmed artifact of slow-pathway leakage combined with zero-threshold argmax scoring. In V1, ABLATIONS['no_fast'] disabled only `fast=False` while leaving `slow=True`. SynapticMemory.learn() still applied a small direct update (gain = consolidation * (0.5 + 0.5*|tanh(r/20)|) ~ 0.0038) to `slow_weights`, yielding tiny signed predictions (~0.004 deg C, confidence ~0.0038). Because probes._effect() used an uncalibrated threshold of 1e-8 (with no noise or magnitude floor), argmax decoded the exact sign at 100% accuracy in Probe A(1). In Experiment B, however, a 0.004 deg C prediction could not overcome the -0.12 action penalty, collapsing control to 1%. Disabling both fast and slow (`amnesia`) drops Probe A(1) to chance (~25%).

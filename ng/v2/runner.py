@@ -1,4 +1,4 @@
-"""End-to-end NeuroGenesis V2 study runner: Stages 1-7 + periodic progress reports + graceful shutdown."""
+"""End-to-end Temper V2 study runner: Stages 1-7 + periodic progress reports + graceful shutdown."""
 from __future__ import annotations
 
 import argparse
@@ -64,7 +64,7 @@ def write_progress_report(run_dir: Path, elapsed_s: float, states: list[Any]) ->
         })
 
     md = [
-        f"# NeuroGenesis V2 Periodic Progress Report ({ts} UTC)",
+        f"# Temper V2 Periodic Progress Report ({ts} UTC)",
         "",
         f"- **Run ID**: `{run_dir.name}`",
         f"- **Elapsed Wall Time**: `{elapsed_s / 3600.0:.2f} hours` (`{elapsed_s:.0f}s`)",
@@ -442,7 +442,7 @@ def run_v2_study(
     overrides: dict[str, Any] | None = None,
     skip_report: bool = False,
 ) -> Path:
-    """Execute complete NeuroGenesis V2 study (Stages 1-7) with crash-safe resume & graceful signal handling."""
+    """Execute complete Temper V2 study (Stages 1-7) with crash-safe resume & graceful signal handling."""
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("MPLCONFIGDIR", "/tmp/ng-mpl")
@@ -485,7 +485,7 @@ def run_v2_study(
     signal.signal(signal.SIGTERM, _on_signal)
 
     t_start = time.perf_counter()
-    print(f"=== NeuroGenesis V2 Study: {run_dir.name} (PID {os.getpid()}) ===", flush=True)
+    print(f"=== Temper V2 Study: {run_dir.name} (PID {os.getpid()}) ===", flush=True)
 
     # Stage 1: Audit immutable V1 baseline
     v1_audit = audit_v1()
@@ -553,12 +553,12 @@ def run_v2_study(
         db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)", ("total_seconds", dump(total_sec)))
         db.commit()
     append_manifest(run_dir, {"event": "finished", "total_seconds": total_sec})
-    print(f"=== NeuroGenesis V2 Complete: {run_dir} ({total_sec:.1f}s) ===", flush=True)
+    print(f"=== Temper V2 Complete: {run_dir} ({total_sec:.1f}s) ===", flush=True)
     return run_dir
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description="NeuroGenesis V2 runner")
+    p = argparse.ArgumentParser(description="Temper V2 runner")
     p.add_argument("--config", type=Path, default=None)
     p.add_argument("--resume", type=Path, default=None)
     p.add_argument("--output", type=Path, default=ROOT / "runs")

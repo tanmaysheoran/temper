@@ -1,4 +1,4 @@
-"""Comprehensive unit and integration tests for NeuroGenesis V2."""
+"""Comprehensive unit and integration tests for Temper V2."""
 from __future__ import annotations
 
 import json

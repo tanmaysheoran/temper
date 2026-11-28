@@ -1,4 +1,4 @@
-"""All 18 NeuroGenesis V2 baselines for fair cold-start and extended-learning comparison (Section 16)."""
+"""All 18 Temper V2 baselines for fair cold-start and extended-learning comparison (Section 16)."""
 from __future__ import annotations
 
 from typing import Any

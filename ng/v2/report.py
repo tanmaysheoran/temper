@@ -1,4 +1,4 @@
-"""Comprehensive NeuroGenesis V2 Research Report Generator (Section 25).
+"""Comprehensive Temper V2 Research Report Generator (Section 25).
 
 Generates ALL 16 required files + publication-quality figures into `reports/v2/`:
   - final_report.md, final_report.html, final_report.pdf, executive_summary.md
@@ -440,7 +440,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
 
     # Standalone companion markdown files required by Section 25
     exec_md = [
-        "# NeuroGenesis V2 — Executive Summary",
+        "# Temper V2 — Executive Summary",
         "",
         f"- **Run ID**: `{run_dir.name}` | **Individuals Evaluated**: `{len(ind_rows):,}` across `{len(gen_rows):,}` seed-generations (`{len({r['seed_run'] for r in gen_rows})}` independent seeds)",
         f"- **Locked Held-Out Episodes (Champion)**: `{stage6.get('total_held_out_episodes', 0):,}`",
@@ -466,7 +466,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
     (out_dir / "executive_summary.md").write_text("\n".join(exec_md) + "\n", encoding="utf-8")
 
     failure_md = [
-        "# NeuroGenesis V2 — Failure Analysis",
+        "# Temper V2 — Failure Analysis",
         "",
         "## 1. V1 Fast-Memory-Off Anomaly (Audited & Resolved)",
         v1_audit.get("no_fast_anomaly_audit", {}).get("root_cause", ""),
@@ -481,7 +481,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
     (out_dir / "failure_analysis.md").write_text("\n".join(failure_md) + "\n", encoding="utf-8")
 
     repro_md = [
-        "# NeuroGenesis V2 — Reproducibility Manifest",
+        "# Temper V2 — Reproducibility Manifest",
         "",
         f"- **Run ID**: `{run_dir.name}`",
         f"- **Git Commit**: `{sys_info.get('commit')}`",
@@ -502,7 +502,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
     (out_dir / "reproducibility.md").write_text("\n".join(repro_md) + "\n", encoding="utf-8")
 
     limits_md = [
-        "# NeuroGenesis V2 — Scientific Limitations & Honest Boundaries",
+        "# Temper V2 — Scientific Limitations & Honest Boundaries",
         "",
         "1. **Architectural Scaffolding vs Pure Emergence**: While V2 removes V1's external Python action ranker, `self.parity`, and single-slot `self.pending`, the organism still uses structured inter-module wiring (innate Gaussian sensory receptive fields, dedicated WM bistable E/I toggle micro-pools, conjunctive random projections into fast/slow memory, dendritic compatibility currents, and a generic spike-count motor WTA decoder). These are explicitly documented innate architectural priors, not evolved from an unstructured primordial soup.",
         "2. **Simulated Ops Are Not Electrical Joules**: All reported spike counts, synaptic operations, and unit counts are software simulation proxies, not physical neuromorphic energy measurements.",
@@ -532,7 +532,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
     v2_unevo_l1 = base_cold.get("snn_fast_mem", {}).get("L1_success")
 
     md_sections = [
-        "# NeuroGenesis V2: Evolution of Autonomous Neural Intelligence, Memory, and Continual Learning",
+        "# Temper V2: Evolution of Autonomous Neural Intelligence, Memory, and Continual Learning",
         "",
         f"**Run Identifier**: `{run_dir.name}` | **V1 Immutable Baseline**: `{v1_audit.get('v1_run_id')}` | **Evaluated Individuals**: `{len(ind_rows):,}` | **Locked Held-Out Episodes**: `{stage6.get('total_held_out_episodes', 0):,}`",
         "",
@@ -544,13 +544,13 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
         "## 2. Research Hypothesis",
         "We test whether a modular hybrid artificial neural organism composed of locally plastic spiking and continuous populations—without global backpropagation and without an external Python action ranker—can learn novel causal associations in 1–2 experiences, retain them in persistent synaptic weights, maintain short-term context in spiking recurrent working memory, resolve delayed and interleaved credit assignment via multi-timescale eligibility traces, and autonomously regulate thermal homeostasis across procedurally generated unseen environments.",
         "",
-        "## 3. NeuroGenesis V1 Reproduction and Audit",
+        "## 3. Temper V1 Reproduction and Audit",
         f"- **Immutable V1 Archive**: `{v1_audit.get('v1_run_id')}` (`{v1_arch.get('generations')}` generations, `{v1_arch.get('individuals')}` individuals, `{v1_arch.get('episodes')}` episodes, `{v1_arch.get('total_seconds', 0):.1f}s`).",
         f"- **Reproduced V1 Results**: Held-out Experiment B success was `{_fmt_pct(v1_ev_b)}` (vs explicit Lookup `{_fmt_pct(v1_lk_b)}`), with a `{v1_audit.get('reproduction_check', {}).get('v1_archive_spike_reduction_pct', 0):.1f}%` spike reduction.",
         f"- **Root Cause of the V1 Fast-Memory-Off Anomaly**: In V1, `no_fast` achieved `{_fmt_pct(no_fast_v1.get('archive_no_fast_A1_accuracy'))}` on Probe A(1) while collapsing to `{_fmt_pct(no_fast_v1.get('archive_no_fast_B_success'))}` on Experiment B. Direct inspection of V1 NPZ artifacts and controlled re-execution confirmed: mean prediction magnitude was only `{no_fast_v1.get('archive_no_fast_A1_mean_signal_magnitude', 0):.5f} °C` (confidence `{no_fast_v1.get('archive_no_fast_A1_mean_confidence', 0):.5f}`), leaked via `slow_weights` and accepted by V1's uncalibrated `1e-8` argmax threshold. Disabling both fast and slow (`amnesia`) dropped Probe A(1) to `{_fmt_pct(no_fast_v1.get('control_amnesia_fast_and_slow_off_A1_accuracy'))}` (chance). V2 fixes this completely via repetition-gated slow semantic evidence and a calibrated recall threshold (`0.08` signal, `0.12` familiarity).",
         "- **External Shortcuts Removed in V2**: (1) `Hybrid.choose()` Python action forecast/ranking loop; (2) explicit Python `self.parity` toggle tracker; (3) single overwritten `self.pending` tuple; (4) external Python 2-step `obs_next[3]` loop; (5) passive spiking circuit scaled by `0.025`.",
         "",
-        "## 4. NeuroGenesis V2 Architecture",
+        "## 4. Temper V2 Architecture",
         f"V2 implements an 8-population modular organism (initial 456 units; champion `{total_units(champ_g) if champ_g else 456}` units): "
         f"`Sensory ({champ_g.get('n_sensory', 32)})`, `Recurrent Working Memory ({champ_g.get('n_wm', 64)})`, "
         f"`Fast Episodic Memory ({champ_g.get('n_fast', 128)})`, `Slow Semantic Memory ({champ_g.get('n_slow', 128)})`, "
@@ -721,7 +721,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
         f"12. **Did the system develop reusable knowledge?** Inheriting lifetime episodic weights onto fresh randomized rooms scored `{_fmt_pct(inh_map.get('arch_plus_lifetime_weights', {}).get('L1_success'))}` vs `{_fmt_pct(inh_map.get('arch_only', {}).get('L1_success'))}` (`arch_only`) and `{_fmt_pct(inh_map.get('arch_plus_semantic_only', {}).get('L1_success'))}` (`arch_plus_semantic_only`), showing that room-specific button mappings hurt transfer unless isolated by context, while architectural learning rules transfer cleanly.",
         "13. **What prevented further improvement?** Spiking RF precision noise near the 23–25 °C boundary, finite interference capacity under 1,000 distinct distractors, ACh exploration contention during sparse compositional tests, and CPU-only simulation throughput bounds.",
         "",
-        "## 26. Recommendations for NeuroGenesis V3",
+        "## 26. Recommendations for Temper V3",
         "1. Replace fixed random conjunctive projections with locally learned sparse autoencoder / predictive-coding dentate-gyrus representations (Oja + k-WTA lateral competition) to push 1,000-distinct-distractor capacity above 95%.",
         "2. Evolve continuous-time phase/rate spiking populations on GPU/JAX/CUDA to scale evolutionary search to 10,000+ generations and test whether WM bistable toggle microcircuits can emerge de novo from random E/I connectomes without pre-partitioned toggle pools.",
         "3. Introduce genuine multi-step latent world-model planning via recurrent spiking attractors (JEPA-style energy minimization in latent space) for arbitrary-depth compositional tasks.",
@@ -738,7 +738,7 @@ def generate_v2_report(run_dir: Path | str, out_dir: Path | str) -> Path:
             body_html = body_html.replace(f'src="figures/{fpath.name}"', f'src="data:image/png;base64,{b64}"')
     html_doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeuroGenesis V2 Research Report</title>
+<title>Temper V2 Research Report</title>
 <style>
 body{{font:15px/1.6 system-ui,-apple-system,sans-serif;color:#1b2b25;background:#fbfcf9;max-width:1060px;margin:0 auto;padding:28px 24px 64px}}
 h1,h2,h3{{color:#10382e;margin-top:1.6em}} h1{{border-bottom:2px solid #1d6b52;padding-bottom:8px}}

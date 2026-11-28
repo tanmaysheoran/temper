@@ -1,4 +1,4 @@
-"""CLI status monitor for NeuroGenesis V1 and V2 experiment runs: `python -m ng.status runs/RUN_ID`."""
+"""CLI status monitor for Temper V1 and V2 experiment runs: `python -m ng.status runs/RUN_ID`."""
 from __future__ import annotations
 
 import argparse
@@ -75,7 +75,7 @@ def print_status(run_dir: Path) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("run_dir", type=Path, help="Path to a NeuroGenesis run directory")
+    p.add_argument("run_dir", type=Path, help="Path to a Temper run directory")
     args = p.parse_args(argv)
     print_status(args.run_dir)
 

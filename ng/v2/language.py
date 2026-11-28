@@ -1,4 +1,4 @@
-"""NeuroGenesis V2 — 9th Brain Region: Spiking Acoustic Language Cortex.
+"""Temper V2 — 9th Brain Region: Spiking Acoustic Language Cortex.
 
 Implements a tokenizer-free, zero-backpropagation biological auditory-language-vocal circuit:
   1. A1 (Primary Auditory Spiking Cortex):
@@ -90,7 +90,7 @@ def decode_motor_to_articulatory(motor_cmd: np.ndarray) -> np.ndarray:
 
 
 class AcousticLanguageCortex:
-    """9th brain region of NeuroGenesis V2: spiking auditory, lexical, predictive, and vocal motor cortex.
+    """9th brain region of Temper V2: spiking auditory, lexical, predictive, and vocal motor cortex.
 
     Supports three distinct feedback-loop architectures for head-to-head comparison:
       - ``baseline``     : Current V2 DIVA self-hearing + intrinsic self-match only (no correctness loop).

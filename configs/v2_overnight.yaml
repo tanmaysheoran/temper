@@ -1,4 +1,4 @@
-# NeuroGenesis V2 unattended 8-hour overnight research run
+# Temper V2 unattended 8-hour overnight research run
 # 5 independent evolutionary seeds, population 64, max 5,000 gens/seed, fair round-robin compute,
 # early stopping disabled, periodic 30-min progress reports, auto Stage 6 locked eval & Stage 7 report.
 version: v2

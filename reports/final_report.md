@@ -1,4 +1,4 @@
-# NeuroGenesis: Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory
+# Temper: Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory
 
 ## 1. Executive summary
 
@@ -341,7 +341,7 @@ Uncertainty methodology: Experiment B intervals use 4,000-resample cluster boots
 # Run full automated test suite
 .venv/bin/python -m pytest -q
 
-# Run complete NeuroGenesis study from scratch
+# Run complete Temper study from scratch
 OPENBLAS_NUM_THREADS=1 .venv/bin/python -m ng.run --config configs/study.json
 
 # Resume an interrupted study from its latest generation checkpoint

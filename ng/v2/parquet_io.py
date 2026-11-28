@@ -211,7 +211,7 @@ def write_parquet(path: Path | str, rows: list[dict[str, Any]], columns: list[st
     rg_bytes = rg.finish()
 
     # Build Schema
-    schema = [_schema_element("neurogenesis_table", num_children=len(columns))]
+    schema = [_schema_element("temper_table", num_children=len(columns))]
     for c in columns:
         schema.append(_schema_element(c, ptype=col_types[c], rep=_REP_REQUIRED))
 
@@ -221,7 +221,7 @@ def write_parquet(path: Path | str, rows: list[dict[str, Any]], columns: list[st
     fm.write_list(2, _CT_STRUCT, schema)
     fm.write_i64(3, n_rows)
     fm.write_list(4, _CT_STRUCT, [rg_bytes] if columns else [])
-    fm.write_str(6, "NeuroGenesis-V2-ParquetWriter")
+    fm.write_str(6, "Temper-V2-ParquetWriter")
     footer = fm.finish()
 
     buf.extend(footer)

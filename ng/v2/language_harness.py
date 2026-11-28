@@ -1,4 +1,4 @@
-"""Interactive Harness & External Interpretation Layer for NeuroGenesis V2 Acoustic Language.
+"""Interactive Harness & External Interpretation Layer for Temper V2 Acoustic Language.
 
 Strict separation of brain and observer:
   - The neural organism (NeuralOrganismV2 + AcousticLanguageCortex) NEVER receives
@@ -637,13 +637,13 @@ class LanguageHarness:
 
 
 def run_interactive_cli(checkpoint: str | None = None, seed: int = 42) -> None:
-    """Interactive terminal harness for talking to a NeuroGenesis V2 organism."""
+    """Interactive terminal harness for talking to a Temper V2 organism."""
     if checkpoint and Path(checkpoint).exists():
         harness = LanguageHarness.load_checkpoint(checkpoint, seed=seed)
         print(f"Loaded brain checkpoint: {checkpoint}")
     else:
         harness = LanguageHarness(seed=seed)
-        print("Initialized fresh NeuroGenesis V2 + Acoustic Language Cortex organism.")
+        print("Initialized fresh Temper V2 + Acoustic Language Cortex organism.")
 
     print("Commands: type any word/phrase to talk | /predict <letter> [steps] | /letter <A..Z> | /babble | /personas | /persona <name|random> | /wav <path> | /brain | /save <path> | /quit")
     print("-" * 78)
@@ -726,7 +726,7 @@ def run_interactive_cli(checkpoint: str | None = None, seed: int = 42) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Interactive Acoustic Language Harness for NeuroGenesis V2")
+    parser = argparse.ArgumentParser(description="Interactive Acoustic Language Harness for Temper V2")
     parser.add_argument("--checkpoint", type=str, default=None, help="Path to saved brain .npz checkpoint")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

@@ -1,4 +1,4 @@
-"""Long-Run Simulation Suite for NeuroGenesis V2 Acoustic Language Cortex (9th Brain Region).
+"""Long-Run Simulation Suite for Temper V2 Acoustic Language Cortex (9th Brain Region).
 
 Runs two comprehensive, multi-persona acoustic developmental experiments with controls,
 checkpoints, playable 16 kHz WAV audio recordings, figures, and a Markdown scientific report:
@@ -674,7 +674,7 @@ def generate_figures_and_report(exp1: dict[str, Any], exp2: dict[str, Any], out_
 
     # --- Markdown Scientific Report ---
     lines: list[str] = []
-    lines.append("# NeuroGenesis V2 — Acoustic Language Cortex Experiments (10 Personas)")
+    lines.append("# Temper V2 — Acoustic Language Cortex Experiments (10 Personas)")
     lines.append("")
     lines.append("## 1. Architecture & Anti-Cheating Guarantees")
     lines.append("- **9th Brain Region (`AcousticLanguageCortex`)** added onto the `v2-exp` champion genome (`s4_g00081_i042`):")
@@ -762,7 +762,7 @@ def generate_figures_and_report(exp1: dict[str, Any], exp2: dict[str, Any], out_
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run NeuroGenesis V2 Acoustic Language Experiments 1 & 2")
+    parser = argparse.ArgumentParser(description="Run Temper V2 Acoustic Language Experiments 1 & 2")
     parser.add_argument("--exp1-cycles", type=int, default=500)
     parser.add_argument("--exp2-turns", type=int, default=4500)
     parser.add_argument("--seed", type=int, default=2026)

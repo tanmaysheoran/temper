@@ -1,4 +1,4 @@
-# NeuroGenesis V2 Periodic Progress Report (20261128_032755 UTC)
+# Temper V2 Periodic Progress Report (20261128_032755 UTC)
 
 - **Run ID**: `v2-overnight-e04ca71d440a`
 - **Elapsed Wall Time**: `7.13 hours` (`25671s`)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone launcher for the NeuroGenesis V2 Acoustic Language Report & Live Lab server."""
+"""Standalone launcher for the Temper V2 Acoustic Language Report & Live Lab server."""
 from __future__ import annotations
 
 import os

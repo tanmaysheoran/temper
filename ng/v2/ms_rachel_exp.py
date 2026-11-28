@@ -1,4 +1,4 @@
-"""Experiment 3: 60-Minute Real-Audio Immersion (Ms. Rachel) on NeuroGenesis V2.
+"""Experiment 3: 60-Minute Real-Audio Immersion (Ms. Rachel) on Temper V2.
 
 Feeds an actual 60.34-minute real human infant-learning audio recording directly into the
 Run 2 trained brain (``exp2_baby_talk_brain.npz``) with ZERO transcripts, ZERO ASR, ZERO

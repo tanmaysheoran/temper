@@ -1,4 +1,4 @@
-"""NeuroGenesis V2: Modular 8-Population Neural-Native Autonomous Organism.
+"""Temper V2: Modular 8-Population Neural-Native Autonomous Organism.
 
 Populations (Section 4):
   1. Sensory encoding (spiking LIF/AdEx)

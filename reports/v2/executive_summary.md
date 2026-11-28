@@ -1,4 +1,4 @@
-# NeuroGenesis V2 — Executive Summary
+# Temper V2 — Executive Summary
 
 - **Run ID**: `v2-overnight-e04ca71d440a` | **Individuals Evaluated**: `28,672` across `448` seed-generations (`5` independent seeds)
 - **Locked Held-Out Episodes (Champion)**: `1,100`

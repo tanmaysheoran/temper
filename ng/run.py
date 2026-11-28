@@ -1,4 +1,4 @@
-"""End-to-end NeuroGenesis study runner with preflight budgeting and resume support."""
+"""End-to-end Temper study runner with preflight budgeting and resume support."""
 from __future__ import annotations
 
 import argparse
@@ -202,7 +202,7 @@ def main(argv: list[str] | None = None) -> Path:
     parser.add_argument("--skip-robustness", action="store_true")
     args = parser.parse_args(argv)
 
-    # Seamless dispatch to NeuroGenesis V2 when config is V2 YAML/JSON or resuming a V2 run!
+    # Seamless dispatch to Temper V2 when config is V2 YAML/JSON or resuming a V2 run!
     is_v2 = False
     if args.resume is not None:
         ck_cfg_path = args.resume.resolve() / "config.json"
@@ -257,7 +257,7 @@ def main(argv: list[str] | None = None) -> Path:
         free = shutil.disk_usage(args.output).free
         print(f"Preflight: ~{est / 2**20:.1f} MiB estimated; {free / 2**20:.0f} MiB free.", flush=True)
         if est > free:
-            raise OSError("Insufficient free disk space for configured NeuroGenesis study")
+            raise OSError("Insufficient free disk space for configured Temper study")
         tag = "search-" if args.search_only else "study-"
         root = (args.output / (tag + uuid.uuid4().hex)).resolve()
         initialize(root, cfg)

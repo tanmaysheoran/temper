@@ -1,4 +1,4 @@
-"""Unit and integration tests for NeuroGenesis V2 Acoustic Language Cortex (9th brain region)."""
+"""Unit and integration tests for Temper V2 Acoustic Language Cortex (9th brain region)."""
 from __future__ import annotations
 
 import wave

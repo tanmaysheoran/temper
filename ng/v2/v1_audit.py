@@ -1,4 +1,4 @@
-"""Stage 1: Automated audit & reproduction of immutable NeuroGenesis V1 baseline."""
+"""Stage 1: Automated audit & reproduction of immutable Temper V1 baseline."""
 from __future__ import annotations
 
 import json
