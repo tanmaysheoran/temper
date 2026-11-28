@@ -170,8 +170,9 @@ def run_experiment1_alphabet(
         persona_clips.append(synthesize_waveform(artic, speaker=sp, seed=1))
     write_wav(audio_dir / "exp1_10_personas_letter_A.wav", concat_waveforms(persona_clips, gap_ms=220.0))
 
-    eval_points = sorted({0, 10, 25, 50, 100, 175, 250, 350, n_cycles})
-    eval_points = [ep for ep in eval_points if ep <= n_cycles]
+    # Dynamically space evaluation checkpoints cleanly for both short and long horizons
+    base_pts = [0, 10, 25, 50, 100, 200, 350, 600, 1000, 1500, 2000, 2500, 3000, n_cycles]
+    eval_points = sorted({ep for ep in base_pts if ep <= n_cycles})
     trajectory: list[dict[str, Any]] = []
 
     def _record(cycle: int) -> None:
@@ -370,8 +371,8 @@ def run_experiment2_baby_talk(
     ctrl_unexposed = LanguageHarness.load_checkpoint(exp1_ckpt, seed=seed + 30)
     ctrl_unexposed.interpreter.set_vocabulary(list(BABY_VOCAB))
 
-    eval_points = sorted({0, 150, 400, 800, 1500, 2500, 3500, n_turns})
-    eval_points = [t for t in eval_points if t <= n_turns]
+    base_t = [0, 200, 600, 1500, 3000, 5000, 8000, 12000, 16000, 20000, 25000, n_turns]
+    eval_points = sorted({t for t in base_t if t <= n_turns})
     trajectory: list[dict[str, Any]] = []
     stage_wav_clips: dict[str, list[np.ndarray]] = {"early": [], "mid": [], "late": []}
 
@@ -426,13 +427,14 @@ def run_experiment2_baby_talk(
         # 1. Primary Talked-To Baby (interactive caregiver speech + warm social contingency)
         baby.active_persona = persona.name
         t_main = baby.talk_turn(
-            utt, infant_directed=True, social_feedback=True, caregiver_echo=True, learn=True, babble_bursts=2
+            utt, infant_directed=True, social_feedback=True, caregiver_echo=True, learn=True,
+            babble_bursts=2, fast_train=True,
         )
         # Periodic solitary "crib babbling" (no prompt, pure self-practice from internal Slow Memory!)
         if turn % 5 == 0:
-            baby.babble_turn(prompt_recent=False, social_feedback=False, learn=True)
+            baby.babble_turn(prompt_recent=False, social_feedback=False, learn=True, skip_interpret=True)
 
-        # Capture audio timeline clips at Early / Mid / Late stages
+        # Capture audio timeline clips at Early / Mid stages
         if turn in (5, 10, 15, 20, 25):
             stage_wav_clips["early"].append(synthesize_waveform(t_main["reply"]["artic"], seed=turn))
         elif turn in (n_turns // 3, n_turns // 3 + 5, n_turns // 3 + 10, n_turns // 3 + 15):
@@ -441,14 +443,15 @@ def run_experiment2_baby_talk(
         # 2. Intrinsic-Only Baby (same caregiver speech, ZERO parent warmth reward!)
         baby_intrinsic.active_persona = persona.name
         baby_intrinsic.talk_turn(
-            utt, infant_directed=True, social_feedback=False, caregiver_echo=False, learn=True, babble_bursts=2
+            utt, infant_directed=True, social_feedback=False, caregiver_echo=False, learn=True,
+            babble_bursts=2, fast_train=True,
         )
         if turn % 5 == 0:
-            baby_intrinsic.babble_turn(prompt_recent=False, social_feedback=False, learn=True)
+            baby_intrinsic.babble_turn(prompt_recent=False, social_feedback=False, learn=True, skip_interpret=True)
 
         # 3. Unexposed Babble-Only Control (NEVER hears any caregiver speech — only babbles & hears itself!)
-        ctrl_unexposed.babble_turn(prompt_recent=False, social_feedback=False, learn=True)
-        ctrl_unexposed.babble_turn(prompt_recent=False, social_feedback=False, learn=True)
+        ctrl_unexposed.babble_turn(prompt_recent=False, social_feedback=False, learn=True, skip_interpret=True)
+        ctrl_unexposed.babble_turn(prompt_recent=False, social_feedback=False, learn=True, skip_interpret=True)
 
         if turn in eval_points:
             _snapshot(turn)

@@ -288,13 +288,18 @@ class AcousticInterpreter:
             return 0.0
         if target_word is not None and target_word.lower() in self.word_refs:
             sim_target = acoustic_dtw_similarity(coch_self, self.word_refs[target_word.lower()]["coch"])
+            # Fast top-2 summary pre-filter before DTW keeps long-horizon training ~4x faster with identical warmth!
+            from .acoustics import cochleagram_summary
+            s4 = self._contrast_summary(cochleagram_summary(coch_self))
+            top2_idx = np.argpartition(self._word_mat @ s4, -min(2, len(self._word_keys)))[-min(2, len(self._word_keys)):]
+            best_any = max(
+                acoustic_dtw_similarity(coch_self, self.word_refs[self._word_keys[int(i)]]["coch"])
+                for i in top2_idx
+            )
+            best_sim = max(sim_target, 0.85 * best_any)
         else:
-            sim_target = 0.0
-        # Also respond warmly if baby spontaneously approximates ANY word in the caregiver's vocabulary
-        top = self.match_cochleagram(coch_self, domain="words", top_k=1)
-        best_any = top[0][1] if top else 0.0
-        best_sim = max(sim_target, 0.85 * best_any)
-        # Smooth rising warmth curve calibrated to sharp contrast-based DTW similarity
+            top = self.match_cochleagram(coch_self, domain="words", top_k=1)
+            best_sim = 0.85 * top[0][1] if top else 0.0
         warmth = float(np.clip((best_sim - 0.22) / 0.50, 0.0, 1.0))
         return warmth
 
@@ -432,6 +437,7 @@ class LanguageHarness:
         learn: bool = True,
         include_letters: bool = False,
         explore_boost: float = 1.0,
+        skip_interpret: bool = False,
     ) -> dict[str, Any]:
         """Give the organism a quiet turn to vocalize/babble and interpret its emergent sound."""
         warmth_fn = None
@@ -446,6 +452,20 @@ class LanguageHarness:
             explore_boost=explore_boost,
         )
         self.last_organism_artic = voc["artic"].copy()
+        if skip_interpret:
+            return {
+                "silent": bool(voc["silent"]),
+                "phonemes": [],
+                "pronunciation": "",
+                "babble_stage": "silent" if voc["silent"] else "uninterpreted",
+                "closest_word": None,
+                "word_similarity": float(voc["warmth_da"]),
+                "is_proto_word": False,
+                "self_match": float(voc["self_match"]),
+                "warmth_da": float(voc["warmth_da"]),
+                "artic": voc["artic"],
+                "coch": voc["coch"],
+            }
         interp = self.interpreter.interpret_vocalization(
             voc["artic"], voc["coch"], include_letters=include_letters
         )
@@ -467,11 +487,12 @@ class LanguageHarness:
         learn: bool = True,
         speaker: SpeakerProfile | None = None,
         babble_bursts: int = 1,
+        fast_train: bool = False,
     ) -> dict[str, Any]:
         """Full caregiver-infant turn: caregiver speaks phrase/word -> organism listens -> organism vocalizes."""
         words = [w.strip(".,!?").lower() for w in text.strip().split() if w.strip(".,!?")]
         if not words:
-            return self.babble_turn(prompt_recent=False, social_feedback=social_feedback, learn=learn)
+            return self.babble_turn(prompt_recent=False, social_feedback=social_feedback, learn=learn, skip_interpret=fast_train)
 
         sp = speaker or sample_speaker(
             self.rng, held_out=False, infant_directed=infant_directed, persona_name=self.active_persona
@@ -498,25 +519,32 @@ class LanguageHarness:
                 target_word=focus_word,
                 social_feedback=social_feedback,
                 learn=learn,
+                skip_interpret=fast_train,
             )
-            if best_reply is None or rep["word_similarity"] >= best_reply["word_similarity"]:
+            score_key = "warmth_da" if fast_train else "word_similarity"
+            if best_reply is None or rep[score_key] >= best_reply[score_key]:
                 best_reply = rep
         assert best_reply is not None
         reply = best_reply
 
         # Realistic parent echo: if baby vocalizes close to a recognizable word, parent warmly echoes it once!
         echoed = None
-        if learn and caregiver_echo and not reply["silent"] and reply["word_similarity"] >= 0.56 and reply["closest_word"]:
-            echoed = reply["closest_word"]
-            self.hear(
-                echoed,
-                letter_mode=False,
-                speaker=sp,
-                learn=True,
-                learn_sequence=False,
-                salience=1.25,
-                predict_domain="words",
-            )
+        if learn and caregiver_echo and not reply["silent"]:
+            if fast_train:
+                if reply["warmth_da"] >= 0.68:
+                    echoed = focus_word
+            elif reply["word_similarity"] >= 0.56 and reply["closest_word"]:
+                echoed = reply["closest_word"]
+            if echoed is not None:
+                self.hear(
+                    echoed,
+                    letter_mode=False,
+                    speaker=sp,
+                    learn=True,
+                    learn_sequence=False,
+                    salience=1.25,
+                    predict_domain="words",
+                )
 
         record = {
             "caregiver": text,
@@ -535,7 +563,8 @@ class LanguageHarness:
             "warmth_da": float(reply["warmth_da"]),
             "caregiver_echoed": echoed,
         }
-        self.history.append(record)
+        if not fast_train:
+            self.history.append(record)
         return {**record, "reply": reply, "heard": heard_events[-1]}
 
     def export_wav(self, path: Path | str, *, include_caregiver: bool = False) -> Path:

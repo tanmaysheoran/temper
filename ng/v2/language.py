@@ -173,10 +173,11 @@ class AcousticLanguageCortex:
         # Body/somatic grounding weights (links lexical assemblies to organism's Value drives, e.g. hot/cold/comfort)
         self.W_lex_body = np.zeros((self.n_lexicon, self.body_dim), dtype=float)
 
-        # 3. Predictive Sequence Cortex (local delta transitions: assembly -> next assembly & next acoustic repr)
+        # 3. Predictive Sequence Cortex (local delta transitions with metaplastic consolidation)
         self.W_seq_z = np.zeros((self.n_lexicon, self.n_lexicon), dtype=float)
         self.W_seq_aud = np.zeros((self.n_lexicon, AUD_REPR_DIM), dtype=float)
         self.W_seq_coch4 = np.zeros((self.n_lexicon, N_TEMP_POOLS * COCHLEA_BANDS), dtype=float)
+        self.seq_evidence = np.zeros(self.n_lexicon, dtype=float)
         self.W_ctx_z = np.zeros((self.n_lexicon, self.n_lexicon), dtype=float)
         self.W_ctx_aud = np.zeros((self.n_lexicon, AUD_REPR_DIM), dtype=float)
 
@@ -395,11 +396,12 @@ class AcousticLanguageCortex:
             1.35 * onset_c,
             1.40 * meta,
         ])
-        if learn_a1 and not self.disable_plasticity:
+        if learn_a1 and not self.disable_plasticity and self.aud_mean_count < 600:
+            # Critical-period background adaptation: stabilizes once early acoustic baseline is learned
+            # so new domains (e.g. words after alphabets) do not drift the sensory coordinate frame!
             self.aud_mean_count += 1
-            alpha_m = max(0.005, 1.0 / min(200, self.aud_mean_count))
+            alpha_m = max(0.002, 1.0 / min(300, self.aud_mean_count))
             self.aud_mean = (1.0 - alpha_m) * self.aud_mean + alpha_m * repr_raw
-        # Cortical adaptation: subtract slow background mean so distinct phonetic patterns become orthogonal!
         repr_centered = repr_raw - (0.75 * self.aud_mean if self.aud_mean_count >= 5 else 0.0)
         repr_norm = _normalize(repr_centered)
         return repr_norm, coch_4seg, {
@@ -490,13 +492,16 @@ class AcousticLanguageCortex:
                 prev_idx = np.flatnonzero(self.last_z > 1e-6)
                 if prev_idx.size > 0:
                     p_act = self.last_z[prev_idx]
-                    eta_s = self.seq_lr
-                    dz = eta_s * np.outer(p_act, err_z)
-                    da = eta_s * np.outer(p_act, err_aud)
-                    dc = eta_s * np.outer(p_act, err_coch4)
+                    # Metaplastic sequence consolidation: smooths out single-speaker noise over long horizons
+                    # while keeping new transitions fast-learning!
+                    eta_vec = (self.seq_lr / (1.0 + 0.035 * self.seq_evidence[prev_idx])) * p_act
+                    dz = eta_vec[:, None] * err_z[None, :]
+                    da = eta_vec[:, None] * err_aud[None, :]
+                    dc = eta_vec[:, None] * err_coch4[None, :]
                     self.W_seq_z[prev_idx] = np.clip(self.W_seq_z[prev_idx] + dz, -3.0, 3.0)
                     self.W_seq_aud[prev_idx] = np.clip(self.W_seq_aud[prev_idx] + da, -3.0, 3.0)
                     self.W_seq_coch4[prev_idx] = np.clip(self.W_seq_coch4[prev_idx] + dc, 0.0, 3.0)
+                    self.seq_evidence[prev_idx] = np.minimum(120.0, self.seq_evidence[prev_idx] + p_act)
                     self.stats["seq_updates"] += 1
                     self.stats["weight_change"] += float(np.sum(np.abs(dz)) + np.sum(np.abs(da)))
                     self.stats["ops"] += int(prev_idx.size * (self.n_lexicon + AUD_REPR_DIM))
@@ -504,14 +509,15 @@ class AcousticLanguageCortex:
                 ctx_idx = np.flatnonzero(self.wm_trace_z > 0.05)
                 if ctx_idx.size > 0:
                     c_act = _normalize(self.wm_trace_z[ctx_idx])
-                    eta_c = 0.22 * self.seq_lr
+                    eta_c = 0.20 * self.seq_lr / (1.0 + 0.03 * float(np.mean(self.seq_evidence[ctx_idx])))
                     self.W_ctx_z[ctx_idx] = np.clip(self.W_ctx_z[ctx_idx] + eta_c * np.outer(c_act, err_z), -2.0, 2.0)
                     self.W_ctx_aud[ctx_idx] = np.clip(self.W_ctx_aud[ctx_idx] + eta_c * np.outer(c_act, err_aud), -2.0, 2.0)
 
         # 2. Local unsupervised competitive Hebbian/Oja plasticity on signed STG prototypes with metaplasticity
+        # Stronger metaplastic consolidation protects early alphabet assemblies across 20,000+ baby-talk turns!
         acts = z[idx]
         cons = self.stg_consolidation[idx]
-        eff_lr = (self.lex_lr * float(np.clip(salience, 0.4, 2.0))) / (1.0 + 0.30 * cons)
+        eff_lr = (self.lex_lr * float(np.clip(salience, 0.4, 2.0))) / (1.0 + 0.55 * (cons ** 1.25))
         w_cur = self.W_stg_in[idx]
         dw = (eff_lr * acts)[:, None] * (aud_repr[None, :] - w_cur)
         w_new = w_cur + dw
@@ -786,43 +792,69 @@ class AcousticLanguageCortex:
 
         return np.zeros(self.n_lexicon, dtype=float), np.empty(0, dtype=np.int32), np.zeros(AUD_REPR_DIM, dtype=float), 0.0
 
-    def _perturb_vocal_cmd(self, base_cmd: np.ndarray, maturity: float, noise_amp: float) -> np.ndarray:
-        """Anatomically coherent articulatory exploration (LMAN -> RA).
+    def _perturb_vocal_cmd(self, base_cmd: np.ndarray, maturity: float, noise_amp: float, best_sc: float = 0.0) -> np.ndarray:
+        """Anatomically coherent multi-scale articulatory exploration (songbird LMAN -> RA).
 
-        Refines formant targets (F1/F2/F3), consonant closure/place, duration, or syllable count
-        WITHOUT injecting unphysical noise (like adding frication hiss to open vowels!).
+        Early (low best_sc): bold gesture swaps, syllable-count changes, reduplicative babble.
+        Late (high best_sc): shifts strongly toward fine single-parameter formant/place/duration
+        polishing while preserving nasal, vowel, and stop physical synergies!
         """
         cmd = base_cmd.reshape(VOCAL_SLOTS, SLOT_DIM).copy()
+        # Anneal bold macro-swaps down smoothly as the word gets closer to acoustic mastery
+        fine_bias = float(np.clip((best_sc - 0.55) / 0.45, 0.0, 1.0))
+        p_swap = 0.26 * (1.0 - 0.65 * fine_bias)
+        p_redup = p_swap + 0.11 * (1.0 - 0.70 * fine_bias)
+        p_len = p_redup + 0.13 * (1.0 - 0.55 * fine_bias)
+        p_single_param = p_len + 0.28 + 0.35 * fine_bias
+
         mode = float(self.rng.random())
-        if mode < 0.28:
-            # Swap one gesture slot with a fresh anatomically coherent consonant or vowel gesture
+        if mode < p_swap:
             s = int(self.rng.integers(VOCAL_SLOTS))
             is_c = (s % 2 == 0 and self.rng.random() < 0.70) or (s > 1 and self.rng.random() < 0.45)
             cmd[s] = self._sample_single_gesture(is_consonant=is_c)
-        elif mode < 0.40:
-            # Reduplicate first CV syllable onto slots 2-3 (natural baby ma-ma / da-da / ba-ba!)
-            cmd[2] = np.clip(cmd[0] + self.rng.normal(0.0, 0.04, SLOT_DIM), 0.0, 1.0)
-            cmd[3] = np.clip(cmd[1] + self.rng.normal(0.0, 0.05, SLOT_DIM), 0.0, 1.0)
+        elif mode < p_redup:
+            cmd[2] = np.clip(cmd[0] + self.rng.normal(0.0, 0.03, SLOT_DIM), 0.0, 1.0)
+            cmd[3] = np.clip(cmd[1] + self.rng.normal(0.0, 0.04, SLOT_DIM), 0.0, 1.0)
             cmd[2, ARTIC_DIM] = float(self.rng.uniform(0.75, 0.95))
             cmd[3, ARTIC_DIM] = float(self.rng.uniform(0.75, 0.95))
-        elif mode < 0.54:
-            # Open or close a trailing syllable slot cleanly (lets 2-slot grow to 3- or 4-slot words!)
+        elif mode < p_len:
             s = int(self.rng.integers(1, VOCAL_SLOTS))
             if cmd[s, ARTIC_DIM] < 0.34:
                 cmd[s] = self._sample_single_gesture(is_consonant=(s % 2 == 0))
             else:
                 cmd[s, ARTIC_DIM] = 0.08
-        else:
-            # Synergy-preserving fine refinement on 1 active slot!
+        elif mode < p_single_param:
+            # Fine 1-to-2 parameter articulatory polishing on 1 active slot (crucial for long-horizon convergence!)
             active_slots = [s for s in range(VOCAL_SLOTS) if (s == 0 or cmd[s, ARTIC_DIM] >= 0.34)]
             s = int(active_slots[int(self.rng.integers(len(active_slots)))])
-            is_vowel_like = (cmd[s, 0] > 0.80 and cmd[s, 5] < 0.15 and cmd[s, 6] < 0.25)
-            if is_vowel_like:
+            is_vowel = (cmd[s, 0] > 0.80 and cmd[s, 5] < 0.15 and cmd[s, 6] < 0.25)
+            is_nasal = (cmd[s, 6] > 0.50)
+            step = noise_amp * (0.55 if fine_bias > 0.4 else 0.85)
+            if is_vowel:
+                dim = int(self.rng.choice([2, 3, 4, 1, ARTIC_DIM + 1]))
+                cmd[s, dim] += float(self.rng.normal(0.0, step))
+                cmd[s, 5] = float(np.clip(cmd[s, 5], 0.0, 0.04))
+                cmd[s, 6] = float(np.clip(cmd[s, 6], 0.0, 0.05))
+            elif is_nasal:
+                dim = int(self.rng.choice([2, 3, 4, 6, 7, ARTIC_DIM + 1]))
+                cmd[s, dim] += float(self.rng.normal(0.0, step))
+                cmd[s, 5] = float(np.clip(cmd[s, 5], 0.0, 0.05))
+                cmd[s, 0] = float(np.clip(cmd[s, 0], 0.80, 0.96))
+            else:
+                dims = self.rng.choice([0, 2, 3, 4, 5, 6, 7, ARTIC_DIM + 1], size=2, replace=False)
+                for dim in dims:
+                    cmd[s, int(dim)] += float(self.rng.normal(0.0, step))
+        else:
+            # Coordinated multi-feature shift on 1 active slot
+            active_slots = [s for s in range(VOCAL_SLOTS) if (s == 0 or cmd[s, ARTIC_DIM] >= 0.34)]
+            s = int(active_slots[int(self.rng.integers(len(active_slots)))])
+            is_vowel = (cmd[s, 0] > 0.80 and cmd[s, 5] < 0.15 and cmd[s, 6] < 0.25)
+            if is_vowel:
                 for dim in (1, 2, 3, 4, ARTIC_DIM + 1):
                     if self.rng.random() < 0.65:
                         cmd[s, dim] += float(self.rng.normal(0.0, noise_amp))
-                cmd[s, 5] = float(np.clip(cmd[s, 5], 0.0, 0.05))
-                cmd[s, 6] = float(np.clip(cmd[s, 6], 0.0, 0.06))
+                cmd[s, 5] = float(np.clip(cmd[s, 5], 0.0, 0.04))
+                cmd[s, 6] = float(np.clip(cmd[s, 6], 0.0, 0.05))
             else:
                 dims = self.rng.choice([0, 2, 3, 4, 5, 6, 7, ARTIC_DIM + 1], size=3, replace=False)
                 for dim in dims:
@@ -866,11 +898,12 @@ class AcousticLanguageCortex:
             if not learn and self.vocal_motor_conf[lead] < 0.12 and np.any(cal_mask):
                 cal_ids = goal_idx[cal_mask]
                 lead = int(cal_ids[int(np.argmax(goal_z[cal_ids] * self.vocal_best_score[cal_ids]))])
-            base_cmd = 0.82 * self.W_lex_vocal[lead] + 0.18 * (g_w_norm @ self.W_lex_vocal[goal_idx])
+            # Keep mastered specialist motor plans crisp (minimal cross-word smearing!)
+            base_cmd = 0.96 * self.W_lex_vocal[lead] + 0.04 * (g_w_norm @ self.W_lex_vocal[goal_idx])
             best_sc = float(self.vocal_best_score[lead])
             proto_aud = _normalize(g_w_norm @ self.W_lex_aud[goal_idx])
             if float(np.linalg.norm(proto_aud)) > 0.5:
-                target_aud = _normalize(0.75 * proto_aud + 0.25 * _normalize(goal_aud))
+                target_aud = _normalize(0.80 * proto_aud + 0.20 * _normalize(goal_aud))
             else:
                 target_aud = _normalize(goal_aud)
             lead_conf = float(self.vocal_motor_conf[lead])
@@ -883,13 +916,14 @@ class AcousticLanguageCortex:
 
         prior_cmd = self._sample_infant_babble_prior(maturity)
         if has_goal and lead_conf > 0.08:
-            noise_amp = float(np.clip((1.0 - min(0.92, best_sc * 0.85)) * 0.36 * explore_boost, 0.04, 0.32))
+            # Smooth songbird LMAN variability annealing: bold early, crisp fine tuning as best_sc rises
+            noise_amp = float(np.clip((1.05 - min(0.98, best_sc * 0.90)) * 0.32 * explore_boost, 0.035, 0.30))
             if not learn:
-                raw_cmd = np.clip(base_cmd + self.rng.normal(0.0, 0.015, MOTOR_CMD_DIM), 0.0, 1.0)
-            elif self.rng.random() < max(0.04, 0.32 * (1.0 - lead_conf)):
+                raw_cmd = np.clip(base_cmd + self.rng.normal(0.0, 0.010, MOTOR_CMD_DIM), 0.0, 1.0)
+            elif self.rng.random() < max(0.015, 0.26 * (1.0 - lead_conf)):
                 raw_cmd = prior_cmd
             else:
-                raw_cmd = self._perturb_vocal_cmd(base_cmd, maturity, noise_amp)
+                raw_cmd = self._perturb_vocal_cmd(base_cmd, maturity, noise_amp, best_sc=best_sc)
         else:
             raw_cmd = prior_cmd
 
@@ -971,24 +1005,24 @@ class AcousticLanguageCortex:
             if has_goal and lead >= 0:
                 rpe = total_da - float(self.vocal_best_score[lead])
                 if rpe > 0.001 or lead_conf < 0.10:
-                    # Clean consolidation onto the lead specialist (high gain avoids averaging incompatible gestures into mush!)
-                    gain_lead = 0.95 if (lead_conf < 0.10 or rpe > 0.03) else float(np.clip(self.vocal_rl_lr + 2.5 * max(0.0, rpe), 0.72, 0.95))
+                    # Clean ratchet onto the newly discovered higher-scoring motor trajectory
+                    gain_lead = 0.96 if (lead_conf < 0.10 or rpe > 0.015) else float(np.clip(self.vocal_rl_lr + 2.5 * max(0.0, rpe), 0.80, 0.96))
                     self.W_lex_vocal[lead] = (1.0 - gain_lead) * self.W_lex_vocal[lead] + gain_lead * motor_cmd
                     self.vocal_motor_conf[lead] = min(1.0, self.vocal_motor_conf[lead] + 0.22)
                     self.vocal_best_score[lead] = max(self.vocal_best_score[lead], total_da)
-                    # Gently align co-active partner neuron ONLY if it has not mastered a higher-scoring word!
                     top_order = goal_idx[np.argsort(-goal_z[goal_idx])]
                     for u in top_order[1:3]:
                         ui = int(u)
-                        if total_da > float(self.vocal_best_score[ui]) - 0.02:
-                            self.W_lex_vocal[ui] = 0.65 * self.W_lex_vocal[ui] + 0.35 * motor_cmd
+                        if total_da > float(self.vocal_best_score[ui]) + 0.01:
+                            self.W_lex_vocal[ui] = 0.70 * self.W_lex_vocal[ui] + 0.30 * motor_cmd
                             self.vocal_motor_conf[ui] = min(1.0, self.vocal_motor_conf[ui] + 0.08)
                     self.vocal_match_baseline[lead] = 0.70 * self.vocal_match_baseline[lead] + 0.30 * total_da
                     self.spont_salience[lead] = min(10.0, self.spont_salience[lead] + 0.30 * (0.3 + warmth))
                     self.stats["rl_updates"] += 1
                     self.stats["weight_change"] += 0.25
                 else:
-                    self.vocal_best_score[lead] *= 0.9990
+                    # Ultra-slow baseline decay prevents losing mastered vocal plans over long horizons!
+                    self.vocal_best_score[lead] *= 0.99990
 
         return {
             "artic": artic_self,
@@ -1073,6 +1107,7 @@ class AcousticLanguageCortex:
             "W_seq_z": self.W_seq_z.copy(),
             "W_seq_aud": self.W_seq_aud.copy(),
             "W_seq_coch4": self.W_seq_coch4.copy(),
+            "seq_evidence": self.seq_evidence.copy(),
             "W_ctx_z": self.W_ctx_z.copy(),
             "W_ctx_aud": self.W_ctx_aud.copy(),
             "W_voc_proj_in": self.W_voc_proj_in.copy(),
@@ -1108,7 +1143,7 @@ class AcousticLanguageCortex:
                 pop.restore(sub)
         for k in (
             "W_coch_a1", "W_a1_pool", "W_stg_in", "aud_mean", "stg_thresh", "stg_usage", "stg_consolidation",
-            "W_lex_aud", "W_lex_coch4", "W_lex_body", "W_seq_z", "W_seq_aud", "W_seq_coch4", "W_ctx_z", "W_ctx_aud",
+            "W_lex_aud", "W_lex_coch4", "W_lex_body", "W_seq_z", "W_seq_aud", "W_seq_coch4", "seq_evidence", "W_ctx_z", "W_ctx_aud",
             "W_voc_proj_in", "W_voc_proj_out", "W_lex_vocal", "vocal_motor_conf", "vocal_best_score",
             "vocal_match_baseline", "spont_salience", "last_z", "last_aud_repr", "last_coch4", "wm_trace_z",
         ):

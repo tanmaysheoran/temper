@@ -635,12 +635,12 @@
         <div class="kpi">
           <div class="kpi-label">Continual Retention</div>
           <div class="kpi-val warm" id="kpi-e2-ret">—</div>
-          <div class="kpi-sub">Unseen-voice alphabet Top-1 / Top-3 retained after 5,000 baby-talk turns</div>
+          <div class="kpi-sub" id="kpi-e2-ret-sub">Unseen-voice alphabet Top-1 / Top-3 retained after baby-talk turns</div>
         </div>
       </div>
+      <!-- Run Comparison Banner (populated automatically when archive_run1 exists) -->
+      <div class="callout blue" id="run-compare-box" style="display:none; margin-top:20px;"></div>
     </section>
-
-    <!-- Architecture -->
     <section class="block" id="architecture">
       <div class="sec-head">
         <h2>1. Brain Circuit &amp; Strict Observer Boundary</h2>
@@ -1063,11 +1063,30 @@
     }
 
     async function init() {
-      const [exp1, exp2, status] = await Promise.all([
+      const [exp1, exp2, status, r1e1, r1e2] = await Promise.all([
         fetch("exp1_alphabet_results.json").then(r => r.json()),
         fetch("exp2_baby_talk_results.json").then(r => r.json()),
         fetch("/api/status").then(r => r.json()).catch(() => ({ ok: false })),
+        fetch("archive_run1_600c_5000t/exp1_alphabet_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch("archive_run1_600c_5000t/exp2_baby_talk_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
       ]);
+
+      // Show Run 1 vs Long-Horizon Run comparison whenever current run differs from archived Run 1
+      if (r1e1 && r1e2 && (exp1.cycles !== r1e1.cycles || exp2.turns !== r1e2.turns)) {
+        const box = document.getElementById("run-compare-box");
+        box.style.display = "block";
+        const dE1 = ((exp1.final_unseen3.top1 - r1e1.final_unseen3.top1) * 100).toFixed(1);
+        const dE2 = (exp2.final_talked_to.prompted_mean_sim - r1e2.final_talked_to.prompted_mean_sim).toFixed(3);
+        const dSp = (exp2.final_talked_to.spontaneous_mean_sim - r1e2.final_talked_to.spontaneous_mean_sim).toFixed(3);
+        const dRet = ((exp2.alphabet_retention_after_exp2_unseen3.top1 - r1e2.alphabet_retention_after_exp2_unseen3.top1) * 100).toFixed(1);
+        box.innerHTML =
+          `<strong>Long-Horizon Run (${exp1.cycles.toLocaleString()} cycles / ${exp2.turns.toLocaleString()} turns) vs Archived Run 1 (${r1e1.cycles}c / ${r1e2.turns.toLocaleString()}t)</strong>` +
+          `Exp 1 Unseen Top-1: <code>${pct(r1e1.final_unseen3.top1)} → ${pct(exp1.final_unseen3.top1)}</code> (${Number(dE1) >= 0 ? "+" : ""}${dE1} pp) · ` +
+          `Exp 2 Prompted DTW: <code>${fmt(r1e2.final_talked_to.prompted_mean_sim)} → ${fmt(exp2.final_talked_to.prompted_mean_sim)}</code> (${Number(dE2) >= 0 ? "+" : ""}${dE2}) · ` +
+          `Spontaneous DTW: <code>${fmt(r1e2.final_talked_to.spontaneous_mean_sim)} → ${fmt(exp2.final_talked_to.spontaneous_mean_sim)}</code> (${Number(dSp) >= 0 ? "+" : ""}${dSp}) · ` +
+          `Alphabet Retention: <code>${pct(r1e2.alphabet_retention_after_exp2_unseen3.top1)} → ${pct(exp2.alphabet_retention_after_exp2_unseen3.top1)}</code> (${Number(dRet) >= 0 ? "+" : ""}${dRet} pp) · ` +
+          `<a href="archive_run1_600c_5000t/language_report.md" target="_blank" style="color:var(--accent); font-family:var(--mono); font-size:0.78rem;">View Run 1 Archive ↗</a>`;
+      }
 
       // Hero KPIs
       document.getElementById("kpi-e1-unseen").textContent =
@@ -1078,6 +1097,8 @@
         fmt(exp2.final_talked_to.spontaneous_mean_sim);
       document.getElementById("kpi-e2-ret").textContent =
         `${pct(exp2.alphabet_retention_after_exp2_unseen3.top1)} / ${pct(exp2.alphabet_retention_after_exp2_unseen3.top3)}`;
+      document.getElementById("kpi-e2-ret-sub").textContent =
+        `Unseen-voice alphabet Top-1 / Top-3 retained after ${exp2.turns.toLocaleString()} baby-talk turns`;
 
       document.getElementById("exp1-meta").textContent =
         `${exp1.cycles} Cycles · ${exp1.brain_summary.utterances_heard.toLocaleString()} Spoken Letters · ${exp1.elapsed_sec}s`;
@@ -1211,14 +1232,16 @@
         </tr>
       `;
 
-      // Exp 2 Transcript Tabs
+      // Exp 2 Transcript Tabs (dynamically matches any training horizon!)
+      const midSnaps = exp2.trajectory.filter(r => r.turn > 0 && r.turn < exp2.turns);
+      const pickedMid = midSnaps.length <= 4
+        ? midSnaps
+        : [midSnaps[0], midSnaps[Math.floor(midSnaps.length / 3)], midSnaps[Math.floor(2 * midSnaps.length / 3)], midSnaps[midSnaps.length - 1]];
       const tabDefs = [
-        { id: "final", label: "Turn 5,000 (Final Unseen Voices)" },
+        { id: "final", label: `Turn ${exp2.turns.toLocaleString()} (Final Unseen Voices)` },
         { id: "spont", label: "Spontaneous Quiet Speech (Zero Prompt)" },
         { id: "t0", label: "Turn 0 (Initial Cooing)" },
-        { id: "t400", label: "Turn 400" },
-        { id: "t1500", label: "Turn 1,500" },
-        { id: "t3500", label: "Turn 3,500" },
+        ...pickedMid.map(r => ({ id: "t" + r.turn, label: `Turn ${r.turn.toLocaleString()}` })),
       ];
       const tabsEl = document.getElementById("exp2-tabs");
       tabsEl.innerHTML = tabDefs.map((t, i) =>
