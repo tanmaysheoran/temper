@@ -228,6 +228,7 @@ class NeuralOrganismV2:
                 vocal_rl_lr=float(self.g["lang_vocal_rl_lr"]),
                 consolidation_rate=float(self.g["consolidation_rate"]),
                 body_dim=5,
+                feedback_mode=str(self.flags.get("lang_feedback_mode", self.g.get("lang_feedback_mode", "baseline"))),
                 common_spk=common_spk,
                 disable_language=bool(self.flags.get("disable_language", False)),
                 disable_plasticity=no_plast,
@@ -1040,6 +1041,7 @@ class NeuralOrganismV2:
         external_warmth_fn: Any = None,
         learn: bool = True,
         explore_boost: float = 1.0,
+        use_fft_self_cochlea: bool = False,
     ) -> dict[str, Any]:
         """Execute a vocal motor babble/response via the spiking Vocal Motor Cortex + DIVA self-hearing loop."""
         if self.language is None:
@@ -1050,6 +1052,7 @@ class NeuralOrganismV2:
             external_warmth_fn=external_warmth_fn,
             learn=learn,
             explore_boost=explore_boost,
+            use_fft_self_cochlea=use_fft_self_cochlea,
         )
         self.neuromod["DA"] = float(np.clip(res.get("total_da", 0.0), -1.0, 2.0))
         self.mod_activity = np.resize(

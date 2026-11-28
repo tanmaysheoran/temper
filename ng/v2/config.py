@@ -182,6 +182,7 @@ DEFAULT_GENOME_V2: dict[str, Any] = {
     "lang_seq_lr": 0.45,
     "lang_vocal_diva_lr": 0.20,
     "lang_vocal_rl_lr": 0.65,
+    "lang_feedback_mode": "baseline",
 }
 
 # (low, high, kind, log_scale)
@@ -261,6 +262,8 @@ def sanitize_genome_v2(genome: dict[str, Any] | None = None) -> dict[str, Any]:
     out["lang_seq_lr"] = float(np.clip(float(out.get("lang_seq_lr", 0.35)), 0.02, 0.9))
     out["lang_vocal_diva_lr"] = float(np.clip(float(out.get("lang_vocal_diva_lr", 0.22)), 0.01, 0.7))
     out["lang_vocal_rl_lr"] = float(np.clip(float(out.get("lang_vocal_rl_lr", 0.38)), 0.02, 0.9))
+    fm = str(out.get("lang_feedback_mode", "baseline"))
+    out["lang_feedback_mode"] = fm if fm in ("baseline", "positive_da", "dual_pos_neg") else "baseline"
     return out
 
 

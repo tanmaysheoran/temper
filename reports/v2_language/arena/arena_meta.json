@@ -1,0 +1,44 @@
+{
+  "run_id": "arena_20261128_165804",
+  "status": "complete",
+  "started_at": "2026-11-28T16:58:04",
+  "alpha_cycles": 350,
+  "baby_turns": 5000,
+  "voice": {
+    "name": "Sara (proplus-Sara.mp3)",
+    "f0_median_hz": 161.62,
+    "f0_low_hz": 129.03,
+    "f0_high_hz": 213.33,
+    "harmonics": [
+      0.9565,
+      0.4512,
+      0.3039,
+      0.2406,
+      0.1932,
+      0.1553,
+      0.1158,
+      0.0729,
+      0.0457,
+      0.0325,
+      0.0232,
+      0.0182,
+      0.0166,
+      0.0159,
+      0.0174,
+      0.0148,
+      0.0133,
+      0.0125,
+      0.0124,
+      0.0108
+    ],
+    "breathiness": 0.0865,
+    "tract_scale": 1.001,
+    "source_path": "/home/tanmay-dev-server/Documents/experiments/neurogenesis/files/sara_voice_16k.wav"
+  },
+  "brain_ids": [
+    "brain_a_baseline",
+    "brain_b_positive_da",
+    "brain_c_dual_feedback"
+  ],
+  "elapsed_sec": 154.76
+}

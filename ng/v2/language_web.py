@@ -35,6 +35,8 @@ from .acoustics import (
 )
 from .language_experiments import BABY_VOCAB
 from .language_harness import LanguageHarness
+from .parallel_arena import BRAIN_SPECS, update_experiment_log
+from .voice_timbre import get_sara_voice, synthesize_with_voice_timbre
 
 
 def _wav_bytes(audio: np.ndarray, sample_rate: int = 16000) -> bytes:
@@ -57,19 +59,46 @@ class LiveLanguageBackend:
         self.ckpt_dir = ckpt_dir.resolve()
         self.lock = threading.Lock()
         self.rng = np.random.default_rng(4178)
+        self.sara_voice = get_sara_voice()
         self.audio_cache: OrderedDict[str, bytes] = OrderedDict()
-        self.max_cache = 80
+        self.max_cache = 120
 
         exp1_p = self.ckpt_dir / "exp1_alphabet_brain.npz"
         exp2_p = self.ckpt_dir / "exp2_baby_talk_brain.npz"
+        exp3_p = self.ckpt_dir / "exp3_ms_rachel_brain.npz"
 
         self.exp1: LanguageHarness | None = None
         self.exp2: LanguageHarness | None = None
+        self.exp3: LanguageHarness | None = None
+        self.arena_brains: dict[str, LanguageHarness] = {}
+        self.arena_mtimes: dict[str, float] = {}
         if exp1_p.exists():
             self.exp1 = LanguageHarness.load_checkpoint(exp1_p, seed=2026)
         if exp2_p.exists():
             self.exp2 = LanguageHarness.load_checkpoint(exp2_p, seed=2026)
             self.exp2.interpreter.set_vocabulary(list(BABY_VOCAB))
+        if exp3_p.exists():
+            self.exp3 = LanguageHarness.load_checkpoint(exp3_p, seed=2026)
+            self.exp3.interpreter.set_vocabulary(list(BABY_VOCAB))
+        self._reload_arena_brains_locked()
+        # Ensure experiment_log.json always exists with prior runs seeded!
+        update_experiment_log(self.report_dir, arena_results=None)
+
+    def _reload_arena_brains_locked(self) -> None:
+        arena_ckpt_dir = self.ckpt_dir / "arena"
+        if not arena_ckpt_dir.exists():
+            return
+        for spec in BRAIN_SPECS:
+            bid = spec["brain_id"]
+            p = arena_ckpt_dir / f"{bid}.npz"
+            if not p.exists():
+                continue
+            mt = p.stat().st_mtime
+            if bid not in self.arena_brains or self.arena_mtimes.get(bid, 0.0) < mt:
+                h = LanguageHarness.load_checkpoint(p, seed=2026)
+                h.interpreter.set_vocabulary(list(BABY_VOCAB))
+                self.arena_brains[bid] = h
+                self.arena_mtimes[bid] = mt
 
     def _put_audio(self, data: bytes) -> str:
         aid = uuid.uuid4().hex[:12]
@@ -84,16 +113,122 @@ class LiveLanguageBackend:
 
     def status(self) -> dict[str, Any]:
         with self.lock:
+            self._reload_arena_brains_locked()
             return {
                 "ok": True,
+                "voice": self.sara_voice.to_dict(),
                 "exp1_loaded": self.exp1 is not None,
                 "exp2_loaded": self.exp2 is not None,
+                "exp3_loaded": self.exp3 is not None,
+                "arena_loaded": sorted(self.arena_brains.keys()),
                 "exp1_summary": self.exp1.brain_summary() if self.exp1 else None,
                 "exp2_summary": self.exp2.brain_summary() if self.exp2 else None,
+                "exp3_summary": self.exp3.brain_summary() if self.exp3 else None,
                 "personas": [
                     {"name": p.name, "held_out": p.held_out, "prosody_style": p.prosody_style}
                     for p in SPEAKER_PERSONAS
                 ],
+            }
+
+    def arena_live(self) -> dict[str, Any]:
+        arena_dir = self.report_dir / "arena"
+        meta: dict[str, Any] = {"status": "idle", "voice": self.sara_voice.to_dict()}
+        meta_p = arena_dir / "arena_meta.json"
+        if meta_p.exists():
+            try:
+                meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        brains_live: dict[str, Any] = {}
+        for spec in BRAIN_SPECS:
+            bid = spec["brain_id"]
+            lp = arena_dir / f"live_{bid}.json"
+            if lp.exists():
+                try:
+                    snapshot = json.loads(lp.read_text(encoding="utf-8"))
+                    if snapshot["run_id"] == meta.get("run_id"):
+                        brains_live[bid] = snapshot
+                except Exception:
+                    pass
+        with self.lock:
+            self._reload_arena_brains_locked()
+            loaded_ids = sorted(self.arena_brains.keys())
+        return {
+            "meta": meta,
+            "voice": self.sara_voice.to_dict(),
+            "brains": brains_live,
+            "loaded_checkpoints": loaded_ids,
+            "has_final_figure": (self.report_dir / "figures" / "fig6_parallel_3brain_arena.png").exists(),
+        }
+
+    def experiment_log(self) -> list[dict[str, Any]]:
+        lp = self.report_dir / "experiment_log.json"
+        if lp.exists():
+            try:
+                return json.loads(lp.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        return []
+
+    def talk_all_arena(self, text: str, *, persona: str | None = None, learn: bool = False) -> dict[str, Any]:
+        with self.lock:
+            self._reload_arena_brains_locked()
+            if not self.arena_brains:
+                return {"error": "Arena brain checkpoints not ready yet — wait for parallel training to complete."}
+            pname = persona if (persona and persona in PERSONA_BY_NAME) else None
+            sp = sample_speaker(self.rng, persona_name=pname, infant_directed=True)
+            words = [word.strip(".,!?").lower() for word in text.split() if word.strip(".,!?")]
+            if not words:
+                return {"error": "Enter a word or short phrase."}
+            prompt_seed = int(self.rng.integers(2**32))
+            input_rng = np.random.default_rng(prompt_seed)
+            clips = []
+            for word in words:
+                _, artic, _ = synthesize_utterance(word, letter_mode=False, speaker=sp, rng=input_rng)
+                clips.append(synthesize_waveform(artic, speaker=sp, seed=1))
+            care_wav = concat_waveforms(clips, gap_ms=100)
+            care_url = self._put_audio(_wav_bytes(care_wav))
+
+            replies: dict[str, Any] = {}
+            for spec in BRAIN_SPECS:
+                bid = spec["brain_id"]
+                h = self.arena_brains.get(bid)
+                if h is None:
+                    continue
+                res = h.talk_turn(
+                    text,
+                    infant_directed=True,
+                    social_feedback=bool(spec["social_feedback"]),
+                    caregiver_echo=False,
+                    learn=learn,
+                    speaker=sp,
+                    input_rng=np.random.default_rng(prompt_seed),
+                    babble_bursts=1,
+                )
+                org_wav = synthesize_with_voice_timbre(res["reply"]["artic"], voice=self.sara_voice, seed=7)
+                both_wav = concat_waveforms([care_wav, org_wav], gap_ms=200.0)
+                replies[bid] = {
+                    "title": spec["title"],
+                    "feedback_mode": spec["feedback_mode"],
+                    "pronunciation": res["organism_pronunciation"],
+                    "phonemes": res["organism_phonemes"],
+                    "babble_stage": res["babble_stage"],
+                    "closest_word": res["closest_word"],
+                    "word_similarity": round(float(res["word_similarity"]), 4),
+                    "is_proto_word": bool(res["is_proto_word"]),
+                    "familiarity": round(float(res["heard_familiarity"]), 4),
+                    "self_match": round(float(res["self_match"]), 4),
+                    "da_positive": round(float(res["reply"].get("da_positive", 0.0)), 4),
+                    "da_negative": round(float(res["reply"].get("da_negative", 0.0)), 4),
+                    "audio_organism": self._put_audio(_wav_bytes(org_wav)),
+                    "audio_dialogue": self._put_audio(_wav_bytes(both_wav)),
+                }
+            return {
+                "caregiver": text,
+                "persona": sp.name,
+                "audio_caregiver": care_url,
+                "voice": self.sara_voice.name,
+                "replies": replies,
             }
 
     def speak_persona_wav(self, persona: str, text: str, letter_mode: bool = False) -> bytes:
@@ -104,13 +239,19 @@ class LiveLanguageBackend:
             audio = synthesize_waveform(artic, speaker=sp, seed=int(self.rng.integers(1, 10000)))
             return _wav_bytes(audio)
 
-    def talk(self, text: str, *, persona: str | None = None, learn: bool = False, social_feedback: bool = True) -> dict[str, Any]:
+    def _pick_talk_brain(self, model: str = "exp2") -> LanguageHarness | None:
+        if model == "exp3" and self.exp3 is not None:
+            return self.exp3
+        return self.exp2
+
+    def talk(self, text: str, *, persona: str | None = None, learn: bool = False, social_feedback: bool = True, model: str = "exp2") -> dict[str, Any]:
         with self.lock:
-            if self.exp2 is None:
-                return {"error": "exp2_baby_talk_brain.npz checkpoint not loaded"}
+            brain = self._pick_talk_brain(model)
+            if brain is None:
+                return {"error": f"{model} brain checkpoint not loaded"}
             pname = persona if (persona and persona in PERSONA_BY_NAME) else None
-            self.exp2.active_persona = pname
-            res = self.exp2.talk_turn(
+            brain.active_persona = pname
+            res = brain.talk_turn(
                 text,
                 infant_directed=True,
                 social_feedback=social_feedback,
@@ -118,11 +259,12 @@ class LiveLanguageBackend:
                 learn=learn,
                 babble_bursts=1,
             )
-            self.exp2.active_persona = None
+            brain.active_persona = None
 
-            sp = self.exp2.last_caregiver_speaker
-            care_wav = synthesize_waveform(self.exp2.last_caregiver_artic, speaker=sp, seed=1) if self.exp2.last_caregiver_artic is not None else np.zeros(1600, dtype=np.float32)
-            org_wav = synthesize_waveform(res["reply"]["artic"], seed=2)
+            sp = brain.last_caregiver_speaker
+            care_wav = synthesize_waveform(brain.last_caregiver_artic, speaker=sp, seed=1) if brain.last_caregiver_artic is not None else np.zeros(1600, dtype=np.float32)
+            # Organism speaks through Sara's distinctive hardcoded voice timbre!
+            org_wav = synthesize_with_voice_timbre(res["reply"]["artic"], voice=self.sara_voice, seed=2)
             both_wav = concat_waveforms([care_wav, org_wav], gap_ms=220.0)
 
             care_url = self._put_audio(_wav_bytes(care_wav))
@@ -130,6 +272,7 @@ class LiveLanguageBackend:
             both_url = self._put_audio(_wav_bytes(both_wav))
 
             return {
+                "model": model,
                 "caregiver": text,
                 "persona": res["persona"],
                 "pronunciation": res["organism_pronunciation"],
@@ -151,14 +294,16 @@ class LiveLanguageBackend:
                 "learned": bool(learn),
             }
 
-    def babble(self) -> dict[str, Any]:
+    def babble(self, model: str = "exp2") -> dict[str, Any]:
         with self.lock:
-            if self.exp2 is None:
-                return {"error": "exp2_baby_talk_brain.npz checkpoint not loaded"}
-            rep = self.exp2.babble_turn(prompt_recent=False, social_feedback=False, learn=False)
-            org_wav = synthesize_waveform(rep["artic"], seed=int(self.rng.integers(1, 10000)))
+            brain = self._pick_talk_brain(model)
+            if brain is None:
+                return {"error": f"{model} brain checkpoint not loaded"}
+            rep = brain.babble_turn(prompt_recent=False, social_feedback=False, learn=False)
+            org_wav = synthesize_with_voice_timbre(rep["artic"], voice=self.sara_voice, seed=int(self.rng.integers(1, 10000)))
             org_url = self._put_audio(_wav_bytes(org_wav))
             return {
+                "model": model,
                 "pronunciation": rep["pronunciation"],
                 "phonemes": rep["phonemes"],
                 "babble_stage": rep["babble_stage"],
@@ -172,7 +317,12 @@ class LiveLanguageBackend:
 
     def predict(self, letter: str, *, persona: str | None = None, steps: int = 5, model: str = "exp1") -> dict[str, Any]:
         with self.lock:
-            harness = self.exp1 if (model == "exp1" and self.exp1 is not None) else self.exp2
+            if model == "exp3" and self.exp3 is not None:
+                harness = self.exp3
+            elif model == "exp1" and self.exp1 is not None:
+                harness = self.exp1
+            else:
+                harness = self.exp2
             if harness is None:
                 return {"error": "No brain checkpoint loaded"}
             ch = "".join(c for c in letter.upper() if c.isalpha())[:1] or "A"
@@ -257,6 +407,14 @@ def make_handler(backend: LiveLanguageBackend) -> type[BaseHTTPRequestHandler]:
                 self._send_json(backend.status())
                 return
 
+            if path == "/api/arena/live":
+                self._send_json(backend.arena_live())
+                return
+
+            if path == "/api/experiment_log":
+                self._send_json({"entries": backend.experiment_log()})
+                return
+
             if path == "/api/speak_persona":
                 qs = parse_qs(parsed.query)
                 persona = qs.get("persona", ["maya_motherese"])[0]
@@ -325,12 +483,26 @@ def make_handler(backend: LiveLanguageBackend) -> type[BaseHTTPRequestHandler]:
                     persona=payload.get("persona"),
                     learn=bool(payload.get("learn", False)),
                     social_feedback=bool(payload.get("social_feedback", True)),
+                    model=str(payload.get("model", "exp2")),
                 )
                 self._send_json(res)
                 return
 
             if path == "/api/babble":
-                self._send_json(backend.babble())
+                self._send_json(backend.babble(model=str(payload.get("model", "exp2"))))
+                return
+
+            if path == "/api/arena/talk_all":
+                text = str(payload.get("text", "")).strip()[:80]
+                if not text:
+                    self._send_json({"error": "text is required"}, status=400)
+                    return
+                res = backend.talk_all_arena(
+                    text,
+                    persona=payload.get("persona"),
+                    learn=bool(payload.get("learn", False)),
+                )
+                self._send_json(res)
                 return
 
             if path == "/api/predict":
@@ -360,7 +532,7 @@ def main() -> None:
     backend = LiveLanguageBackend(Path(args.report_dir), Path(args.ckpt_dir))
     server = ThreadingHTTPServer((args.host, int(args.port)), make_handler(backend))
     print(f"NeuroGenesis V2 Acoustic Language Lab serving {backend.report_dir} on http://{args.host}:{args.port}")
-    print(f"  Loaded checkpoints: exp1={backend.exp1 is not None}, exp2={backend.exp2 is not None}")
+    print(f"  Loaded checkpoints: exp1={backend.exp1 is not None}, exp2={backend.exp2 is not None}, exp3={backend.exp3 is not None}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

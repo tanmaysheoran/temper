@@ -6,3 +6,7 @@ reports/*.png
 reports/*.pdf
 reports/*.html
 reports/*.csv
+
+# Local source media (third-party recordings, not redistributable) and trained weights
+files/
+checkpoints/

@@ -584,6 +584,15 @@
       .kpi-grid { grid-template-columns: 1fr; }
       main { padding: 24px 14px 64px; }
     }
+    #arena { scroll-margin-top: 6rem; }
+    #arena td, #arena th { font-variant-numeric: tabular-nums; }
+    #arena .arena-reference { margin: 14px 0; }
+    #arena summary { width: fit-content; cursor: pointer; color: var(--accent); }
+    #arena details p { margin: 8px 0; }
+    #arena audio { max-width: 100%; }
+    #arena .card { min-width: 0; }
+    #arena button:disabled { opacity: 0.55; cursor: default; }
+    #arena .table-wrap { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -594,10 +603,12 @@
         <span class="brand-tag">9th Region · Acoustic Language</span>
       </a>
       <nav class="navlinks">
+        <a href="#arena">Three-brain arena</a>
         <a href="#architecture">Architecture</a>
         <a href="#personas">10 Personas</a>
         <a href="#exp1">Exp 1: Alphabet</a>
         <a href="#exp2">Exp 2: Baby Talk</a>
+        <a href="#exp3">Exp 3: Ms. Rachel (60m)</a>
         <a href="#audio">Audio Archive</a>
         <a href="#playground" class="cta-link">Live Brain Lab</a>
         <a href="#assets">Raw Assets</a>
@@ -640,6 +651,45 @@
       </div>
       <!-- Run Comparison Banner (populated automatically when archive_run1 exists) -->
       <div class="callout blue" id="run-compare-box" style="display:none; margin-top:20px;"></div>
+    </section>
+    <section class="block" id="arena" aria-labelledby="arena-title">
+      <div class="sec-head">
+        <h2 id="arena-title">Three-brain feedback arena</h2>
+        <span class="sec-meta" id="arena-status" role="status">Loading experiment…</span>
+      </div>
+      <p class="note">Three V2 brains hear the same alphabet and word curriculum. All have 320 lexicon units.
+        The baseline learns from hearing itself. The other two also receive a caregiver signal when their reply
+        acoustically matches the prompted word. The dual-feedback brain receives a negative signal on a miss.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Architecture</th><th>Training progress</th><th>Exact prompts</th>
+            <th>Positive signals</th><th>Negative signals</th><th>Alphabet top-1</th><th>Sample</th></tr></thead>
+          <tbody id="arena-rows"></tbody>
+        </table>
+      </div>
+      <details class="arena-reference">
+        <summary>Sara voice reference and scoring</summary>
+        <p class="note" id="arena-voice">Loading voice profile…</p>
+        <audio controls preload="none" aria-label="Sara reference recording" src="audio/sara_reference_voice.wav"></audio>
+        <p class="note">An exact prompt match means the prompted word is the interpreter’s closest acoustic match and clears
+          its proto-word threshold. The evaluation covers 12 words spoken by three held-out personas. Alphabet top-1 measures
+          next-letter accuracy on those personas, with a second measurement after word training.</p>
+      </details>
+      <p id="arena-assets" hidden><a href="arena_report.md">Comparison report</a> ·
+        <a href="figures/fig6_parallel_3brain_arena.png">Training curves</a> · <a href="arena_results.json">Full results (JSON)</a></p>
+      <h3>Compare replies to one prompt</h3>
+      <form id="arena-form" class="form-row">
+        <label for="arena-prompt">Caregiver prompt</label>
+        <input id="arena-prompt" type="text" value="mama" maxlength="80" required>
+        <button id="arena-submit" class="primary" disabled>Ask all three brains</button>
+      </form>
+      <p id="arena-talk-status" class="note" role="status"></p>
+      <div class="recite-grid" id="arena-replies"></div>
+      <h3>Experiment history</h3>
+      <div class="table-wrap">
+        <table><thead><tr><th>Run</th><th>Training</th><th>Prompted similarity</th><th>Alphabet retention</th><th>Dialogue</th></tr></thead>
+          <tbody id="arena-history"></tbody></table>
+      </div>
     </section>
     <section class="block" id="architecture">
       <div class="sec-head">
@@ -867,9 +917,87 @@
       <div class="callout">
         <strong>Scientific Honesty &amp; Current Limitations</strong>
         Without backpropagation, purely local trial-and-error in a continuous 40-D vocal tract reaches <em>variegated toddler babbling and rough early proto-words</em>
-        (<code>sim ~ 0.49–0.56</code>: e.g., <code>"ndl"</code> for <em>no</em>, <code>"vuhvuh"</code> for <em>dada</em>, <code>"bluhlbuh"</code> for <em>mama/baba</em>,
-        <code>"thhuhahuhthh"</code> for <em>hot</em>) rather than crisp adult articulation. Continual learning across 5,000 baby-talk turns also caused partial
-        alphabet forgetting (unseen-voice Top-1 <code>56.0% → 32.0%</code>, Top-3 <code>73.0% → 44.7%</code> — still 8.4× above chance).
+        (<code>sim ~ 0.49–0.63</code>) rather than crisp adult articulation. Continual learning across baby-talk turns also introduces a plasticity-stability trade-off against Exp 1 alphabets (improved dramatically in Run 2 via critical-period adaptation).
+      </div>
+    </section>
+
+    <!-- Experiment 3: 60-Min Real Audio Ms. Rachel -->
+    <section class="block" id="exp3" style="display:none;">
+      <div class="sec-head">
+        <h2>5. Experiment 3 — 60-Minute Real-Audio Immersion (Ms. Rachel)</h2>
+        <span class="sec-meta" id="exp3-meta">60.34 Min Real Human Audio · Zero Transcripts · Intrinsic Only</span>
+      </div>
+      <p class="note">
+        The Run 2 trained brain listened chronologically to an entire <strong>60.34-minute real human infant-learning audio recording (Ms. Rachel)</strong> —
+        decoded to 16 kHz PCM, segmented purely by acoustic energy pauses, and streamed through a calibrated 24-band FFT Mel Cochlea.
+        During Ms. Rachel's natural response pauses, the brain babbled back and heard its own synthesized voice through the <strong>exact same FFT ear</strong>
+        with zero transcripts, zero ASR, and zero parent-warmth oracle.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric (Evaluated on Held-Out Real Ms. Rachel Clips + Retention Suites)</th>
+              <th class="num">Before (Run 2)</th>
+              <th class="num">After 60m Ms. Rachel</th>
+              <th class="num">Unexposed Control</th>
+            </tr>
+          </thead>
+          <tbody id="exp3-summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px;">
+        <figure class="plate">
+          <img src="figures/fig5_exp3_ms_rachel.png" alt="Experiment 3 60-Min Ms. Rachel Real Audio Immersion" class="zoomable" />
+          <figcaption>
+            <span>60-minute real-audio familiarity &amp; STG recruitment, vocal matching vs unexposed control, real Ms. Rachel vs brain FFT cochleagram, and Before/After transfer &amp; retention.</span>
+            <a href="figures/fig5_exp3_ms_rachel.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Real Ms. Rachel Audio ↔ Brain Vocal Reply Recordings</h3>
+      <div class="audio-grid" id="exp3-audio-grid">
+        <div class="audio-card">
+          <h4>Early Dialogue (Min 0–5) <a class="btn mini" href="audio/exp3_ms_rachel_early_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Alternating real Ms. Rachel speech snippets from the start of the video followed directly by the brain's vocal reply.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_early_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Mid Dialogue (~Min 30) <a class="btn mini" href="audio/exp3_ms_rachel_mid_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Alternating real Ms. Rachel clips halfway through the 1-hour recording followed by the brain's reply.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_mid_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Late Dialogue (Min 55–60) <a class="btn mini" href="audio/exp3_ms_rachel_late_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Real Ms. Rachel clips near the end of the 1-hour immersion followed immediately by the brain's vocal response.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_late_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Spontaneous Speech — After 60m <a class="btn mini" href="audio/exp3_ms_rachel_spontaneous_after.wav" download>WAV ↓</a></h4>
+          <p>Unprompted quiet-time vocalizations after 1 hour of Ms. Rachel (compare against <a href="audio/exp3_ms_rachel_spontaneous_before.wav" target="_blank">before WAV</a>).</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_spontaneous_after.wav"></audio>
+        </div>
+      </div>
+
+      <h3>Verbatim Replies to Held-Out Real Ms. Rachel Clips (After 60 Minutes)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Timestamp</th>
+              <th class="num">Familiarity</th>
+              <th>Brain Vocal Reply</th>
+              <th>Phonemes</th>
+              <th>Stage</th>
+              <th class="num">Self-Match</th>
+              <th class="num">Real DTW</th>
+            </tr>
+          </thead>
+          <tbody id="exp3-samples-tbody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -933,6 +1061,10 @@
         <div id="panel-talk">
           <div class="form-row">
             <input type="text" id="talk-input" value="mama" placeholder="Type a word or short phrase (e.g. mama, hot, no, hi baby)…" />
+            <select id="talk-model">
+              <option value="exp2">Exp 2 Baby-Talk Brain (Run 2 · 20k turns)</option>
+              <option value="exp3">Exp 3 Post-Ms. Rachel Brain (+60m Real Audio)</option>
+            </select>
             <select id="talk-persona"></select>
             <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:5px;">
               <input type="checkbox" id="talk-learn" /> Live plastic learning
@@ -973,8 +1105,9 @@
             <select id="pred-letter" style="width:90px; font-family:var(--mono); font-weight:700;"></select>
             <select id="pred-persona"></select>
             <select id="pred-model">
-              <option value="exp1">Exp 1 Alphabet Brain (600 cycles)</option>
-              <option value="exp2">Exp 2 Post-Baby-Talk Brain (Retention)</option>
+              <option value="exp1">Exp 1 Alphabet Brain (2,000 cycles)</option>
+              <option value="exp2">Exp 2 Post-Baby-Talk Brain (20k turns)</option>
+              <option value="exp3">Exp 3 Post-Ms. Rachel Brain (+60m Real Audio)</option>
             </select>
             <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:6px;">
               Steps <input type="number" id="pred-steps" value="5" min="1" max="8" style="width:62px;" />
@@ -1063,9 +1196,10 @@
     }
 
     async function init() {
-      const [exp1, exp2, status, r1e1, r1e2] = await Promise.all([
+      const [exp1, exp2, exp3, status, r1e1, r1e2] = await Promise.all([
         fetch("exp1_alphabet_results.json").then(r => r.json()),
         fetch("exp2_baby_talk_results.json").then(r => r.json()),
+        fetch("exp3_ms_rachel_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
         fetch("/api/status").then(r => r.json()).catch(() => ({ ok: false })),
         fetch("archive_run1_600c_5000t/exp1_alphabet_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
         fetch("archive_run1_600c_5000t/exp2_baby_talk_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
@@ -1295,10 +1429,73 @@
         renderTranscript(btn.getAttribute("data-tab"));
       });
 
+      // Exp 3: Ms. Rachel 60-Min Real Audio Section (auto-shown when results exist)
+      if (exp3) {
+        document.getElementById("exp3").style.display = "block";
+        document.getElementById("exp3-meta").textContent =
+          `${exp3.audio_duration_min} Min Real Audio · ${exp3.utterances_heard_ms_rachel.toLocaleString()} Utterances · ${exp3.vocal_turns_ms_rachel.toLocaleString()} Intrinsic Vocal Turns · ${exp3.elapsed_sec}s`;
+        const b = exp3.before, a = exp3.after;
+        document.getElementById("exp3-summary-tbody").innerHTML = `
+          <tr class="highlight">
+            <td><strong>Held-Out Real Ms. Rachel Familiarity</strong></td>
+            <td class="num">${fmt(b.real_audio.mean_familiarity)}</td>
+            <td class="num">${fmt(a.real_audio.mean_familiarity)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_familiarity)}</td>
+          </tr>
+          <tr>
+            <td>Held-Out Real Ms. Rachel Surprise (NE)</td>
+            <td class="num">${fmt(b.real_audio.mean_surprise_ne)}</td>
+            <td class="num">${fmt(a.real_audio.mean_surprise_ne)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_surprise_ne)}</td>
+          </tr>
+          <tr class="highlight-green">
+            <td><strong>Real-Voice Intrinsic Vocal Self-Match</strong></td>
+            <td class="num">${fmt(b.real_audio.mean_intrinsic_self_match)}</td>
+            <td class="num">${fmt(a.real_audio.mean_intrinsic_self_match)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_intrinsic_self_match)}</td>
+          </tr>
+          <tr>
+            <td>Real-to-Real Acoustic DTW Similarity</td>
+            <td class="num">${fmt(b.real_audio.mean_real_dtw_sim)}</td>
+            <td class="num">${fmt(a.real_audio.mean_real_dtw_sim)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_real_dtw_sim)}</td>
+          </tr>
+          <tr>
+            <td>Consolidated STG Units (of 320)</td>
+            <td class="num">${exp3.units_before}</td>
+            <td class="num">${exp3.units_after} (+${exp3.units_after - exp3.units_before})</td>
+            <td class="num">${exp3.units_before}</td>
+          </tr>
+          <tr>
+            <td>Run 2 12-Word Prompted / Spontaneous DTW Retention</td>
+            <td class="num">${fmt(b.baby12_prompted_sim)} / ${fmt(b.baby12_spontaneous_sim)}</td>
+            <td class="num">${fmt(a.baby12_prompted_sim)} / ${fmt(a.baby12_spontaneous_sim)}</td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td>Exp 1 Alphabet Retention (Unseen 3 Top-1 / Top-3)</td>
+            <td class="num">${pct(b.alphabet_unseen3_top1)} / ${pct(b.alphabet_unseen3_top3)}</td>
+            <td class="num">${pct(a.alphabet_unseen3_top1)} / ${pct(a.alphabet_unseen3_top3)}</td>
+            <td class="num">—</td>
+          </tr>
+        `;
+        document.getElementById("exp3-samples-tbody").innerHTML = a.real_audio.samples.map(s => `
+          <tr>
+            <td class="num">${s.timestamp_sec.toFixed(1)}s</td>
+            <td class="num">${fmt(s.familiarity)}</td>
+            <td><strong>"${esc(s.pronunciation)}"</strong></td>
+            <td><code>${esc(s.phonemes.join(" ") || "—")}</code></td>
+            <td>${stageBadge(s.stage)}</td>
+            <td class="num">${fmt(s.real_self_match)}</td>
+            <td class="num">${fmt(s.real_dtw_sim)}</td>
+          </tr>
+        `).join("");
+      }
+
       // Live Playground Setup
       const statusEl = document.getElementById("live-status");
       statusEl.textContent = status.ok
-        ? `Live API Ready · Exp1=${status.exp1_loaded ? "loaded" : "off"} · Exp2=${status.exp2_loaded ? "loaded" : "off"}`
+        ? `Live API Ready · Exp1=${status.exp1_loaded ? "on" : "off"} · Exp2=${status.exp2_loaded ? "on" : "off"} · Exp3=${status.exp3_loaded ? "on" : "off"}`
         : "Static mode (API unavailable)";
 
       const personaOpts = [
@@ -1337,6 +1534,7 @@
         const text = document.getElementById("talk-input").value.trim();
         if (!text) return;
         const persona = document.getElementById("talk-persona").value || null;
+        const model = document.getElementById("talk-model").value || "exp2";
         const learn = document.getElementById("talk-learn").checked;
         const btn = document.getElementById("btn-talk");
         btn.disabled = true;
@@ -1344,13 +1542,13 @@
           const res = await fetch("/api/talk", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, persona, learn, social_feedback: true }),
+            body: JSON.stringify({ text, persona, learn, social_feedback: true, model }),
           }).then(r => r.json());
           if (res.error) { alert(res.error); return; }
           const out = document.getElementById("talk-output");
           out.classList.add("visible");
           document.getElementById("talk-meta-label").textContent =
-            `Caregiver (${res.persona}) said "${res.caregiver}" → Brain replied`;
+            `[${(res.model || model).toUpperCase()}] Caregiver (${res.persona}) said "${res.caregiver}" → Brain replied`;
           document.getElementById("talk-pronunciation").textContent = `"${res.pronunciation}"`;
           document.getElementById("talk-details").innerHTML =
             `Phonemes: <strong>${esc(res.phonemes.join(" ") || "—")}</strong> · Stage: ${stageBadge(res.babble_stage)} · ` +
@@ -1370,9 +1568,14 @@
 
       async function doBabble() {
         const btn = document.getElementById("btn-babble");
+        const model = document.getElementById("talk-model").value || "exp2";
         btn.disabled = true;
         try {
-          const res = await fetch("/api/babble", { method: "POST", body: "{}" }).then(r => r.json());
+          const res = await fetch("/api/babble", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model }),
+          }).then(r => r.json());
           if (res.error) { alert(res.error); return; }
           const out = document.getElementById("talk-output");
           out.classList.add("visible");
@@ -1446,5 +1649,6 @@
       document.getElementById("live-status").textContent = "Error loading report data: " + err.message;
     });
   </script>
+  <script src="arena.js"></script>
 </body>
 </html>

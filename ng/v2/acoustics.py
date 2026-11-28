@@ -722,6 +722,169 @@ def concat_waveforms(clips: list[np.ndarray], *, gap_ms: float = 180.0, sample_r
     return np.concatenate(parts)
 
 
+# Precomputed 24-band triangular mel filterbank for real-audio FFT -> cochleagram conversion
+_MEL_FB_CACHE: dict[tuple[int, int], np.ndarray] = {}
+
+
+def _get_mel_filterbank(sample_rate: int = 16000, n_fft: int = 1024) -> np.ndarray:
+    """Return [n_fft//2 + 1, 24] triangular mel filterbank aligned to COCHLEA_CENTERS_HZ."""
+    key = (int(sample_rate), int(n_fft))
+    if key in _MEL_FB_CACHE:
+        return _MEL_FB_CACHE[key]
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / float(sample_rate))
+    freqs_mel = _hz_to_mel(freqs)
+    # Use smooth Gaussian/triangular mel bands matching COCHLEA_CENTERS_MEL
+    centers = COCHLEA_CENTERS_MEL
+    step = float(centers[1] - centers[0])
+    fb = np.zeros((freqs.size, COCHLEA_BANDS), dtype=float)
+    for b in range(COCHLEA_BANDS):
+        c = float(centers[b])
+        lo = c - 1.25 * step
+        hi = c + 1.25 * step
+        up = (freqs_mel - lo) / max(1e-6, c - lo)
+        dn = (hi - freqs_mel) / max(1e-6, hi - c)
+        w = np.maximum(0.0, np.minimum(up, dn))
+        s = float(w.sum())
+        if s > 1e-9:
+            w /= s
+        fb[:, b] = w
+    _MEL_FB_CACHE[key] = fb
+    return fb
+
+
+def waveform_to_cochleagram(
+    audio: np.ndarray,
+    *,
+    sample_rate: int = 16000,
+    frame_ms: float = 45.0,
+    n_fft: int = 1024,
+) -> np.ndarray:
+    """Convert any real 16 kHz mono waveform into a calibrated [T, 24] mel-spaced cochleagram.
+
+    Matches the frequency centers (120 Hz -> 6400 Hz), frame rate (~45 ms), and logarithmic
+    [0, 1.35] amplitude range of ``articulatory_to_cochleagram`` so real human speech (e.g.
+    Ms. Rachel) and the organism's own synthesized vocal-tract waveform share the exact same ear.
+    """
+    sig = np.asarray(audio, dtype=np.float32).ravel()
+    if sig.size == 0:
+        return np.zeros((2, COCHLEA_BANDS), dtype=float)
+
+    # Mild pre-emphasis (like outer/middle ear transfer function) boosts upper formants & fricatives
+    if sig.size > 1:
+        sig = np.concatenate([sig[:1], sig[1:] - 0.90 * sig[:-1]])
+
+    # Utterance-level automatic gain control (AGC — like auditory reflex / basilar compression)
+    rms = float(np.sqrt(np.mean(sig * sig)))
+    if rms > 1e-5:
+        sig = sig * (0.14 / rms)
+        np.clip(sig, -1.5, 1.5, out=sig)
+
+    hop = max(160, int(round(sample_rate * frame_ms / 1000.0)))
+    if sig.size < n_fft:
+        sig = np.pad(sig, (0, n_fft - sig.size))
+    n_frames = max(1, 1 + (sig.size - n_fft) // hop)
+    # Vectorized framing via stride trick
+    stride = sig.strides[0]
+    frames = np.lib.stride_tricks.as_strided(
+        sig, shape=(n_frames, n_fft), strides=(hop * stride, stride)
+    )
+    window = np.hanning(n_fft).astype(np.float32)
+    spec_mag = np.abs(np.fft.rfft(frames * window[None, :], axis=1)) / math.sqrt(n_fft)
+    fb = _get_mel_filterbank(sample_rate=sample_rate, n_fft=n_fft)
+    mel_e = spec_mag @ fb  # [T, 24]
+    # Compressive cochlear log-scaling calibrated so real human speech & synthesized waveforms
+    # match articulatory_to_cochleagram's dynamic range (mean ~0.45, p95 ~1.10, max <= 1.45)!
+    coch = np.log1p(95.0 * np.maximum(0.0, mel_e)) / math.log(12.0)
+    coch = np.where(coch < 0.05, 0.0, coch)
+    return np.clip(coch, 0.0, 1.45)
+
+
+def segment_audio_utterances(
+    audio: np.ndarray,
+    *,
+    sample_rate: int = 16000,
+    frame_ms: float = 45.0,
+    min_utt_sec: float = 0.22,
+    max_utt_sec: float = 2.80,
+    min_pause_sec: float = 0.18,
+) -> list[dict[str, Any]]:
+    """Pure acoustic energy VAD splitting a continuous recording into natural spoken utterances & pauses.
+
+    Zero ASR, zero transcripts — relies solely on short-time RMS energy envelope and local
+    energy troughs (splitting long singing passages at soft beats so each chunk stays phrase-sized).
+    """
+    sig = np.asarray(audio, dtype=np.float32).ravel()
+    hop = max(160, int(round(sample_rate * frame_ms / 1000.0)))
+    n_frames = sig.size // hop
+    if n_frames == 0:
+        return []
+    blocks = sig[: n_frames * hop].reshape(n_frames, hop)
+    rms = np.sqrt(np.mean(blocks * blocks, axis=1))
+
+    # Adaptive noise floor from quiet 20th percentile
+    noise_floor = float(np.percentile(rms, 20))
+    thr = max(0.012, noise_floor * 2.0 + 0.008)
+    active = rms > thr
+
+    min_f = max(3, int(round(min_utt_sec * 1000.0 / frame_ms)))
+    max_f = max(min_f + 4, int(round(max_utt_sec * 1000.0 / frame_ms)))
+    pause_f = max(3, int(round(min_pause_sec * 1000.0 / frame_ms)))
+
+    raw_spans: list[tuple[int, int]] = []
+    in_utt = False
+    start_f = 0
+    quiet_run = 0
+    for i in range(n_frames):
+        if active[i]:
+            if not in_utt:
+                in_utt = True
+                start_f = i
+            quiet_run = 0
+        else:
+            if in_utt:
+                quiet_run += 1
+                if quiet_run >= pause_f:
+                    end_f = i - quiet_run + 1
+                    if end_f - start_f >= min_f:
+                        raw_spans.append((start_f, end_f))
+                    in_utt = False
+                    quiet_run = 0
+    if in_utt and n_frames - start_f >= min_f:
+        raw_spans.append((start_f, n_frames))
+
+    # Split overly long continuous spans (e.g. songs) gently at their lowest-energy local trough
+    spans: list[tuple[int, int]] = []
+    for s, e in raw_spans:
+        cur = s
+        while e - cur > max_f:
+            search_lo = cur + max(min_f, max_f // 2)
+            search_hi = min(e - min_f, cur + max_f)
+            if search_hi <= search_lo:
+                cut = cur + max_f
+            else:
+                cut = search_lo + int(np.argmin(rms[search_lo:search_hi]))
+            spans.append((cur, cut))
+            cur = cut
+        if e - cur >= min_f:
+            spans.append((cur, e))
+
+    utterances: list[dict[str, Any]] = []
+    for idx, (s, e) in enumerate(spans):
+        next_s = spans[idx + 1][0] if idx + 1 < len(spans) else n_frames
+        pause_after = max(0.0, (next_s - e) * hop / float(sample_rate))
+        s_samp = max(0, (s - 1) * hop)
+        e_samp = min(sig.size, (e + 1) * hop)
+        utterances.append({
+            "index": idx,
+            "start_sec": round(s * hop / float(sample_rate), 3),
+            "end_sec": round(e * hop / float(sample_rate), 3),
+            "duration_sec": round((e - s) * hop / float(sample_rate), 3),
+            "pause_after_sec": round(pause_after, 3),
+            "audio": sig[s_samp:e_samp],
+        })
+    return utterances
+
+
 # Precomputed canonical reference cochleagrams for external interpretation/evaluation ONLY
 # (NEVER exposed to the neural organism!)
 def build_canonical_references(

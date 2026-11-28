@@ -32,6 +32,8 @@ from .acoustics import (
     ARTIC_DIM,
     COCHLEA_BANDS,
     articulatory_to_cochleagram,
+    synthesize_waveform,
+    waveform_to_cochleagram,
 )
 from .dynamics import SpikingPopulation
 
@@ -88,7 +90,16 @@ def decode_motor_to_articulatory(motor_cmd: np.ndarray) -> np.ndarray:
 
 
 class AcousticLanguageCortex:
-    """9th brain region of NeuroGenesis V2: spiking auditory, lexical, predictive, and vocal motor cortex."""
+    """9th brain region of NeuroGenesis V2: spiking auditory, lexical, predictive, and vocal motor cortex.
+
+    Supports three distinct feedback-loop architectures for head-to-head comparison:
+      - ``baseline``     : Current V2 DIVA self-hearing + intrinsic self-match only (no correctness loop).
+      - ``positive_da``  : Adds a VTA Dopamine Indicator (D1 Go-pathway) that fires a positive
+                           reinforcement & self-anchor feedback loop whenever output is correct/improving.
+      - ``dual_pos_neg`` : Adds BOTH D1 Go positive dopamine (DA+) AND D2 No-Go Lateral Habenula
+                           negative feedback (DA-) with repulsive motor traces & targeted ACh escape
+                           bursts to actively push away from bad articulatory basins.
+    """
 
     def __init__(
         self,
@@ -105,6 +116,7 @@ class AcousticLanguageCortex:
         vocal_rl_lr: float = 0.38,
         consolidation_rate: float = 0.06,
         body_dim: int = 5,
+        feedback_mode: str = "baseline",
         common_spk: dict[str, Any] | None = None,
         disable_language: bool = False,
         disable_plasticity: bool = False,
@@ -120,6 +132,7 @@ class AcousticLanguageCortex:
         self.vocal_rl_lr = float(np.clip(vocal_rl_lr, 0.02, 0.9))
         self.consolidation_rate = float(np.clip(consolidation_rate, 0.005, 0.5))
         self.body_dim = max(1, int(body_dim))
+        self.feedback_mode = str(feedback_mode) if feedback_mode in ("baseline", "positive_da", "dual_pos_neg") else "baseline"
         self.disabled = bool(disable_language)
         self.disable_plasticity = bool(disable_plasticity)
 
@@ -189,11 +202,19 @@ class AcousticLanguageCortex:
         # Fixed sparse motor readout from vocal spiking population to 40-D articulatory muscle space
         self.W_voc_proj_in = self.rng.normal(0.0, 0.55, size=(MOTOR_CMD_DIM, self.n_vocal))
         self.W_voc_proj_out = np.linalg.pinv(self.W_voc_proj_in)
-        # Plastic Arcuate Fasciculus: STG auditory assembly -> 40-D vocal motor plan
+        # Plastic Arcuate Fasciculus: STG auditory assembly -> 40-D vocal motor plan (D1 Go)
         self.W_lex_vocal = np.zeros((self.n_lexicon, MOTOR_CMD_DIM), dtype=float)
+        # D2 No-Go repulsive motor trace (used in dual_pos_neg negative feedback loop!)
+        self.W_lex_nogo = np.zeros((self.n_lexicon, MOTOR_CMD_DIM), dtype=float)
+        self.nogo_strength = np.zeros(self.n_lexicon, dtype=float)
+        self.miss_streak = np.zeros(self.n_lexicon, dtype=np.int32)
         self.vocal_motor_conf = np.zeros(self.n_lexicon, dtype=float)
         self.vocal_best_score = np.zeros(self.n_lexicon, dtype=float)
         self.vocal_match_baseline = np.full(self.n_lexicon, 0.15, dtype=float)
+        # Live feedback-loop indicator state (readable by dashboard / arena telemetry!)
+        self.last_da_positive = 0.0
+        self.last_da_negative = 0.0
+        self.last_net_valence = 0.0
         # Spontaneous vocalization salience (which heard assemblies bubble up spontaneously during quiet time)
         self.spont_salience = np.zeros(self.n_lexicon, dtype=float)
         self.vocal_practice_count = 0
@@ -230,6 +251,9 @@ class AcousticLanguageCortex:
             "vocalizations": 0,
             "diva_updates": 0,
             "rl_updates": 0,
+            "da_positive_bursts": 0,
+            "da_negative_bursts": 0,
+            "nogo_repulsions": 0,
             "seq_updates": 0,
             "replay_steps": 0,
             "ops": 0,
@@ -869,6 +893,7 @@ class AcousticLanguageCortex:
         external_warmth_fn: Any = None,
         learn: bool = True,
         explore_boost: float = 1.0,
+        use_fft_self_cochlea: bool = False,
     ) -> dict[str, Any]:
         """Generate a vocalization through the spiking Vocal Motor Cortex, hear self through cochlea,
         and apply purely local DIVA auditory-motor binding + three-factor DA reinforcement!"""
@@ -916,14 +941,37 @@ class AcousticLanguageCortex:
 
         prior_cmd = self._sample_infant_babble_prior(maturity)
         if has_goal and lead_conf > 0.08:
-            # Smooth songbird LMAN variability annealing: bold early, crisp fine tuning as best_sc rises
-            noise_amp = float(np.clip((1.05 - min(0.98, best_sc * 0.90)) * 0.32 * explore_boost, 0.035, 0.30))
+            # Dual-feedback D2 No-Go escape boost: consecutive misses widen exploration to break out of bad basins!
+            neg_escape = 1.0
+            if self.feedback_mode == "dual_pos_neg" and lead >= 0:
+                neg_escape = 1.0 + min(0.95, 0.14 * float(self.miss_streak[lead]) + 0.55 * float(self.nogo_strength[lead]))
+            noise_amp = float(np.clip((1.05 - min(0.98, best_sc * 0.90)) * 0.32 * explore_boost * neg_escape, 0.035, 0.38 if self.feedback_mode == "dual_pos_neg" else 0.30))
             if not learn:
                 raw_cmd = np.clip(base_cmd + self.rng.normal(0.0, 0.010, MOTOR_CMD_DIM), 0.0, 1.0)
+            elif self.feedback_mode == "dual_pos_neg" and lead >= 0 and self.miss_streak[lead] >= 5 and self.rng.random() < 0.32:
+                # Negative-feedback basin escape: reset 1-2 failing gesture slots cleanly!
+                raw_cmd = self._perturb_vocal_cmd(base_cmd, maturity, noise_amp, best_sc=0.20)
             elif self.rng.random() < max(0.015, 0.26 * (1.0 - lead_conf)):
                 raw_cmd = prior_cmd
             else:
                 raw_cmd = self._perturb_vocal_cmd(base_cmd, maturity, noise_amp, best_sc=best_sc)
+
+            # D2 No-Go active repulsion (only in dual_pos_neg mode when a penalized trace is active!)
+            if learn and self.feedback_mode == "dual_pos_neg" and lead >= 0 and float(self.nogo_strength[lead]) > 0.08:
+                nogo = self.W_lex_nogo[lead]
+                diff = raw_cmd - nogo
+                dist = float(np.linalg.norm(diff))
+                if dist < 1.15:
+                    # Push motor proposal away from the recently punished articulatory trajectory
+                    push_dir = diff / max(0.15, dist)
+                    repel_mag = float(np.clip(0.14 * self.nogo_strength[lead], 0.03, 0.22))
+                    raw_cmd = np.clip(raw_cmd + repel_mag * push_dir, 0.0, 1.0)
+                    # Keep vowel frication physically clean after repulsion
+                    slots_r = raw_cmd.reshape(VOCAL_SLOTS, SLOT_DIM)
+                    v_mask = (slots_r[:, 0] > 0.80) & (slots_r[:, 6] < 0.25)
+                    slots_r[v_mask, 5] = np.minimum(slots_r[v_mask, 5], 0.06)
+                    raw_cmd = slots_r.ravel()
+                    self.stats["nogo_repulsions"] += 1
         else:
             raw_cmd = prior_cmd
 
@@ -946,7 +994,13 @@ class AcousticLanguageCortex:
         # 3. Synthesize physical vocal-tract acoustics & HEAR OWN VOICE through own cochlea!
         artic_self = decode_motor_to_articulatory(motor_cmd)
         silent = bool(float(artic_self[:, 7].max()) < 0.14)
-        coch_self = articulatory_to_cochleagram(artic_self, noise_std=0.015, rng=self.rng)
+        if use_fft_self_cochlea and not silent:
+            # Real-audio immersion mode: hear own vocal-tract waveform through the EXACT SAME
+            # 16 kHz FFT mel cochlea used for real human recordings (e.g. Ms. Rachel)!
+            wav_self = synthesize_waveform(artic_self, seed=int(self.rng.integers(1, 100000)))
+            coch_self = waveform_to_cochleagram(wav_self)
+        else:
+            coch_self = articulatory_to_cochleagram(artic_self, noise_std=0.015, rng=self.rng)
 
         self.last_vocal_cmd = motor_cmd.copy()
         self.last_vocal_artic = artic_self.copy()
@@ -985,12 +1039,25 @@ class AcousticLanguageCortex:
         else:
             warmth = 0.0
 
-        # Combined scalar dopamine signal (intrinsic auditory match + optional scalar parent warmth)
-        total_da = 0.62 * intrinsic_match + 0.58 * warmth
+        # Preserve the V2 intrinsic learner. The arena adds a separate outcome
+        # signal only on prompted attempts for which the caregiver supplied a grade.
+        graded = external_warmth_fn is not None or external_warmth is not None
+        da_pos = da_neg = 0.0
+        total_da = 0.62 * intrinsic_match
+        if self.feedback_mode == "baseline":
+            total_da += 0.58 * warmth
+        elif graded:
+            da_pos = warmth
+            if self.feedback_mode == "dual_pos_neg":
+                da_neg = 1.0 - warmth
+            total_da += 0.58 * da_pos
+
+        self.last_da_positive = da_pos
+        self.last_da_negative = da_neg
+        self.last_net_valence = da_pos - da_neg
 
         if learn and not self.disable_plasticity:
             # (A) DIVA Self-Hearing Inverse Binding (100% unsupervised!):
-            # Only initializes/improves the lead self-heard unit when auditory alignment beats its prior best!
             if idx_self.size > 0:
                 s_lead = int(idx_self[int(np.argmax(z_self[idx_self]))])
                 aud_align = float(np.clip(float(self.W_stg_in[s_lead] @ aud_self), 0.0, 1.0))
@@ -1001,15 +1068,27 @@ class AcousticLanguageCortex:
                     self.vocal_best_score[s_lead] = max(self.vocal_best_score[s_lead], 0.62 * aud_align)
                     self.stats["diva_updates"] += 1
 
-            # (B) Three-Factor Dopamine RPE Motor Consolidation (Songbird LMAN -> RA!)
+            # (B) Feedback-Loop Motor & Cortical Consolidation
             if has_goal and lead >= 0:
                 rpe = total_da - float(self.vocal_best_score[lead])
-                if rpe > 0.001 or lead_conf < 0.10:
-                    # Clean ratchet onto the newly discovered higher-scoring motor trajectory
-                    gain_lead = 0.96 if (lead_conf < 0.10 or rpe > 0.015) else float(np.clip(self.vocal_rl_lr + 2.5 * max(0.0, rpe), 0.80, 0.96))
+                if da_neg == 0.0 and (da_pos > 0.0 or rpe > 0.001 or lead_conf < 0.10):
+                    # Positive Reinforcement (D1 Go): anchor newly discovered winning vocal trajectory
+                    da_boost = 0.12 * da_pos if self.feedback_mode in ("positive_da", "dual_pos_neg") else 0.0
+                    gain_lead = 0.96 if (lead_conf < 0.10 or rpe > 0.015) else float(np.clip(self.vocal_rl_lr + 2.5 * max(0.0, rpe) + da_boost, 0.80, 0.96))
                     self.W_lex_vocal[lead] = (1.0 - gain_lead) * self.W_lex_vocal[lead] + gain_lead * motor_cmd
-                    self.vocal_motor_conf[lead] = min(1.0, self.vocal_motor_conf[lead] + 0.22)
+                    self.vocal_motor_conf[lead] = min(1.0, self.vocal_motor_conf[lead] + 0.22 + 0.10 * da_pos)
                     self.vocal_best_score[lead] = max(self.vocal_best_score[lead], total_da)
+
+                    # Positive Dopamine Loop self-anchoring: feed successful vocalization back to sharpen STG prototype!
+                    if self.feedback_mode in ("positive_da", "dual_pos_neg") and da_pos > 0.08:
+                        self.stats["da_positive_bursts"] += 1
+                        self.stg_consolidation[lead] = min(40.0, self.stg_consolidation[lead] + 0.18 * da_pos)
+                        self.spont_salience[lead] = min(10.0, self.spont_salience[lead] + 0.45 * da_pos)
+
+                    if self.feedback_mode == "dual_pos_neg":
+                        self.miss_streak[lead] = 0
+                        self.nogo_strength[lead] *= 0.55
+
                     top_order = goal_idx[np.argsort(-goal_z[goal_idx])]
                     for u in top_order[1:3]:
                         ui = int(u)
@@ -1021,8 +1100,23 @@ class AcousticLanguageCortex:
                     self.stats["rl_updates"] += 1
                     self.stats["weight_change"] += 0.25
                 else:
-                    # Ultra-slow baseline decay prevents losing mastered vocal plans over long horizons!
                     self.vocal_best_score[lead] *= 0.99990
+                    # Negative Feedback Loop (Lateral Habenula DA- -> D2 No-Go repulsion!)
+                    if self.feedback_mode == "dual_pos_neg" and da_neg > 0.05:
+                        self.stats["da_negative_bursts"] += 1
+                        self.miss_streak[lead] = min(30, int(self.miss_streak[lead]) + 1)
+                        # Record failed motor trajectory in D2 No-Go repulsive trace
+                        if float(self.nogo_strength[lead]) < 0.05:
+                            self.W_lex_nogo[lead] = motor_cmd.copy()
+                        else:
+                            self.W_lex_nogo[lead] = 0.65 * self.W_lex_nogo[lead] + 0.35 * motor_cmd
+                        self.nogo_strength[lead] = min(1.0, float(self.nogo_strength[lead]) + 0.22 * da_neg)
+                        # Gentle anti-Hebbian nudge of D1 plan slightly away from the penalized command
+                        # ONLY when current plan is still poor (never destabilizes an already-good proto-word!)
+                        if float(self.vocal_best_score[lead]) < 0.78:
+                            repel = 0.035 * da_neg * (self.W_lex_vocal[lead] - motor_cmd)
+                            self.W_lex_vocal[lead] = np.clip(self.W_lex_vocal[lead] + repel, 0.0, 1.0)
+                            self.stats["weight_change"] += float(np.sum(np.abs(repel)))
 
         return {
             "artic": artic_self,
@@ -1031,6 +1125,10 @@ class AcousticLanguageCortex:
             "self_match": intrinsic_match,
             "warmth_da": warmth,
             "total_da": total_da,
+            "da_positive": da_pos,
+            "da_negative": da_neg,
+            "net_valence": da_pos - da_neg,
+            "feedback_mode": self.feedback_mode,
             "silent": False,
             "goal_neurons": goal_idx.tolist(),
             "heard_self_neurons": idx_self.tolist(),
@@ -1113,6 +1211,10 @@ class AcousticLanguageCortex:
             "W_voc_proj_in": self.W_voc_proj_in.copy(),
             "W_voc_proj_out": self.W_voc_proj_out.copy(),
             "W_lex_vocal": self.W_lex_vocal.copy(),
+            "W_lex_nogo": self.W_lex_nogo.copy(),
+            "nogo_strength": self.nogo_strength.copy(),
+            "miss_streak": self.miss_streak.copy(),
+            "feedback_mode": np.array(self.feedback_mode),
             "vocal_motor_conf": self.vocal_motor_conf.copy(),
             "vocal_best_score": self.vocal_best_score.copy(),
             "vocal_match_baseline": self.vocal_match_baseline.copy(),
@@ -1144,13 +1246,16 @@ class AcousticLanguageCortex:
         for k in (
             "W_coch_a1", "W_a1_pool", "W_stg_in", "aud_mean", "stg_thresh", "stg_usage", "stg_consolidation",
             "W_lex_aud", "W_lex_coch4", "W_lex_body", "W_seq_z", "W_seq_aud", "W_seq_coch4", "seq_evidence", "W_ctx_z", "W_ctx_aud",
-            "W_voc_proj_in", "W_voc_proj_out", "W_lex_vocal", "vocal_motor_conf", "vocal_best_score",
+            "W_voc_proj_in", "W_voc_proj_out", "W_lex_vocal", "W_lex_nogo", "nogo_strength", "miss_streak",
+            "vocal_motor_conf", "vocal_best_score",
             "vocal_match_baseline", "spont_salience", "last_z", "last_aud_repr", "last_coch4", "wm_trace_z",
         ):
             if k in data:
                 setattr(self, k, np.asarray(data[k]).copy())
         if "aud_mean_count" in data:
             self.aud_mean_count = int(data["aud_mean_count"])
+        if "feedback_mode" in data:
+            self.feedback_mode = str(data["feedback_mode"])
         if "replay_aud" in data:
             self._replay_aud = np.asarray(data["replay_aud"]).copy()
         if "replay_coch4" in data:

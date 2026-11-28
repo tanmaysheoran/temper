@@ -41,6 +41,7 @@ from .acoustics import (
     write_wav,
 )
 from .organism import NeuralOrganismV2
+from .voice_timbre import VoiceTimbre, get_sara_voice, synthesize_with_voice_timbre
 
 # Readable phonetic approximation table for rendering decoded phoneme strings naturally
 _PHONEME_TO_SPELLING: dict[str, str] = {
@@ -272,6 +273,11 @@ class AcousticInterpreter:
             "f1_f2_span": f1_f2_span,
         }
 
+    def matches_prompt(self, coch: np.ndarray, artic: np.ndarray, target: str) -> float:
+        """Use the same acoustic hit criterion for caregiver feedback and evaluation."""
+        result = self.interpret_vocalization(artic, coch)
+        return float(result["is_proto_word"] and result["closest_word"] == target)
+
     def caregiver_warmth(
         self,
         coch_self: np.ndarray,
@@ -363,13 +369,14 @@ class LanguageHarness:
         learn_sequence: bool = True,
         salience: float = 1.0,
         predict_domain: str | None = None,
+        input_rng: np.random.Generator | None = None,
     ) -> dict[str, Any]:
         """Speak text acoustically to the organism and return internal neural + interpreted response."""
         p_name = persona_name or self.active_persona
         sp = speaker or sample_speaker(
             self.rng, held_out=held_out_speaker, infant_directed=infant_directed, persona_name=p_name
         )
-        coch, artic, phones = self.interpreter.encode_text(text, letter_mode=letter_mode, speaker=sp, rng=self.rng)
+        coch, artic, phones = self.interpreter.encode_text(text, letter_mode=letter_mode, speaker=sp, rng=input_rng if input_rng is not None else self.rng)
         self.last_caregiver_artic = artic.copy()
         self.last_caregiver_speaker = sp
 
@@ -441,7 +448,10 @@ class LanguageHarness:
     ) -> dict[str, Any]:
         """Give the organism a quiet turn to vocalize/babble and interpret its emergent sound."""
         warmth_fn = None
-        if social_feedback:
+        if social_feedback and self.organism.language.feedback_mode != "baseline":
+            if target_word in self.interpreter.word_refs:
+                warmth_fn = lambda coch, artic: self.interpreter.matches_prompt(coch, artic, target_word)
+        elif social_feedback:
             warmth_fn = lambda coch_s, artic_s: self.interpreter.caregiver_warmth(
                 coch_s, artic_s, target_word=target_word
             )
@@ -463,6 +473,9 @@ class LanguageHarness:
                 "is_proto_word": False,
                 "self_match": float(voc["self_match"]),
                 "warmth_da": float(voc["warmth_da"]),
+                "da_positive": float(voc.get("da_positive", 0.0)),
+                "da_negative": float(voc.get("da_negative", 0.0)),
+                "net_valence": float(voc.get("net_valence", 0.0)),
                 "artic": voc["artic"],
                 "coch": voc["coch"],
             }
@@ -473,6 +486,9 @@ class LanguageHarness:
             **interp,
             "self_match": float(voc["self_match"]),
             "warmth_da": float(voc["warmth_da"]),
+            "da_positive": float(voc.get("da_positive", 0.0)),
+            "da_negative": float(voc.get("da_negative", 0.0)),
+            "net_valence": float(voc.get("net_valence", 0.0)),
             "artic": voc["artic"],
             "coch": voc["coch"],
         }
@@ -488,6 +504,7 @@ class LanguageHarness:
         speaker: SpeakerProfile | None = None,
         babble_bursts: int = 1,
         fast_train: bool = False,
+        input_rng: np.random.Generator | None = None,
     ) -> dict[str, Any]:
         """Full caregiver-infant turn: caregiver speaks phrase/word -> organism listens -> organism vocalizes."""
         words = [w.strip(".,!?").lower() for w in text.strip().split() if w.strip(".,!?")]
@@ -507,6 +524,7 @@ class LanguageHarness:
                 learn_sequence=(wi > 0),
                 salience=1.15 if infant_directed else 1.0,
                 predict_domain="words",
+                input_rng=input_rng,
             )
             heard_events.append(ev)
 
@@ -567,13 +585,13 @@ class LanguageHarness:
             self.history.append(record)
         return {**record, "reply": reply, "heard": heard_events[-1]}
 
-    def export_wav(self, path: Path | str, *, include_caregiver: bool = False) -> Path:
-        """Render the last vocalization (or caregiver + organism dialogue) as a playable 16 kHz WAV."""
+    def export_wav(self, path: Path | str, *, include_caregiver: bool = False, voice: VoiceTimbre | None = None) -> Path:
+        """Render the last vocalization (or caregiver + organism dialogue in Sara's voice) as 16 kHz WAV."""
         clips: list[np.ndarray] = []
         if include_caregiver and self.last_caregiver_artic is not None:
             clips.append(synthesize_waveform(self.last_caregiver_artic, speaker=self.last_caregiver_speaker, seed=1))
         if self.last_organism_artic is not None:
-            clips.append(synthesize_waveform(self.last_organism_artic, seed=2))
+            clips.append(synthesize_with_voice_timbre(self.last_organism_artic, voice=voice or get_sara_voice(), seed=2))
         audio = concat_waveforms(clips) if clips else np.zeros(1600, dtype=np.float32)
         return write_wav(path, audio)
 
