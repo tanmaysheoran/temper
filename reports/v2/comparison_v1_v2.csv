@@ -1,0 +1,13 @@
+metric,v1,v2
+Decision evaluator,External Python ranker (Hybrid.choose),Neural-native Predictive x Value -> Spiking Motor WTA (Autonomy L3)
+Toggle state representation,External Python array (self.parity),Spiking E/I bistable microcircuit inside Working Memory
+Temporal credit mechanism,Single overwritten Python tuple (self.pending),"Multi-action, multi-timescale + delay-line TemporalEligibilityBank"
+Evaluated individuals,352,28672
+Completed seed-generations,11,448
+Held-out L1 thermal success,79.0%,"89.4% (n=350, 95% CI 85.8%-92.2%)"
+Held-out 1-shot recall,100.0% (uncalibrated 1e-8),100.0% (calibrated floor)
+Delayed + Interleaved AC choice,8.3% (collapsed),98.3% (recall 96.2%)
+Continuous feature zero-shot (L5),Not supported,82.5%
+Contextual reversal (L6),Not supported,81.7% (both contexts 63.3%)
+Spiking causal necessity (disable_spiking),Redundant (<=1pp drop),Indispensable (0.0%)
+Fast-memory-off 1-shot (anomaly check),100.0% (slow-leakage artifact),0.0% (artifact fixed)

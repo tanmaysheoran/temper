@@ -2,6 +2,16 @@
 
 Evolutionary Spiking Neural Networks with Continual Learning and Associative Memory in a simulated thermal homeostasis room.
 
+## NeuroGenesis v2
+
+V2 learns what unfamiliar buttons do and chooses actions through a spiking motor circuit. Five evolutionary seeds produced 28,672 candidates. Across the selected agent's locked tests, it recalled the effect after one demonstration in 30/30 trials and regulated temperature successfully in 313/350 rooms. Recall after 1,000 distinct distractors was 3/10.
+
+- [Full v2 report and figures](reports/v2/final_report.md)
+- [Locked evaluation records](reports/v2/stage6_evaluation.json), [example temperature trace](reports/v2/exemplar_temperature.csv), and [results tables](reports/v2/)
+- [Overnight configuration](configs/v2_overnight.yaml) and [recorded run environment](reports/v2/reproducibility.md)
+
+From the repository root, install with `python -m pip install -e '.[test]'`. Run a short v2 study with `python -m ng.run --config configs/v2_smoke.yaml`, or use `configs/v2_overnight.yaml` for the full configuration. The historical v1 comparison uses a separate local v1 run archive. Its recorded results are included in the report.
+
 ## Architecture
 
 - **`ng/model.py`**: Configurable thermal room (`Room`: initial 44 °C, target 24 °C, acceptable band 23–25 °C, ambient temperature, leakage, inertia, AC/heater rates, noise, action delays, master switch, device energy) and modular `Hybrid` agent.
