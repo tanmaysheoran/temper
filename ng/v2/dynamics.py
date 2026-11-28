@@ -173,7 +173,7 @@ class SpikingPopulation:
             return self.spikes.astype(float)
 
         # Delayed presynaptic arrivals weighted by Tsodyks-Markram STP efficacy (u * x)
-        read_slots = (self.clock - self.axon_delay) % self.buf_len
+        read_slots = ((self.clock % self.buf_len) - self.axon_delay) % self.buf_len
         arrivals = self.spike_buf[read_slots, self._idx_n]
         active = np.flatnonzero(arrivals > 1e-6)
 

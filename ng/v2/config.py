@@ -172,6 +172,16 @@ DEFAULT_GENOME_V2: dict[str, Any] = {
     "rollout_depth": 1,         # Recurrent neural predictive settling passes (0..2)
     "hopfield_beta": 4.0,
     "autonomy_level": 3,        # 3 = full neural-native V2 (default)
+    # 9th Brain Region: Acoustic Language Cortex (opt-in; preserves all V2 thermal benchmarks by default)
+    "enable_language": False,
+    "n_auditory": 72,
+    "n_lexicon": 320,
+    "n_vocal": 64,
+    "lang_k": 4,
+    "lang_lex_lr": 0.26,
+    "lang_seq_lr": 0.45,
+    "lang_vocal_diva_lr": 0.20,
+    "lang_vocal_rl_lr": 0.65,
 }
 
 # (low, high, kind, log_scale)
@@ -242,6 +252,15 @@ def sanitize_genome_v2(genome: dict[str, Any] | None = None) -> dict[str, Any]:
         out[k] = int(round(v)) if kind in ("int", "cat") else float(v)
     out["bandwidth_k"] = min(int(out["bandwidth_k"]), max(2, int(out["n_fast"]) // 2))
     out["autonomy_level"] = int(out.get("autonomy_level", 3))
+    out["enable_language"] = bool(out.get("enable_language", False))
+    out["n_auditory"] = max(24, int(round(float(out.get("n_auditory", 72)))))
+    out["n_lexicon"] = max(48, int(round(float(out.get("n_lexicon", 192)))))
+    out["n_vocal"] = max(24, int(round(float(out.get("n_vocal", 64)))))
+    out["lang_k"] = max(3, min(out["n_lexicon"] // 6, int(round(float(out.get("lang_k", 6))))))
+    out["lang_lex_lr"] = float(np.clip(float(out.get("lang_lex_lr", 0.28)), 0.02, 0.8))
+    out["lang_seq_lr"] = float(np.clip(float(out.get("lang_seq_lr", 0.35)), 0.02, 0.9))
+    out["lang_vocal_diva_lr"] = float(np.clip(float(out.get("lang_vocal_diva_lr", 0.22)), 0.01, 0.7))
+    out["lang_vocal_rl_lr"] = float(np.clip(float(out.get("lang_vocal_rl_lr", 0.38)), 0.02, 0.9))
     return out
 
 
@@ -276,7 +295,10 @@ def genome_vector_v2(genome: dict[str, Any]) -> np.ndarray:
 
 def total_units(genome: dict[str, Any]) -> int:
     g = sanitize_genome_v2(genome)
-    return int(
+    base = int(
         g["n_sensory"] + g["n_wm"] + g["n_fast"] + g["n_slow"]
         + g["n_pred"] + g["n_value"] + g["n_motor"] + g["n_mod"]
     )
+    if g.get("enable_language", False):
+        base += int(g["n_auditory"] + g["n_lexicon"] + g["n_vocal"])
+    return base

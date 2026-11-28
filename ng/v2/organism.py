@@ -27,6 +27,7 @@ import numpy as np
 from .config import DEFAULT_GENOME_V2, FAST_MEMORY_RULES, NEURON_TYPES, sanitize_genome_v2
 from .dynamics import SpikingPopulation
 from .eligibility import TemporalEligibilityBank
+from .language import AcousticLanguageCortex
 from .memory import OUTCOME_DIM, DualMemorySystem
 
 CUE_DIM = 32
@@ -209,6 +210,34 @@ class NeuralOrganismV2:
             elig_mix=float(self.g["elig_mix"]),
             disabled=bool(self.flags.get("disable_eligibility", False)),
         )
+
+        # 9. Optional Acoustic Language Cortex (opt-in; deterministic independent seed preserves V2 RNG!)
+        self.enable_language = bool(self.flags.get("enable_language", self.g.get("enable_language", False)))
+        if self.enable_language:
+            lang_rng = np.random.default_rng((self.seed * 2654435761 + 1013904223) & 0xFFFFFFFF)
+            self.language: AcousticLanguageCortex | None = AcousticLanguageCortex(
+                lang_rng,
+                n_auditory=int(self.g["n_auditory"]),
+                n_lexicon=int(self.g["n_lexicon"]),
+                n_vocal=int(self.g["n_vocal"]),
+                k_lex=int(self.g["lang_k"]),
+                neuron_type=n_type,
+                lex_lr=float(self.g["lang_lex_lr"]),
+                seq_lr=float(self.g["lang_seq_lr"]),
+                vocal_diva_lr=float(self.g["lang_vocal_diva_lr"]),
+                vocal_rl_lr=float(self.g["lang_vocal_rl_lr"]),
+                consolidation_rate=float(self.g["consolidation_rate"]),
+                body_dim=5,
+                common_spk=common_spk,
+                disable_language=bool(self.flags.get("disable_language", False)),
+                disable_plasticity=no_plast,
+            )
+            # Sparse bridge from Language STG assemblies -> Working Memory stimulus ensemble
+            bridge_dim = max(1, len(self.wm_stim_ids))
+            self.W_lang_wm = lang_rng.normal(0.0, 0.35 / np.sqrt(max(1, int(self.g["lang_k"]))), size=(self.language.n_lexicon, bridge_dim))
+        else:
+            self.language = None
+            self.W_lang_wm = np.empty((0, 0), dtype=float)
 
         # Lightweight stats & episode transient tracking
         self.steps = 0
@@ -967,6 +996,68 @@ class NeuralOrganismV2:
     # Compatible alias with V1 probes
     instruction = observe_instruction
 
+    def hear_acoustics(
+        self,
+        coch_seq: np.ndarray,
+        *,
+        learn: bool = True,
+        learn_sequence: bool = True,
+        salience: float = 1.0,
+    ) -> dict[str, Any]:
+        """Process raw continuous [T, 24] cochleagram frames through the 9th brain region (Language Cortex)."""
+        if self.language is None:
+            raise RuntimeError("Acoustic Language Cortex is not enabled on this organism (set enable_language=True)")
+        body_state = self.value_activity[:5] if self.value_activity.size >= 5 else np.zeros(5, dtype=float)
+        res = self.language.hear_cochleagram(
+            coch_seq,
+            learn=learn,
+            learn_sequence=learn_sequence,
+            salience=salience,
+            body_state=body_state,
+        )
+        # Bridge active lexical assembly into Working Memory stimulus trace & shared Neuromodulation
+        if not self.flags.get("disable_working_memory", False) and self.W_lang_wm.size > 0 and len(self.wm_stim_ids) > 0:
+            z = res["z"]
+            idx = np.flatnonzero(z > 1e-6)
+            if idx.size > 0:
+                lang_drive = np.maximum(0.0, z[idx] @ self.W_lang_wm[idx])
+                self.wm_stim_trace = np.clip(0.70 * self.wm_stim_trace + 0.30 * lang_drive, 0.0, 1.5)
+        self.neuromod["NE"] = float(np.clip(res["surprise_ne"], 0.0, 2.0))
+        self.neuromod["ACh"] = float(np.clip(0.15 + 0.85 * (1.0 - res["familiarity"]), 0.05, 1.0))
+        self.mod_activity = np.resize(
+            np.array([self.neuromod["DA"], self.neuromod["NE"], self.neuromod["ACh"], self.neuromod["5HT"]]),
+            self.n_mod,
+        )
+        if learn and (self.language.stats["utterances_heard"] % max(4, int(self.g["replay_freq"])) == 0):
+            self.language.offline_consolidation_replay(steps=2)
+        return res
+
+    def vocalize(
+        self,
+        *,
+        prompt_recent: bool = True,
+        external_warmth: float | None = None,
+        external_warmth_fn: Any = None,
+        learn: bool = True,
+        explore_boost: float = 1.0,
+    ) -> dict[str, Any]:
+        """Execute a vocal motor babble/response via the spiking Vocal Motor Cortex + DIVA self-hearing loop."""
+        if self.language is None:
+            raise RuntimeError("Acoustic Language Cortex is not enabled on this organism (set enable_language=True)")
+        res = self.language.vocalize_and_learn(
+            prompt_recent=prompt_recent,
+            external_warmth=external_warmth,
+            external_warmth_fn=external_warmth_fn,
+            learn=learn,
+            explore_boost=explore_boost,
+        )
+        self.neuromod["DA"] = float(np.clip(res.get("total_da", 0.0), -1.0, 2.0))
+        self.mod_activity = np.resize(
+            np.array([self.neuromod["DA"], self.neuromod["NE"], self.neuromod["ACh"], self.neuromod["5HT"]]),
+            self.n_mod,
+        )
+        return res
+
     def resource_stats(self) -> dict[str, Any]:
         """Exact transparent accounting of spiking neurons, continuous units, memory units, and ops."""
         spiking_neurons = self.n_sensory + self.n_wm + self.n_motor
@@ -986,6 +1077,14 @@ class NeuralOrganismV2:
         updates = int(self.sensory.stats["updates"] + self.wm.stats["updates"] + self.motor.stats["updates"] + self.memory.stats["updates"])
         w_chg = float(self.sensory.stats["weight_change"] + self.wm.stats["weight_change"] + self.motor.stats["weight_change"] + self.memory.stats["weight_change"])
         rewires = int(self.sensory.stats["rewires"] + self.wm.stats["rewires"] + self.motor.stats["rewires"])
+        lang_extra: dict[str, Any] = {}
+        if self.language is not None:
+            lang_extra = self.language.resource_stats()
+            spiking_neurons += int(lang_extra["language_spiking_neurons"])
+            spiking_synapses += int(lang_extra["language_synapses"]) + int(self.W_lang_wm.size)
+            spikes += int(lang_extra["language_spikes"])
+            circuit_ops += int(lang_extra["language_ops"])
+            w_chg += float(lang_extra["language_weight_change"])
         return {
             "total_units": spiking_neurons + continuous_units + mem_units,
             "spiking_neurons": spiking_neurons,
@@ -1006,6 +1105,7 @@ class NeuralOrganismV2:
             "replay_events": int(self.memory.stats["replay"]),
             "fast_rule": self.memory.fast_rule_name,
             "neuron_type": NEURON_TYPES[int(self.g["neuron_type"]) % len(NEURON_TYPES)],
+            **lang_extra,
         }
 
     def detail(self) -> dict[str, Any]:
@@ -1089,6 +1189,10 @@ class NeuralOrganismV2:
             "rng": np.array(json.dumps(self.rng.bit_generator.state)),
             "genome": np.array(json.dumps(self.g)),
         })
+        if self.language is not None:
+            for k, v in self.language.state().items():
+                out["lang_" + k] = v
+            out["W_lang_wm"] = self.W_lang_wm.copy()
         return out
 
     def restore(self, data: dict[str, Any], keys_filter: set[str] | None = None) -> None:
@@ -1109,6 +1213,12 @@ class NeuralOrganismV2:
             self.memory.restore(mem_d)
         if el_d:
             self.eligibility.restore(el_d)
+        if self.language is not None:
+            lang_d = _sub("lang_")
+            if lang_d:
+                self.language.restore(lang_d)
+            if "W_lang_wm" in data and (keys_filter is None or "W_lang_wm" in keys_filter):
+                self.W_lang_wm = np.asarray(data["W_lang_wm"]).copy()
         for k in ("W_sens_wm", "W_ctx_wm", "W_sm", "W_sm_mask", "elig_sm", "pred_proj_in", "wm_bistable", "wm_stim_trace"):
             if k in data and (keys_filter is None or k in keys_filter):
                 setattr(self, k, np.asarray(data[k]).copy())
