@@ -52,3 +52,47 @@ Each network owns its neurons, current firing values, and actual edges. Its sepa
 Only sensory-to-association and association-to-association edges start with memory. Their initial trace is 0, initial weight is 0.5, and both ranges are [0, 1]. Other edges use the fixed weight of 1. The JSON records these modeling defaults, the decay time in seconds, and separate signal lists for suppressing firing, blocking a trace, and blocking consolidation.
 
 For each call, `deliveries` lists actual directed edges carrying a signal in that event. The network looks up each edge’s effect and applies signals addressed to the operation’s target. An unknown edge raises `KeyError`. Gates apply only to that call. The pure functions in [memory.py](temper/memory.py) also accept already-resolved signals for direct testing.
+
+## V3 AC-room experiment
+
+Run the following from this directory on Linux with Python 3.11 or later. The two harnesses use the Python standard library. The rule genome controls legal network changes. [The v3 configuration](configs/v3.json) controls the physics, injury model, neural readout, costs and run budget.
+
+```sh
+python3 -m temper.v3 room --seed 42 --stage 3 --mode remap --trace
+python3 -m temper.v3 smoke runs/my-smoke
+python3 -m temper.v3 start runs/my-study
+python3 -m temper.v3 status runs/my-study
+python3 -m temper.v3 stop runs/my-study
+python3 -m temper.v3 resume runs/my-study
+```
+
+`start` creates a new directory and runs in the foreground, so it also works under a persistent terminal session. The default study uses four workers and an eight-hour wall-clock deadline. Selection has the first 7½ hours. Locked trials use the final half hour in complete, matched batches. The runner finishes when another batch is unlikely to fit. A stop request takes effect after the current generation or evaluation batch. Resume uses the original deadline and reconstructs the next batch from its seed. The smoke command closes its workers after one generation, reopens the checkpoint, checks for live rule transfer, and completes a held-out batch.
+
+### One lifetime
+
+Each lifetime lasts up to 96 one-second room ticks. Stage 1 has an AC, heater and light. Stage 2 adds changing outdoor temperature and delayed controls. Stage 3 adds master power and a vent, either of which can start closed or off. A physical press toggles the assigned device. The three panel modes are `fixed`, `shuffled` at birth and `remap` at midlife. A remap moves every button while preserving device state and any command already in flight.
+
+A brain observes temperature bands, trend, distress, relief, airflow, light, power, and physical button clicks. Its sensory ports receive only booleans. Each tick runs two synchronous neural updates. Firing excitation contributes its current weight plus 0.35 times the eligible short-term trace by default. The genome handles inhibition, trace decay and target-local gated consolidation. Motor spikes vote for at most one available button; seeded ties and an inherited cooldown determine presses. Silence leaves the panel alone.
+
+23–25 °C is comfortable. Outside 18–32 °C, each degree of excess costs 0.006 health per tick. Inside that safe range, health recovers by 0.015, up to 1. The probability of suppressing a proposed internal or motor spike rises to 0.65 times the missing health. True temperature at or beyond 10 °C or 42 °C kills immediately. Exhausting health also ends the lifetime.
+
+### Evolution and learning
+
+Each founder has a seeded legal circuit. Offspring inherit starting circuits and rewiring rules, and mutation can change topology, internal neuron counts, firing threshold, motor cooldown and rewiring parameters. Every trial starts with genome-initialized synaptic memory. During life, activity, trace strength and distress bias proposals to grow or prune edges and add or retire association neurons. New neurons require two legal incident edges. Retiring a neuron requires pruning permission on every incident edge. Default neural cost charges neuron-ticks, edge-ticks, spikes, deliveries and structural edits separately from room energy.
+
+At midlife a recipient adopts a rule from a successful training lineage. It keeps its topology and memories and decides future edits from local signals. Each lineage record names the parent, teacher, rules and subsequent edit counts. Detailed saved replays include edit endpoints. The unassisted first training generation supplies the initial teachers. For founder finalists, a training peer supplies their evaluation-time rule.
+
+All candidates in a generation receive the same rooms. The default advances one stage when a training brain survives at least 80% of its rooms and spends at least 35% of scheduled ticks in comfort. Selection uses Pareto fronts and crowding distance across survival, comfort, neural cost and device energy. Efficiency credit requires surviving every matched trial. Early death also forfeits all remaining comfort ticks. Cost breakdowns for partial survivors are descriptive. Fixed validation seeds select up to six finalists. Fresh locked batches evaluate those finalists and three baselines on identical trials at every stage and panel mode.
+
+The final report compares intact behavior against removing the short-term trace, disabling only its fast transmission contribution, blocking consolidation, freezing live edits, and disabling peer exchange. Removing the trace also removes consolidation eligibility. The fast-transmission-only intervention preserves that eligibility to isolate the two pathways. Positive or negative outcome differences are descriptive comparisons on the paired rooms.
+
+### Inspecting results
+
+`status.json` gives the last committed generation and timestamps. `run.sqlite3` checkpoints the population and stores generation summaries and lineages transactionally. Each run also saves its configuration, genome, source hashes and reference-controller checks. At final evaluation, `finalists/` contains the starting circuits, donor rules, and example tick traces. The completed `report.md` names the held-out Pareto winners and lists a replay command for each. `results.json` breaks down all interventions by stage and panel mode with underlying counts.
+
+```sh
+python3 -m temper.v3 replay runs/my-study FINALIST_ID --trace
+python3 -m temper.v3 room --brain runs/my-study/finalists/FINALIST_ID.json --seed 99 --stage 2 --mode shuffled
+```
+
+Use the study's saved `--config` and `--genome` for custom-room trials if they differ from the defaults. The replay command uses the run's snapshots automatically.

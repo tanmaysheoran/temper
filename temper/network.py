@@ -134,6 +134,43 @@ class NetworkState:
                 signals.add(connection.effect)
         return signals
 
+    def grow_neuron(self, neuron_id: str, type_id: str, edges: Iterable[Edge]) -> Decision:
+        """Stage a neuron and its incident growth edges before committing the edit."""
+        staged = NetworkState(self.genome)
+        staged._neurons.update(self._neurons)
+        staged._connections.update(self._connections)
+        try:
+            staged.add_neuron(neuron_id, type_id)
+        except ValueError as error:
+            return Decision(False, str(error))
+        edges = tuple(edges)
+        if not edges:
+            return Decision(False, "empty_growth")
+        for edge in edges:
+            if neuron_id not in edge:
+                return Decision(False, "nonincident_edge")
+            decision = staged.add_connection(*edge, "grow")
+            if not decision:
+                return decision
+        self._neurons[neuron_id] = staged._neurons[neuron_id]
+        self._connections.update({edge: staged._connections[edge] for edge in edges})
+        self._synapses.update(staged._synapses)
+        return Decision(True, "allowed")
+
+    def retire_neuron(self, neuron_id: str) -> Decision:
+        if neuron_id not in self._neurons:
+            return Decision(False, "unknown_neuron")
+        incident = [edge for edge in self._connections if neuron_id in edge]
+        for edge in incident:
+            decision = self.can_prune(*edge)
+            if not decision:
+                return decision
+        for edge in incident:
+            del self._connections[edge]
+            self._synapses.pop(edge, None)
+        del self._neurons[neuron_id]
+        return Decision(True, "allowed")
+
     def set_firing(self, neuron_id: str, requested: bool, *, deliveries: Iterable[Edge] = ()) -> bool:
         neuron = self._neurons[neuron_id]
         signals = self._signals_at(neuron_id, deliveries)
