@@ -96,3 +96,5 @@ python3 -m temper.v3 room --brain runs/my-study/finalists/FINALIST_ID.json --see
 ```
 
 Use the study's saved `--config` and `--genome` for custom-room trials if they differ from the defaults. The replay command uses the run's snapshots automatically.
+
+Earlier experiments are documented in [the v2 README](README-v2.md).

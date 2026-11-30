@@ -1,0 +1,7 @@
+# Temper V2 — Scientific Limitations & Honest Boundaries
+
+1. **Architectural Scaffolding vs Pure Emergence**: While V2 removes V1's external Python action ranker, `self.parity`, and single-slot `self.pending`, the organism still uses structured inter-module wiring (innate Gaussian sensory receptive fields, dedicated WM bistable E/I toggle micro-pools, conjunctive random projections into fast/slow memory, dendritic compatibility currents, and a generic spike-count motor WTA decoder). These are explicitly documented innate architectural priors, not evolved from an unstructured primordial soup.
+2. **Simulated Ops Are Not Electrical Joules**: All reported spike counts, synaptic operations, and unit counts are software simulation proxies, not physical neuromorphic energy measurements.
+3. **Observational Learning Is Not Natural Language**: Level 9 tests grounded sensory `(cue, effect)` pairings without motor execution; no natural language understanding mechanism is implemented or claimed.
+4. **Hardware Compute Ceiling**: Experiments ran on a 4-core / 8-thread CPU-only laptop-class processor (`Intel i5-8250U`, 7.7 GiB RAM). Larger populations or 100k+ generations on neuromorphic/GPU hardware could uncover different regimes.
+5. **Fairness to Gradient Baselines**: Poor cold-start performance of online gradient ANNs within 64 single-room ticks reflects sample-efficiency mismatch on cold-start permutation shifts, NOT inferiority of gradient descent when given multi-episode training data (explicitly tested in the extended-learning regime).

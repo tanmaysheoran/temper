@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Temper V2 — Acoustic Language Cortex Report & Live Lab</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-alt: #f1efe9;
+      --ink: #14171a;
+      --muted: #5a6470;
+      --line: #dedbd2;
+      --accent: #1b4d7e;
+      --accent-soft: #e8f0f8;
+      --warm: #c84b31;
+      --warm-soft: #fbece8;
+      --green: #1e7446;
+      --green-soft: #e6f4ec;
+      --amber: #a8640b;
+      --amber-soft: #fdf3e1;
+      --radius: 10px;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Navigation */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 246, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    nav.navlinks {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+    nav.navlinks a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 140ms ease;
+    }
+    nav.navlinks a:hover { color: var(--ink); }
+    nav.navlinks a.cta-link {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      max-width: 24ch;
+    }
+    .lead {
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 72ch;
+      margin: 0 0 26px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 4px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.navy { color: var(--accent); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.warm { color: var(--warm); }
+    .kpi-sub {
+      font-size: 0.80rem;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 48px 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    section.block:last-of-type { border-bottom: none; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 1.68rem;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    .sec-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    h3 {
+      font-size: 1.04rem;
+      font-weight: 650;
+      margin: 26px 0 10px;
+      letter-spacing: -0.01em;
+    }
+    p.note {
+      color: var(--muted);
+      margin: 0 0 18px;
+      max-width: 78ch;
+      font-size: 0.94rem;
+    }
+
+    /* Cards & Figures */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    figure.plate {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    figure.plate img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      background: #fff;
+    }
+    figure.plate figcaption {
+      padding: 12px 16px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    figure.plate figcaption a {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    tr.highlight td { background: #f6fafd; font-weight: 600; }
+    tr.highlight-green td { background: #f2faf5; font-weight: 600; }
+
+    /* Badges & Bars */
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.70rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .b-train { background: var(--accent-soft); color: var(--accent); }
+    .b-unseen { background: var(--warm-soft); color: var(--warm); }
+    .b-proto { background: var(--green-soft); color: var(--green); }
+    .b-var { background: var(--amber-soft); color: var(--amber); }
+    .b-muted { background: var(--surface-alt); color: var(--muted); }
+
+    .bar-track {
+      width: 100px;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; }
+
+    /* Buttons & Controls */
+    button, .btn {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .btn:hover { background: var(--surface-alt); border-color: #c5c0b4; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #143b61; }
+    button.warm-btn {
+      background: var(--warm);
+      color: #fff;
+      border-color: var(--warm);
+    }
+    button.warm-btn:hover { background: #a83c25; }
+    button.mini {
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-family: var(--mono);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 6px;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Recitation & Transition Grid */
+    .recite-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .recite-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      font-family: var(--mono);
+      font-size: 0.80rem;
+    }
+    .recite-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+    .tok {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 2px 2px 0 0;
+      font-weight: 700;
+    }
+    .tok-hit { background: var(--green-soft); color: var(--green); }
+    .tok-miss { background: var(--warm-soft); color: var(--warm); }
+
+    .letter-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+    }
+    .letter-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    .letter-tile strong { font-size: 0.86rem; }
+    .letter-tile .acc { font-weight: 700; float: right; }
+
+    /* Audio Grid */
+    .audio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .audio-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .audio-card h4 {
+      margin: 0;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .audio-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .audio-card audio { width: 100%; height: 36px; margin-top: 4px; }
+
+    /* Live Interactive Playground */
+    .playground {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input[type="text"], select, input[type="number"] {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="text"] { flex: 1 1 220px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--accent-soft); color: var(--accent); border-color: #b7cde4; }
+
+    .live-output {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: none;
+    }
+    .live-output.visible { display: block; }
+    .speech-bubble {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 4px 0 8px;
+    }
+    .coch-canvases {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .coch-box {
+      background: #14171a;
+      border-radius: 8px;
+      padding: 10px;
+      color: #d8dee6;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+    }
+    .coch-box canvas {
+      width: 100%;
+      height: 130px;
+      display: block;
+      margin-top: 6px;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    /* Callout & Honest Limits */
+    .callout {
+      border-left: 3px solid var(--warm);
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 16px 20px;
+      margin-top: 20px;
+      font-size: 0.90rem;
+    }
+    .callout.blue { border-left-color: var(--accent); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 20, 24, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre {
+      background: #181c21;
+      color: #eef2f6;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      margin: 10px 0 0;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .recite-grid, .coch-canvases { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      main { padding: 24px 14px 64px; }
+    }
+    #arena { scroll-margin-top: 6rem; }
+    #arena td, #arena th { font-variant-numeric: tabular-nums; }
+    #arena .arena-reference { margin: 14px 0; }
+    #arena summary { width: fit-content; cursor: pointer; color: var(--accent); }
+    #arena details p { margin: 8px 0; }
+    #arena audio { max-width: 100%; }
+    #arena .card { min-width: 0; }
+    #arena button:disabled { opacity: 0.55; cursor: default; }
+    #arena .table-wrap { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-title">Temper V2</span>
+        <span class="brand-tag">9th Region · Acoustic Language</span>
+      </a>
+      <nav class="navlinks">
+        <a href="#arena">Three-brain arena</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#personas">10 Personas</a>
+        <a href="#exp1">Exp 1: Alphabet</a>
+        <a href="#exp2">Exp 2: Baby Talk</a>
+        <a href="#exp3">Exp 3: Ms. Rachel (60m)</a>
+        <a href="#audio">Audio Archive</a>
+        <a href="#playground" class="cta-link">Live Brain Lab</a>
+        <a href="#assets">Raw Assets</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow">Experimental Study · Zero Tokenization · Zero Backpropagation</div>
+      <h1>Spiking Acoustic Language Cortex on Temper V2</h1>
+      <p class="lead">
+        A 9th brain region (A1 Primary Auditory, STG Self-Organizing Sparse Lexicon, Predictive Sequence Cortex, and Vocal Motor DIVA Loop)
+        attached to the locked <code>v2-exp</code> champion genome (<code>s4_g00081_i042</code>).
+        All speech enters strictly as continuous 24-band mel cochleagrams across <strong>10 distinct human speaker personas</strong>
+        (7 training voices, 3 completely unseen visitor voices) — tested on alphabet next-letter prediction and 5,000 turns of infant-directed baby talk.
+      </p>
+      <div class="kpi-grid" id="hero-kpis">
+        <div class="kpi">
+          <div class="kpi-label">Exp 1 · Unseen Voices</div>
+          <div class="kpi-val navy" id="kpi-e1-unseen">—</div>
+          <div class="kpi-sub">Next-letter Top-1 / Top-3 on 3 unseen voices (chance: 3.8% / 11.5%)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Exp 1 · Self-Organized Map</div>
+          <div class="kpi-val" id="kpi-e1-asm">—</div>
+          <div class="kpi-sub">Unique lead STG assemblies formed with zero letter labels</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Exp 2 · Baby Speech DTW</div>
+          <div class="kpi-val green" id="kpi-e2-sim">—</div>
+          <div class="kpi-sub">Spontaneous quiet speech vs 0.337 unexposed babble-only control</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Continual Retention</div>
+          <div class="kpi-val warm" id="kpi-e2-ret">—</div>
+          <div class="kpi-sub" id="kpi-e2-ret-sub">Unseen-voice alphabet Top-1 / Top-3 retained after baby-talk turns</div>
+        </div>
+      </div>
+      <!-- Run Comparison Banner (populated automatically when archive_run1 exists) -->
+      <div class="callout blue" id="run-compare-box" style="display:none; margin-top:20px;"></div>
+    </section>
+    <section class="block" id="arena" aria-labelledby="arena-title">
+      <div class="sec-head">
+        <h2 id="arena-title">Three-brain feedback arena</h2>
+        <span class="sec-meta" id="arena-status" role="status">Loading experiment…</span>
+      </div>
+      <p class="note">Three V2 brains hear the same alphabet and word curriculum. All have 320 lexicon units.
+        The baseline learns from hearing itself. The other two also receive a caregiver signal when their reply
+        acoustically matches the prompted word. The dual-feedback brain receives a negative signal on a miss.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Architecture</th><th>Training progress</th><th>Exact prompts</th>
+            <th>Positive signals</th><th>Negative signals</th><th>Alphabet top-1</th><th>Sample</th></tr></thead>
+          <tbody id="arena-rows"></tbody>
+        </table>
+      </div>
+      <details class="arena-reference">
+        <summary>Sara voice reference and scoring</summary>
+        <p class="note" id="arena-voice">Loading voice profile…</p>
+        <audio controls preload="none" aria-label="Sara reference recording" src="audio/sara_reference_voice.wav"></audio>
+        <p class="note">An exact prompt match means the prompted word is the interpreter’s closest acoustic match and clears
+          its proto-word threshold. The evaluation covers 12 words spoken by three held-out personas. Alphabet top-1 measures
+          next-letter accuracy on those personas, with a second measurement after word training.</p>
+      </details>
+      <p id="arena-assets" hidden><a href="arena_report.md">Comparison report</a> ·
+        <a href="figures/fig6_parallel_3brain_arena.png">Training curves</a> · <a href="arena_results.json">Full results (JSON)</a></p>
+      <h3>Compare replies to one prompt</h3>
+      <form id="arena-form" class="form-row">
+        <label for="arena-prompt">Caregiver prompt</label>
+        <input id="arena-prompt" type="text" value="mama" maxlength="80" required>
+        <button id="arena-submit" class="primary" disabled>Ask all three brains</button>
+      </form>
+      <p id="arena-talk-status" class="note" role="status"></p>
+      <div class="recite-grid" id="arena-replies"></div>
+      <h3>Experiment history</h3>
+      <div class="table-wrap">
+        <table><thead><tr><th>Run</th><th>Training</th><th>Prompted similarity</th><th>Alphabet retention</th><th>Dialogue</th></tr></thead>
+          <tbody id="arena-history"></tbody></table>
+      </div>
+    </section>
+    <section class="block" id="architecture">
+      <div class="sec-head">
+        <h2>1. Brain Circuit &amp; Strict Observer Boundary</h2>
+        <span class="sec-meta">456 Language Spiking Units · Local Plasticity Only</span>
+      </div>
+      <p class="note">
+        The organism never receives token IDs, text strings, phoneme labels, or motor targets. The <code>AcousticInterpreter</code> lives strictly outside
+        the brain boundary so humans can speak into the cochlea and read/hear the organism's predictions and vocalizations.
+      </p>
+      <div class="card">
+        <svg viewBox="0 0 1060 250" width="100%" height="auto" aria-label="Acoustic Language Cortex Circuit Diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5a6470" />
+            </marker>
+            <marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c84b31" />
+            </marker>
+          </defs>
+          <!-- External World Box -->
+          <rect x="10" y="20" width="175" height="210" rx="8" fill="#f1efe9" stroke="#c8c2b4" stroke-dasharray="5 4" />
+          <text x="97" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#5a6470" font-weight="700">EXTERNAL WORLD</text>
+          <rect x="24" y="56" width="147" height="58" rx="6" fill="#ffffff" stroke="#dedbd2" />
+          <text x="97" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#14171a">10 Human Personas</text>
+          <text x="97" y="97" text-anchor="middle" font-size="10.5" fill="#5a6470">Formants · Prosody · Noise</text>
+          <rect x="24" y="138" width="147" height="72" rx="6" fill="#ffffff" stroke="#dedbd2" />
+          <text x="97" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#14171a">Interpreter Layer</text>
+          <text x="97" y="177" text-anchor="middle" font-size="10.5" fill="#5a6470">Phoneme / DTW Readout</text>
+          <text x="97" y="193" text-anchor="middle" font-size="10.5" fill="#5a6470">+ 16 kHz WAV Audio</text>
+
+          <!-- Brain Boundary -->
+          <rect x="215" y="12" width="835" height="226" rx="10" fill="#fafcff" stroke="#1b4d7e" stroke-width="1.6" />
+          <text x="234" y="34" font-family="monospace" font-size="11.5" fill="#1b4d7e" font-weight="700">TEMPER V2 BRAIN (9TH REGION: ACOUSTIC LANGUAGE CORTEX · ZERO LABELS / ZERO BACKPROP)</text>
+
+          <!-- A1 -->
+          <rect x="236" y="54" width="150" height="74" rx="7" fill="#ffffff" stroke="#1b4d7e" />
+          <text x="311" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14171a">A1 Auditory</text>
+          <text x="311" y="93" text-anchor="middle" font-size="10.5" fill="#5a6470">72 AdEx Spiking</text>
+          <text x="311" y="109" text-anchor="middle" font-size="10" fill="#1b4d7e">Tonotopy + Contrast</text>
+
+          <!-- STG -->
+          <rect x="424" y="54" width="180" height="74" rx="7" fill="#ffffff" stroke="#1b4d7e" />
+          <text x="514" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14171a">STG Lexical Map</text>
+          <text x="514" y="93" text-anchor="middle" font-size="10.5" fill="#5a6470">320 Sparse k=4 Units</text>
+          <text x="514" y="109" text-anchor="middle" font-size="10" fill="#1b4d7e">Homeostasis + Slow Mem</text>
+
+          <!-- Predictive -->
+          <rect x="644" y="54" width="175" height="74" rx="7" fill="#ffffff" stroke="#1e7446" />
+          <text x="731" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14171a">Sequence Predictor</text>
+          <text x="731" y="93" text-anchor="middle" font-size="10.5" fill="#5a6470">Local Delta Transitions</text>
+          <text x="731" y="109" text-anchor="middle" font-size="10" fill="#1e7446">Next Sound + NE Surprise</text>
+
+          <!-- V2 WM / Mod -->
+          <rect x="854" y="54" width="176" height="74" rx="7" fill="#f7f6f2" stroke="#9ea7b2" />
+          <text x="942" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14171a">V2 WM &amp; Neuromod</text>
+          <text x="942" y="93" text-anchor="middle" font-size="10.5" fill="#5a6470">WM Trace · Value Drives</text>
+          <text x="942" y="109" text-anchor="middle" font-size="10" fill="#5a6470">Shared DA · NE · ACh</text>
+
+          <!-- Vocal Motor -->
+          <rect x="424" y="152" width="210" height="68" rx="7" fill="#ffffff" stroke="#c84b31" />
+          <text x="529" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14171a">Vocal Motor Cortex</text>
+          <text x="529" y="191" text-anchor="middle" font-size="10.5" fill="#5a6470">64 AdEx → 40-D Vocal Tract</text>
+          <text x="529" y="207" text-anchor="middle" font-size="10" fill="#c84b31">DIVA Self-Hearing + DA RPE</text>
+
+          <!-- Arrows -->
+          <line x1="171" y1="85" x2="234" y2="85" stroke="#5a6470" stroke-width="1.6" marker-end="url(#arr)" />
+          <text x="200" y="77" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#5a6470">24-ch</text>
+          <line x1="386" y1="91" x2="422" y2="91" stroke="#5a6470" stroke-width="1.6" marker-end="url(#arr)" />
+          <line x1="604" y1="91" x2="642" y2="91" stroke="#5a6470" stroke-width="1.6" marker-end="url(#arr)" />
+          <line x1="819" y1="91" x2="852" y2="91" stroke="#5a6470" stroke-width="1.6" marker-end="url(#arr)" />
+          <!-- Arcuate Fasciculus STG -> Vocal -->
+          <line x1="514" y1="128" x2="514" y2="150" stroke="#c84b31" stroke-width="1.6" marker-end="url(#arr-warm)" />
+          <!-- Self-hearing loop Vocal -> A1 -->
+          <path d="M 424 186 L 311 186 L 311 130" fill="none" stroke="#c84b31" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-warm)" />
+          <text x="366" y="178" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#c84b31">self-voice feedback</text>
+          <!-- Vocal -> External Interpreter -->
+          <path d="M 424 202 L 173 202" fill="none" stroke="#5a6470" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr)" />
+          <text x="275" y="216" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#5a6470">observed acoustics (outside brain)</text>
+          <!-- DA / warmth feedback -->
+          <path d="M 942 128 L 942 186 L 636 186" fill="none" stroke="#1e7446" stroke-width="1.4" marker-end="url(#arr)" />
+          <text x="790" y="178" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1e7446">scalar DA (self-match + caregiver warmth)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 10 Personas -->
+    <section class="block" id="personas">
+      <div class="sec-head">
+        <h2>2. The 10 Realistic Human Speaker Personas</h2>
+        <span class="sec-meta">7 Training Caregivers · 3 Disjoint Unseen Test Visitors</span>
+      </div>
+      <p class="note">
+        Every utterance adds natural within-speaker pitch, tempo, coarticulation, and room-noise jitter on top of these 10 voices.
+        Click <strong>Hear</strong> on any persona to synthesize a live 16 kHz audio sample directly from the acoustic engine.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Persona</th>
+              <th>Split</th>
+              <th class="num">Pitch (F0)</th>
+              <th class="num">Tract Scale</th>
+              <th class="num">Tempo</th>
+              <th class="num">Spectral Tilt</th>
+              <th>Prosody</th>
+              <th class="num">Exp 1 Top-1</th>
+              <th class="num">Exp 1 Top-3</th>
+              <th>Sample</th>
+            </tr>
+          </thead>
+          <tbody id="personas-tbody"></tbody>
+        </table>
+      </div>
+      <audio id="persona-audio-player" style="display:none"></audio>
+    </section>
+
+    <!-- Experiment 1 -->
+    <section class="block" id="exp1">
+      <div class="sec-head">
+        <h2>3. Experiment 1 — Acoustic Alphabet &amp; Next-Letter Prediction</h2>
+        <span class="sec-meta" id="exp1-meta">600 Cycles · 14,672 Spoken Letters</span>
+      </div>
+      <p class="note">
+        The organism hears continuous spoken English letter names (<code>"ay", "bee", "see", ..., "zee"</code>) across the 7 training personas —
+        including rhyming pairs like <code>B/C/D/E/G/P/T/V/Z</code> and <code>F/L/M/N/S/X</code> — and is probed read-only with a
+        single unseen speaker's spoken letter to test whether its predictive cortex anticipates the next letter.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluation Condition</th>
+              <th class="num">Top-1 Accuracy</th>
+              <th class="num">Top-3 Accuracy</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody id="exp1-summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <figure class="plate">
+          <img src="figures/fig1_exp1_alphabet_learning.png" alt="Experiment 1 Learning Curve and 10-Persona Accuracy" class="zoomable" />
+          <figcaption>
+            <span>Learning curve across 600 cycles (Train 7 vs Unseen 3 vs Shuffled Control) &amp; per-persona breakdown.</span>
+            <a href="figures/fig1_exp1_alphabet_learning.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="plate">
+          <img src="figures/fig2_exp1_alphabet_matrix.png" alt="Experiment 1 26x26 Unseen-Voice Confusion Matrix" class="zoomable" />
+          <figcaption>
+            <span>26×26 next-letter transition matrix on 3 unseen voices. Off-diagonal slips reflect real acoustic rhymes (S/X, H/Y, P/V).</span>
+            <a href="figures/fig2_exp1_alphabet_matrix.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Autonomous 5-Step Inner Recitation (Given 1 Spoken Letter from an Unseen Persona)</h3>
+      <div class="recite-grid" id="recite-grid"></div>
+
+      <h3>Per-Transition Breakdown on 3 Unseen Personas (A→B through Y→Z)</h3>
+      <div class="letter-strip" id="transition-grid"></div>
+    </section>
+
+    <!-- Experiment 2 -->
+    <section class="block" id="exp2">
+      <div class="sec-head">
+        <h2>4. Experiment 2 — Talking to It Like a Human Baby</h2>
+        <span class="sec-meta" id="exp2-meta">5,000 Turns · 11,264 Vocalizations · 12 Words</span>
+      </div>
+      <p class="note">
+        Continuing directly from the Experiment 1 alphabet brain, all 7 caregiver personas talk to the organism using warm infant-directed speech
+        (<code>mama, dada, baba, hi, no, yes, bye, hot, cool, up, more, good</code> plus short phrases) while it babbles back, hears its own voice
+        through its own cochlea (DIVA), and compares against an <strong>Intrinsic-Only</strong> organism (zero parent reward) and an
+        <strong>Unexposed Babble-Only Control</strong> (never hears speech).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Developmental Condition</th>
+              <th class="num">Prompted DTW Sim (Unseen Voices)</th>
+              <th class="num">Spontaneous Quiet Sim</th>
+              <th class="num">Spontaneous Proto-Word Rate</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="exp2-cond-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <figure class="plate">
+          <img src="figures/fig3_exp2_baby_development.png" alt="Experiment 2 Baby Development Trajectory" class="zoomable" />
+          <figcaption>
+            <span>Honest acoustic DTW similarity vs controls (left) and transition from cooing → variegated babble → early proto-words (right).</span>
+            <a href="figures/fig3_exp2_baby_development.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="plate">
+          <img src="figures/fig4_exp2_emergent_words.png" alt="Experiment 2 Per-Word Vocalizations and Cochleagram" class="zoomable" />
+          <figcaption>
+            <span>Per-word emergent vocalizations to unseen voices (9/12 matched the exact word #1) &amp; cochleagram match for "no".</span>
+            <a href="figures/fig4_exp2_emergent_words.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Verbatim Developmental Transcripts &amp; Spontaneous Quiet-Time Speech</h3>
+      <div class="tabs" id="exp2-tabs"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="exp2-transcript-head"></tr>
+          </thead>
+          <tbody id="exp2-transcript-body"></tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Scientific Honesty &amp; Current Limitations</strong>
+        Without backpropagation, purely local trial-and-error in a continuous 40-D vocal tract reaches <em>variegated toddler babbling and rough early proto-words</em>
+        (<code>sim ~ 0.49–0.63</code>) rather than crisp adult articulation. Continual learning across baby-talk turns also introduces a plasticity-stability trade-off against Exp 1 alphabets (improved dramatically in Run 2 via critical-period adaptation).
+      </div>
+    </section>
+
+    <!-- Experiment 3: 60-Min Real Audio Ms. Rachel -->
+    <section class="block" id="exp3" style="display:none;">
+      <div class="sec-head">
+        <h2>5. Experiment 3 — 60-Minute Real-Audio Immersion (Ms. Rachel)</h2>
+        <span class="sec-meta" id="exp3-meta">60.34 Min Real Human Audio · Zero Transcripts · Intrinsic Only</span>
+      </div>
+      <p class="note">
+        The Run 2 trained brain listened chronologically to an entire <strong>60.34-minute real human infant-learning audio recording (Ms. Rachel)</strong> —
+        decoded to 16 kHz PCM, segmented purely by acoustic energy pauses, and streamed through a calibrated 24-band FFT Mel Cochlea.
+        During Ms. Rachel's natural response pauses, the brain babbled back and heard its own synthesized voice through the <strong>exact same FFT ear</strong>
+        with zero transcripts, zero ASR, and zero parent-warmth oracle.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric (Evaluated on Held-Out Real Ms. Rachel Clips + Retention Suites)</th>
+              <th class="num">Before (Run 2)</th>
+              <th class="num">After 60m Ms. Rachel</th>
+              <th class="num">Unexposed Control</th>
+            </tr>
+          </thead>
+          <tbody id="exp3-summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px;">
+        <figure class="plate">
+          <img src="figures/fig5_exp3_ms_rachel.png" alt="Experiment 3 60-Min Ms. Rachel Real Audio Immersion" class="zoomable" />
+          <figcaption>
+            <span>60-minute real-audio familiarity &amp; STG recruitment, vocal matching vs unexposed control, real Ms. Rachel vs brain FFT cochleagram, and Before/After transfer &amp; retention.</span>
+            <a href="figures/fig5_exp3_ms_rachel.png" target="_blank">Open PNG ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Real Ms. Rachel Audio ↔ Brain Vocal Reply Recordings</h3>
+      <div class="audio-grid" id="exp3-audio-grid">
+        <div class="audio-card">
+          <h4>Early Dialogue (Min 0–5) <a class="btn mini" href="audio/exp3_ms_rachel_early_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Alternating real Ms. Rachel speech snippets from the start of the video followed directly by the brain's vocal reply.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_early_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Mid Dialogue (~Min 30) <a class="btn mini" href="audio/exp3_ms_rachel_mid_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Alternating real Ms. Rachel clips halfway through the 1-hour recording followed by the brain's reply.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_mid_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Late Dialogue (Min 55–60) <a class="btn mini" href="audio/exp3_ms_rachel_late_dialogue.wav" download>WAV ↓</a></h4>
+          <p>Real Ms. Rachel clips near the end of the 1-hour immersion followed immediately by the brain's vocal response.</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_late_dialogue.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Spontaneous Speech — After 60m <a class="btn mini" href="audio/exp3_ms_rachel_spontaneous_after.wav" download>WAV ↓</a></h4>
+          <p>Unprompted quiet-time vocalizations after 1 hour of Ms. Rachel (compare against <a href="audio/exp3_ms_rachel_spontaneous_before.wav" target="_blank">before WAV</a>).</p>
+          <audio controls preload="metadata" src="audio/exp3_ms_rachel_spontaneous_after.wav"></audio>
+        </div>
+      </div>
+
+      <h3>Verbatim Replies to Held-Out Real Ms. Rachel Clips (After 60 Minutes)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Timestamp</th>
+              <th class="num">Familiarity</th>
+              <th>Brain Vocal Reply</th>
+              <th>Phonemes</th>
+              <th>Stage</th>
+              <th class="num">Self-Match</th>
+              <th class="num">Real DTW</th>
+            </tr>
+          </thead>
+          <tbody id="exp3-samples-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Audio Archive -->
+    <section class="block" id="audio">
+      <div class="sec-head">
+        <h2>5. Playable 16 kHz Audio Archive</h2>
+        <span class="sec-meta">Pure-NumPy Formant Vocal-Tract Synthesis · Direct WAV Stream</span>
+      </div>
+      <p class="note">
+        Listen to the 10 distinct speaker personas and the organism's actual vocal development from early vowel cooing to late caregiver dialogue and unprompted quiet speech.
+      </p>
+      <div class="audio-grid">
+        <div class="audio-card">
+          <h4>10 Personas Saying "A" <a class="btn mini" href="audio/exp1_10_personas_letter_A.wav" download>WAV ↓</a></h4>
+          <p>All 7 training voices followed by the 3 unseen visitor voices speaking the letter "A" — hear pitch, tract length, tilt, and prosody shifts.</p>
+          <audio controls preload="metadata" src="audio/exp1_10_personas_letter_A.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Exp 2 · Early Babble (Turns 5–25) <a class="btn mini" href="audio/exp2_early_babble.wav" download>WAV ↓</a></h4>
+          <p>Initial infant vocalizations right at the start of exposure: raw vowel cooing and early exploratory syllables.</p>
+          <audio controls preload="metadata" src="audio/exp2_early_babble.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Exp 2 · Mid Babble (~Turn 1,670) <a class="btn mini" href="audio/exp2_mid_babble.wav" download>WAV ↓</a></h4>
+          <p>Canonical and variegated multi-syllable babbling as the DIVA auditory-motor loop calibrates vocal tract closures.</p>
+          <audio controls preload="metadata" src="audio/exp2_mid_babble.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Exp 2 · Late Conversation (Turn 5,000) <a class="btn mini" href="audio/exp2_late_conversation.wav" download>WAV ↓</a></h4>
+          <p>Alternating unseen deep-bass visitor prompts (<code>mama, dada, hi, hot, no, cool</code>) followed immediately by the organism's vocal reply.</p>
+          <audio controls preload="metadata" src="audio/exp2_late_conversation.wav"></audio>
+        </div>
+        <div class="audio-card">
+          <h4>Exp 2 · Spontaneous Quiet Speech <a class="btn mini" href="audio/exp2_spontaneous_speech.wav" download>WAV ↓</a></h4>
+          <p>Six unprompted vocalizations initiated during quiet time purely from Slow Semantic memory salience — zero caregiver prompt.</p>
+          <audio controls preload="metadata" src="audio/exp2_spontaneous_speech.wav"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Brain Playground -->
+    <section class="block" id="playground">
+      <div class="sec-head">
+        <h2>6. Live Interactive Brain Playground</h2>
+        <span class="sec-meta" id="live-status">Connecting to live checkpoints…</span>
+      </div>
+      <p class="note">
+        Interact directly with the saved <code>exp1_alphabet_brain.npz</code> and <code>exp2_baby_talk_brain.npz</code> brains hosted on this server.
+        Every word or letter you submit is synthesized through your chosen persona into a 24-band cochleagram, processed live by the spiking cortex,
+        and played back as real synthesized audio.
+      </p>
+
+      <div class="playground">
+        <div class="tabs">
+          <button class="tab-btn active" data-mode="talk">Talk to Baby Brain (Exp 2)</button>
+          <button class="tab-btn" data-mode="predict">Predict Next Letter (Exp 1 / Exp 2)</button>
+        </div>
+
+        <!-- Talk Panel -->
+        <div id="panel-talk">
+          <div class="form-row">
+            <input type="text" id="talk-input" value="mama" placeholder="Type a word or short phrase (e.g. mama, hot, no, hi baby)…" />
+            <select id="talk-model">
+              <option value="exp2">Exp 2 Baby-Talk Brain (Run 2 · 20k turns)</option>
+              <option value="exp3">Exp 3 Post-Ms. Rachel Brain (+60m Real Audio)</option>
+            </select>
+            <select id="talk-persona"></select>
+            <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:5px;">
+              <input type="checkbox" id="talk-learn" /> Live plastic learning
+            </label>
+            <button class="primary" id="btn-talk">Speak to Brain</button>
+            <button class="warm-btn" id="btn-babble">Spontaneous Babble</button>
+          </div>
+          <div class="chips" id="talk-chips"></div>
+
+          <div class="live-output" id="talk-output">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div>
+                <div class="kpi-label" id="talk-meta-label">Brain Vocal Response</div>
+                <div class="speech-bubble" id="talk-pronunciation">—</div>
+                <div style="font-family:var(--mono); font-size:0.78rem; color:var(--muted);" id="talk-details"></div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; min-width:260px;">
+                <audio id="talk-audio" controls></audio>
+                <div style="font-family:var(--mono); font-size:0.72rem; color:var(--muted);" id="talk-audio-caption"></div>
+              </div>
+            </div>
+            <div class="coch-canvases">
+              <div class="coch-box">
+                <div id="coch-left-title">Caregiver Cochleagram (24 bands)</div>
+                <canvas id="canvas-caregiver" width="240" height="120"></canvas>
+              </div>
+              <div class="coch-box">
+                <div id="coch-right-title">Organism Vocal Cochleagram (24 bands)</div>
+                <canvas id="canvas-organism" width="240" height="120"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Predict Panel -->
+        <div id="panel-predict" style="display:none;">
+          <div class="form-row">
+            <select id="pred-letter" style="width:90px; font-family:var(--mono); font-weight:700;"></select>
+            <select id="pred-persona"></select>
+            <select id="pred-model">
+              <option value="exp1">Exp 1 Alphabet Brain (2,000 cycles)</option>
+              <option value="exp2">Exp 2 Post-Baby-Talk Brain (20k turns)</option>
+              <option value="exp3">Exp 3 Post-Ms. Rachel Brain (+60m Real Audio)</option>
+            </select>
+            <label style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:6px;">
+              Steps <input type="number" id="pred-steps" value="5" min="1" max="8" style="width:62px;" />
+            </label>
+            <button class="primary" id="btn-predict">Speak Letter &amp; Predict</button>
+          </div>
+          <div class="live-output" id="predict-output">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
+              <div>
+                <div class="kpi-label" id="pred-meta">Next-Letter Prediction</div>
+                <div class="speech-bubble" id="pred-chain" style="font-family:var(--mono); font-size:1.35rem;">—</div>
+                <div style="font-family:var(--mono); font-size:0.78rem; color:var(--muted);" id="pred-top3"></div>
+              </div>
+              <audio id="pred-audio" controls style="min-width:240px;"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Raw Assets -->
+    <section class="block" id="assets">
+      <div class="sec-head">
+        <h2>7. Raw Report, Data &amp; CLI Reproducibility</h2>
+        <span class="sec-meta">All Artifacts Served Directly from reports/v2_language/</span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-top:0;">Downloadable Study Assets</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <a class="btn" href="language_report.md" target="_blank">language_report.md</a>
+            <a class="btn" href="exp1_alphabet_results.json" target="_blank">exp1_alphabet_results.json</a>
+            <a class="btn" href="exp2_baby_talk_results.json" target="_blank">exp2_baby_talk_results.json</a>
+            <a class="btn" href="figures/fig1_exp1_alphabet_learning.png" target="_blank">fig1_alphabet.png</a>
+            <a class="btn" href="figures/fig2_exp1_alphabet_matrix.png" target="_blank">fig2_matrix.png</a>
+            <a class="btn" href="figures/fig3_exp2_baby_development.png" target="_blank">fig3_baby_dev.png</a>
+            <a class="btn" href="figures/fig4_exp2_emergent_words.png" target="_blank">fig4_words.png</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Terminal Interactive REPL</h3>
+          <p class="note" style="margin-bottom:8px;">Load either saved brain checkpoint directly in your terminal harness:</p>
+          <pre>.venv/bin/python -m ng.v2.language_harness \
+  --checkpoint checkpoints/language/exp2_baby_talk_brain.npz</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" title="Click anywhere to close">
+    <img id="lightbox-img" alt="Zoomed Figure" />
+  </div>
+
+  <script>
+    const pct = (v) => (v * 100).toFixed(1) + "%";
+    const fmt = (v) => Number(v).toFixed(3);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+    function stageBadge(stage) {
+      if (stage === "proto_word") return '<span class="badge b-proto">proto word</span>';
+      if (stage === "variegated_babble") return '<span class="badge b-var">variegated</span>';
+      if (stage === "canonical_babble") return '<span class="badge b-train">canonical</span>';
+      return `<span class="badge b-muted">${esc(stage.replace("_", " "))}</span>`;
+    }
+
+    function drawCochleagram(canvas, matrix) {
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#14171a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (!matrix || !matrix.length || !matrix[0].length) return;
+      const T = matrix.length;
+      const B = matrix[0].length;
+      const cw = canvas.width / T;
+      const ch = canvas.height / B;
+      for (let t = 0; t < T; t++) {
+        for (let b = 0; b < B; b++) {
+          const val = Math.max(0, Math.min(1, matrix[t][b] / 1.15));
+          // Magma-like scientific colormap
+          const r = Math.round(Math.min(255, val < 0.5 ? val * 360 : 180 + (val - 0.5) * 150));
+          const g = Math.round(Math.min(255, val < 0.35 ? val * 70 : (val - 0.35) * 340));
+          const bl = Math.round(Math.min(255, val < 0.4 ? 30 + val * 280 : Math.max(40, 180 - (val - 0.4) * 160)));
+          ctx.fillStyle = `rgb(${r},${g},${bl})`;
+          ctx.fillRect(t * cw, canvas.height - (b + 1) * ch, Math.ceil(cw + 0.5), Math.ceil(ch + 0.5));
+        }
+      }
+    }
+
+    async function init() {
+      const [exp1, exp2, exp3, status, r1e1, r1e2] = await Promise.all([
+        fetch("exp1_alphabet_results.json").then(r => r.json()),
+        fetch("exp2_baby_talk_results.json").then(r => r.json()),
+        fetch("exp3_ms_rachel_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch("/api/status").then(r => r.json()).catch(() => ({ ok: false })),
+        fetch("archive_run1_600c_5000t/exp1_alphabet_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch("archive_run1_600c_5000t/exp2_baby_talk_results.json").then(r => r.ok ? r.json() : null).catch(() => null),
+      ]);
+
+      // Show Run 1 vs Long-Horizon Run comparison whenever current run differs from archived Run 1
+      if (r1e1 && r1e2 && (exp1.cycles !== r1e1.cycles || exp2.turns !== r1e2.turns)) {
+        const box = document.getElementById("run-compare-box");
+        box.style.display = "block";
+        const dE1 = ((exp1.final_unseen3.top1 - r1e1.final_unseen3.top1) * 100).toFixed(1);
+        const dE2 = (exp2.final_talked_to.prompted_mean_sim - r1e2.final_talked_to.prompted_mean_sim).toFixed(3);
+        const dSp = (exp2.final_talked_to.spontaneous_mean_sim - r1e2.final_talked_to.spontaneous_mean_sim).toFixed(3);
+        const dRet = ((exp2.alphabet_retention_after_exp2_unseen3.top1 - r1e2.alphabet_retention_after_exp2_unseen3.top1) * 100).toFixed(1);
+        box.innerHTML =
+          `<strong>Long-Horizon Run (${exp1.cycles.toLocaleString()} cycles / ${exp2.turns.toLocaleString()} turns) vs Archived Run 1 (${r1e1.cycles}c / ${r1e2.turns.toLocaleString()}t)</strong>` +
+          `Exp 1 Unseen Top-1: <code>${pct(r1e1.final_unseen3.top1)} → ${pct(exp1.final_unseen3.top1)}</code> (${Number(dE1) >= 0 ? "+" : ""}${dE1} pp) · ` +
+          `Exp 2 Prompted DTW: <code>${fmt(r1e2.final_talked_to.prompted_mean_sim)} → ${fmt(exp2.final_talked_to.prompted_mean_sim)}</code> (${Number(dE2) >= 0 ? "+" : ""}${dE2}) · ` +
+          `Spontaneous DTW: <code>${fmt(r1e2.final_talked_to.spontaneous_mean_sim)} → ${fmt(exp2.final_talked_to.spontaneous_mean_sim)}</code> (${Number(dSp) >= 0 ? "+" : ""}${dSp}) · ` +
+          `Alphabet Retention: <code>${pct(r1e2.alphabet_retention_after_exp2_unseen3.top1)} → ${pct(exp2.alphabet_retention_after_exp2_unseen3.top1)}</code> (${Number(dRet) >= 0 ? "+" : ""}${dRet} pp) · ` +
+          `<a href="archive_run1_600c_5000t/language_report.md" target="_blank" style="color:var(--accent); font-family:var(--mono); font-size:0.78rem;">View Run 1 Archive ↗</a>`;
+      }
+
+      // Hero KPIs
+      document.getElementById("kpi-e1-unseen").textContent =
+        `${pct(exp1.final_unseen3.top1)} / ${pct(exp1.final_unseen3.top3)}`;
+      document.getElementById("kpi-e1-asm").textContent =
+        `${exp1.final_unseen3.unique_lead_assemblies} / 26`;
+      document.getElementById("kpi-e2-sim").textContent =
+        fmt(exp2.final_talked_to.spontaneous_mean_sim);
+      document.getElementById("kpi-e2-ret").textContent =
+        `${pct(exp2.alphabet_retention_after_exp2_unseen3.top1)} / ${pct(exp2.alphabet_retention_after_exp2_unseen3.top3)}`;
+      document.getElementById("kpi-e2-ret-sub").textContent =
+        `Unseen-voice alphabet Top-1 / Top-3 retained after ${exp2.turns.toLocaleString()} baby-talk turns`;
+
+      document.getElementById("exp1-meta").textContent =
+        `${exp1.cycles} Cycles · ${exp1.brain_summary.utterances_heard.toLocaleString()} Spoken Letters · ${exp1.elapsed_sec}s`;
+      document.getElementById("exp2-meta").textContent =
+        `${exp2.turns.toLocaleString()} Turns · ${exp2.brain_summary.vocalizations.toLocaleString()} Vocalizations · ${exp2.elapsed_sec}s`;
+
+      // Personas Table
+      const perAcc = { ...exp1.final_train7.per_persona, ...exp1.final_unseen3.per_persona };
+      const pBody = document.getElementById("personas-tbody");
+      pBody.innerHTML = exp1.personas.map(p => {
+        const a = perAcc[p.name] || { top1: 0, top3: 0 };
+        const color = p.held_out ? "#c84b31" : "#1b4d7e";
+        return `
+          <tr>
+            <td><code>${esc(p.name)}</code></td>
+            <td>${p.held_out ? '<span class="badge b-unseen">UNSEEN TEST</span>' : '<span class="badge b-train">TRAIN</span>'}</td>
+            <td class="num">${p.f0_shift >= 0 ? "+" : ""}${p.f0_shift.toFixed(2)}</td>
+            <td class="num">${p.tract_scale.toFixed(2)}×</td>
+            <td class="num">${p.tempo_scale.toFixed(2)}×</td>
+            <td class="num">${p.spectral_tilt >= 0 ? "+" : ""}${p.spectral_tilt.toFixed(2)}</td>
+            <td>${esc(p.prosody_style)}</td>
+            <td class="num">
+              <span class="bar-track"><span class="bar-fill" style="width:${(a.top1*100).toFixed(0)}%; background:${color};"></span></span>
+              ${pct(a.top1)}
+            </td>
+            <td class="num">${pct(a.top3)}</td>
+            <td><button class="mini" data-hear-persona="${esc(p.name)}">▶ Hear</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const pAudio = document.getElementById("persona-audio-player");
+      pBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-hear-persona]");
+        if (!btn) return;
+        const pname = btn.getAttribute("data-hear-persona");
+        pAudio.src = `/api/speak_persona?persona=${encodeURIComponent(pname)}&text=mama&t=${Date.now()}`;
+        pAudio.play().catch(() => {});
+      });
+
+      // Exp 1 Summary Table
+      document.getElementById("exp1-summary-tbody").innerHTML = `
+        <tr class="highlight">
+          <td><strong>7 Training Personas (Seen Voices)</strong></td>
+          <td class="num">${pct(exp1.final_train7.top1)}</td>
+          <td class="num">${pct(exp1.final_train7.top3)}</td>
+          <td>Across Maya, David, Priya, Omar, Elena, Kenji, Sofia</td>
+        </tr>
+        <tr class="highlight">
+          <td><strong>3 Unseen Visitor Personas (Held-Out Voices)</strong></td>
+          <td class="num">${pct(exp1.final_unseen3.top1)}</td>
+          <td class="num">${pct(exp1.final_unseen3.top3)}</td>
+          <td>Only −4.2 pp gap on unseen deep bass, bright soprano &amp; noisy casual voices</td>
+        </tr>
+        <tr>
+          <td>Shuffled-Order Control (Unseen Voices)</td>
+          <td class="num">${pct(exp1.controls.shuffled_order_unseen3_top1)}</td>
+          <td class="num">${pct(exp1.controls.shuffled_order_unseen3_top3)}</td>
+          <td>Identical acoustics in random order — confirms zero acoustic bias artifact</td>
+        </tr>
+        <tr>
+          <td>No-Plasticity Control (Unseen Voices)</td>
+          <td class="num">${pct(exp1.controls.no_plasticity_unseen3_top1)}</td>
+          <td class="num">${pct(exp1.controls.no_plasticity_unseen3_top3)}</td>
+          <td>Plasticity disabled — zero sequence anticipation</td>
+        </tr>
+        <tr>
+          <td>Random Chance Baseline</td>
+          <td class="num">3.8%</td>
+          <td class="num">11.5%</td>
+          <td>1 / 26 and 3 / 26 uniform guessing</td>
+        </tr>
+      `;
+
+      // Autonomous Recitations
+      document.getElementById("recite-grid").innerHTML = exp1.inner_recitations.map(r => {
+        const toks = r.predicted.map((p, idx) => {
+          const hit = p === r.expected[idx];
+          return `<span class="tok ${hit ? "tok-hit" : "tok-miss"}" title="Expected ${r.expected[idx]}">${esc(p)}</span>`;
+        }).join(" ");
+        return `
+          <div class="recite-card">
+            <div class="recite-top">
+              <span>Given <strong>"${esc(r.start)}"</strong> (${esc(r.persona)})</span>
+              <span>${r.step_matches}/${r.total_steps}</span>
+            </div>
+            <div style="color:var(--muted); margin-bottom:5px;">Exp: ${r.expected.join(" → ")}</div>
+            <div>Out: ${toks}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Per-Transition Breakdown
+      const tEntries = Object.entries(exp1.final_unseen3.per_transition);
+      document.getElementById("transition-grid").innerHTML = tEntries.map(([k, v]) => {
+        const col = v.acc >= 0.75 ? "var(--green)" : (v.acc >= 0.35 ? "var(--amber)" : "var(--warm)");
+        return `
+          <div class="letter-tile">
+            <strong>${esc(k)}</strong>
+            <span class="acc" style="color:${col}">${(v.acc * 100).toFixed(0)}%</span>
+            <div style="color:var(--muted); font-size:0.70rem; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(v.sample_preds.join(', '))}">
+              ${esc(v.sample_preds.slice(0, 4).join(" "))}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Exp 2 Conditions Table
+      const fm = exp2.final_talked_to, fi = exp2.final_intrinsic_only, fc = exp2.final_unexposed_control;
+      document.getElementById("exp2-cond-tbody").innerHTML = `
+        <tr class="highlight-green">
+          <td><strong>Talked-To Baby (Interactive Social DA + Echo)</strong></td>
+          <td class="num">${fmt(fm.prompted_mean_sim)}</td>
+          <td class="num">${fmt(fm.spontaneous_mean_sim)}</td>
+          <td class="num">${pct(fm.spontaneous_proto_rate)}</td>
+          <td>9/12 unseen-voice prompts matched exact word #1; spontaneous quiet babble &amp; proto-words</td>
+        </tr>
+        <tr>
+          <td>Intrinsic-Only Baby (Listen + Self-Hearing, Zero Parent Reward)</td>
+          <td class="num">${fmt(fi.prompted_mean_sim)}</td>
+          <td class="num">${fmt(fi.spontaneous_mean_sim)}</td>
+          <td class="num">${pct(fi.spontaneous_proto_rate)}</td>
+          <td>Modest acoustic drift above control without social contingency</td>
+        </tr>
+        <tr>
+          <td>Unexposed Babble-Only Control (Never Heard Speech)</td>
+          <td class="num">${fmt(fc.prompted_mean_sim)}</td>
+          <td class="num">${fmt(fc.spontaneous_mean_sim)}</td>
+          <td class="num">${pct(fc.spontaneous_proto_rate)}</td>
+          <td>Flat random vocal-tract babbling baseline across all 5,000 turns</td>
+        </tr>
+      `;
+
+      // Exp 2 Transcript Tabs (dynamically matches any training horizon!)
+      const midSnaps = exp2.trajectory.filter(r => r.turn > 0 && r.turn < exp2.turns);
+      const pickedMid = midSnaps.length <= 4
+        ? midSnaps
+        : [midSnaps[0], midSnaps[Math.floor(midSnaps.length / 3)], midSnaps[Math.floor(2 * midSnaps.length / 3)], midSnaps[midSnaps.length - 1]];
+      const tabDefs = [
+        { id: "final", label: `Turn ${exp2.turns.toLocaleString()} (Final Unseen Voices)` },
+        { id: "spont", label: "Spontaneous Quiet Speech (Zero Prompt)" },
+        { id: "t0", label: "Turn 0 (Initial Cooing)" },
+        ...pickedMid.map(r => ({ id: "t" + r.turn, label: `Turn ${r.turn.toLocaleString()}` })),
+      ];
+      const tabsEl = document.getElementById("exp2-tabs");
+      tabsEl.innerHTML = tabDefs.map((t, i) =>
+        `<button class="tab-btn ${i === 0 ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
+      ).join("");
+
+      function renderTranscript(tabId) {
+        const thead = document.getElementById("exp2-transcript-head");
+        const tbody = document.getElementById("exp2-transcript-body");
+        if (tabId === "spont") {
+          thead.innerHTML = `<th>#</th><th>Unprompted Brain Vocalization</th><th>Decoded Phonemes</th><th>Stage</th><th>Closest Word</th><th class="num">DTW Sim</th>`;
+          tbody.innerHTML = fm.spontaneous_samples.map((s, idx) => `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td><strong>"${esc(s.pronunciation)}"</strong></td>
+              <td><code>${esc(s.phonemes.join(" ") || "—")}</code></td>
+              <td>${stageBadge(s.stage)}</td>
+              <td><code>${esc(s.closest_word || "—")}</code></td>
+              <td class="num">${fmt(s.similarity)}</td>
+            </tr>
+          `).join("");
+          return;
+        }
+        let rows = fm.prompted_samples;
+        if (tabId !== "final") {
+          const targetTurn = Number(tabId.slice(1));
+          const found = exp2.trajectory.find(r => r.turn === targetTurn);
+          rows = found ? found.sample_prompted : [];
+        }
+        thead.innerHTML = `<th>Caregiver Prompt (Unseen Voice)</th><th>Brain Vocalization</th><th>Decoded Phonemes</th><th>Stage</th><th>Closest Word</th><th class="num">DTW Sim</th>`;
+        tbody.innerHTML = rows.map(s => {
+          const exact = s.closest_word === s.prompt;
+          return `
+            <tr class="${exact ? "highlight-green" : ""}">
+              <td><code>${esc(s.prompt)}</code> <span style="color:var(--muted); font-size:0.78rem;">(${esc(s.persona)})</span></td>
+              <td><strong>"${esc(s.pronunciation)}"</strong></td>
+              <td><code>${esc(s.phonemes.join(" ") || "—")}</code></td>
+              <td>${stageBadge(s.stage)}</td>
+              <td><code>${esc(s.closest_word || "—")}</code>${exact ? ' <span class="badge b-proto">#1 match</span>' : ""}</td>
+              <td class="num">${fmt(s.similarity)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+      renderTranscript("final");
+      tabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-tab]");
+        if (!btn) return;
+        tabsEl.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTranscript(btn.getAttribute("data-tab"));
+      });
+
+      // Exp 3: Ms. Rachel 60-Min Real Audio Section (auto-shown when results exist)
+      if (exp3) {
+        document.getElementById("exp3").style.display = "block";
+        document.getElementById("exp3-meta").textContent =
+          `${exp3.audio_duration_min} Min Real Audio · ${exp3.utterances_heard_ms_rachel.toLocaleString()} Utterances · ${exp3.vocal_turns_ms_rachel.toLocaleString()} Intrinsic Vocal Turns · ${exp3.elapsed_sec}s`;
+        const b = exp3.before, a = exp3.after;
+        document.getElementById("exp3-summary-tbody").innerHTML = `
+          <tr class="highlight">
+            <td><strong>Held-Out Real Ms. Rachel Familiarity</strong></td>
+            <td class="num">${fmt(b.real_audio.mean_familiarity)}</td>
+            <td class="num">${fmt(a.real_audio.mean_familiarity)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_familiarity)}</td>
+          </tr>
+          <tr>
+            <td>Held-Out Real Ms. Rachel Surprise (NE)</td>
+            <td class="num">${fmt(b.real_audio.mean_surprise_ne)}</td>
+            <td class="num">${fmt(a.real_audio.mean_surprise_ne)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_surprise_ne)}</td>
+          </tr>
+          <tr class="highlight-green">
+            <td><strong>Real-Voice Intrinsic Vocal Self-Match</strong></td>
+            <td class="num">${fmt(b.real_audio.mean_intrinsic_self_match)}</td>
+            <td class="num">${fmt(a.real_audio.mean_intrinsic_self_match)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_intrinsic_self_match)}</td>
+          </tr>
+          <tr>
+            <td>Real-to-Real Acoustic DTW Similarity</td>
+            <td class="num">${fmt(b.real_audio.mean_real_dtw_sim)}</td>
+            <td class="num">${fmt(a.real_audio.mean_real_dtw_sim)}</td>
+            <td class="num">${fmt(a.ctrl_real_audio.mean_real_dtw_sim)}</td>
+          </tr>
+          <tr>
+            <td>Consolidated STG Units (of 320)</td>
+            <td class="num">${exp3.units_before}</td>
+            <td class="num">${exp3.units_after} (+${exp3.units_after - exp3.units_before})</td>
+            <td class="num">${exp3.units_before}</td>
+          </tr>
+          <tr>
+            <td>Run 2 12-Word Prompted / Spontaneous DTW Retention</td>
+            <td class="num">${fmt(b.baby12_prompted_sim)} / ${fmt(b.baby12_spontaneous_sim)}</td>
+            <td class="num">${fmt(a.baby12_prompted_sim)} / ${fmt(a.baby12_spontaneous_sim)}</td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td>Exp 1 Alphabet Retention (Unseen 3 Top-1 / Top-3)</td>
+            <td class="num">${pct(b.alphabet_unseen3_top1)} / ${pct(b.alphabet_unseen3_top3)}</td>
+            <td class="num">${pct(a.alphabet_unseen3_top1)} / ${pct(a.alphabet_unseen3_top3)}</td>
+            <td class="num">—</td>
+          </tr>
+        `;
+        document.getElementById("exp3-samples-tbody").innerHTML = a.real_audio.samples.map(s => `
+          <tr>
+            <td class="num">${s.timestamp_sec.toFixed(1)}s</td>
+            <td class="num">${fmt(s.familiarity)}</td>
+            <td><strong>"${esc(s.pronunciation)}"</strong></td>
+            <td><code>${esc(s.phonemes.join(" ") || "—")}</code></td>
+            <td>${stageBadge(s.stage)}</td>
+            <td class="num">${fmt(s.real_self_match)}</td>
+            <td class="num">${fmt(s.real_dtw_sim)}</td>
+          </tr>
+        `).join("");
+      }
+
+      // Live Playground Setup
+      const statusEl = document.getElementById("live-status");
+      statusEl.textContent = status.ok
+        ? `Live API Ready · Exp1=${status.exp1_loaded ? "on" : "off"} · Exp2=${status.exp2_loaded ? "on" : "off"} · Exp3=${status.exp3_loaded ? "on" : "off"}`
+        : "Static mode (API unavailable)";
+
+      const personaOpts = [
+        `<option value="">Random persona</option>`,
+        ...exp1.personas.map(p =>
+          `<option value="${esc(p.name)}" ${p.name === "marcus_bass_unseen" ? "selected" : ""}>${esc(p.name)} (${p.held_out ? "UNSEEN" : "train"})</option>`
+        ),
+      ].join("");
+      document.getElementById("talk-persona").innerHTML = personaOpts;
+      document.getElementById("pred-persona").innerHTML = personaOpts;
+
+      document.getElementById("pred-letter").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+        .map(ch => `<option value="${ch}" ${ch === "M" ? "selected" : ""}>${ch}</option>`).join("");
+
+      const chipsEl = document.getElementById("talk-chips");
+      chipsEl.innerHTML = exp2.vocab.map(w => `<span class="chip" data-word="${esc(w)}">${esc(w)}</span>`).join("");
+      chipsEl.addEventListener("click", (e) => {
+        const c = e.target.closest(".chip");
+        if (!c) return;
+        document.getElementById("talk-input").value = c.getAttribute("data-word");
+        doTalk();
+      });
+
+      // Playground Mode Tabs
+      document.querySelectorAll(".playground .tab-btn[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".playground .tab-btn[data-mode]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const m = btn.getAttribute("data-mode");
+          document.getElementById("panel-talk").style.display = m === "talk" ? "block" : "none";
+          document.getElementById("panel-predict").style.display = m === "predict" ? "block" : "none";
+        });
+      });
+
+      async function doTalk() {
+        const text = document.getElementById("talk-input").value.trim();
+        if (!text) return;
+        const persona = document.getElementById("talk-persona").value || null;
+        const model = document.getElementById("talk-model").value || "exp2";
+        const learn = document.getElementById("talk-learn").checked;
+        const btn = document.getElementById("btn-talk");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/talk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, persona, learn, social_feedback: true, model }),
+          }).then(r => r.json());
+          if (res.error) { alert(res.error); return; }
+          const out = document.getElementById("talk-output");
+          out.classList.add("visible");
+          document.getElementById("talk-meta-label").textContent =
+            `[${(res.model || model).toUpperCase()}] Caregiver (${res.persona}) said "${res.caregiver}" → Brain replied`;
+          document.getElementById("talk-pronunciation").textContent = `"${res.pronunciation}"`;
+          document.getElementById("talk-details").innerHTML =
+            `Phonemes: <strong>${esc(res.phonemes.join(" ") || "—")}</strong> · Stage: ${stageBadge(res.babble_stage)} · ` +
+            `Closest: <strong>${esc(res.closest_word || "—")}</strong> (DTW ${fmt(res.word_similarity)}) · ` +
+            `Fam ${fmt(res.familiarity)} · NE ${fmt(res.surprise_ne)} · DA ${fmt(res.warmth_da)} · STG [${res.top_neurons.join(",")}]`;
+          const aud = document.getElementById("talk-audio");
+          aud.src = res.audio_dialogue;
+          document.getElementById("talk-audio-caption").textContent = "Plays Caregiver persona voice → Brain vocal reply";
+          document.getElementById("coch-left-title").textContent = `Caregiver (${res.persona}) — "${res.caregiver}"`;
+          document.getElementById("coch-right-title").textContent = `Organism Vocal Reply — "${res.pronunciation}"`;
+          drawCochleagram(document.getElementById("canvas-caregiver"), res.caregiver_coch);
+          drawCochleagram(document.getElementById("canvas-organism"), res.organism_coch);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function doBabble() {
+        const btn = document.getElementById("btn-babble");
+        const model = document.getElementById("talk-model").value || "exp2";
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/babble", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model }),
+          }).then(r => r.json());
+          if (res.error) { alert(res.error); return; }
+          const out = document.getElementById("talk-output");
+          out.classList.add("visible");
+          document.getElementById("talk-meta-label").textContent = "Spontaneous Quiet-Time Vocalization (Zero Prompt)";
+          document.getElementById("talk-pronunciation").textContent = `"${res.pronunciation}"`;
+          document.getElementById("talk-details").innerHTML =
+            `Phonemes: <strong>${esc(res.phonemes.join(" ") || "—")}</strong> · Stage: ${stageBadge(res.babble_stage)} · ` +
+            `Closest: <strong>${esc(res.closest_word || "—")}</strong> (DTW ${fmt(res.word_similarity)})`;
+          const aud = document.getElementById("talk-audio");
+          aud.src = res.audio_organism;
+          document.getElementById("talk-audio-caption").textContent = "Plays Organism spontaneous unprompted voice";
+          document.getElementById("coch-left-title").textContent = "No Caregiver Prompt (Quiet Room)";
+          document.getElementById("coch-right-title").textContent = `Spontaneous Vocalization — "${res.pronunciation}"`;
+          drawCochleagram(document.getElementById("canvas-caregiver"), []);
+          drawCochleagram(document.getElementById("canvas-organism"), res.organism_coch);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function doPredict() {
+        const letter = document.getElementById("pred-letter").value;
+        const persona = document.getElementById("pred-persona").value || null;
+        const steps = Number(document.getElementById("pred-steps").value) || 5;
+        const model = document.getElementById("pred-model").value;
+        const btn = document.getElementById("btn-predict");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ letter, persona, steps, model }),
+          }).then(r => r.json());
+          if (res.error) { alert(res.error); return; }
+          const out = document.getElementById("predict-output");
+          out.classList.add("visible");
+          document.getElementById("pred-meta").textContent =
+            `Model: ${res.model.toUpperCase()} · Heard "${res.input_letter}" (${res.input_phonemes.join(" ")}) from ${res.persona}`;
+          document.getElementById("pred-chain").textContent =
+            `${res.input_letter}  →  ` + res.steps.map(s => `${s.top1 || "?"}`).join(" → ");
+          const first = res.steps[0];
+          document.getElementById("pred-top3").textContent = first
+            ? "Step-1 Top-3 decoded acoustics: " + first.top_predictions.map(([k, v]) => `${k} (${v.toFixed(3)})`).join("  ·  ")
+            : "";
+          document.getElementById("pred-audio").src = res.audio_input;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById("btn-talk").addEventListener("click", doTalk);
+      document.getElementById("talk-input").addEventListener("keydown", (e) => { if (e.key === "Enter") doTalk(); });
+      document.getElementById("btn-babble").addEventListener("click", doBabble);
+      document.getElementById("btn-predict").addEventListener("click", doPredict);
+
+      // Lightbox Zoom for Figures
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightbox-img");
+      document.querySelectorAll("img.zoomable").forEach(img => {
+        img.addEventListener("click", () => {
+          lbImg.src = img.src;
+          lb.classList.add("open");
+        });
+      });
+      lb.addEventListener("click", () => lb.classList.remove("open"));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("open"); });
+    }
+
+    init().catch(err => {
+      console.error(err);
+      document.getElementById("live-status").textContent = "Error loading report data: " + err.message;
+    });
+  </script>
+  <script src="arena.js"></script>
+</body>
+</html>

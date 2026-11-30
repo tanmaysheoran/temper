@@ -1,0 +1,575 @@
+{
+  "run_id": "arena_20261128_165804",
+  "brain_id": "brain_a_baseline",
+  "title": "Brain A \u00b7 Baseline V2",
+  "subtitle": "Current V2 (DIVA + Intrinsic Self-Match \u00b7 No Correctness Loop)",
+  "color": "#5a6470",
+  "feedback_mode": "baseline",
+  "voice": "Sara (proplus-Sara.mp3)",
+  "phase": "complete",
+  "step": 5000,
+  "total_steps": 5000,
+  "progress": 1.0,
+  "elapsed_sec": 125.7,
+  "updated_at": "2026-11-28T17:00:10",
+  "indicators": {
+    "da_positive": 0.0,
+    "da_negative": 0.0,
+    "net_valence": 0.0,
+    "da_positive_bursts": 0,
+    "da_negative_bursts": 0,
+    "nogo_repulsions": 0,
+    "surprise_ne": 0.7135,
+    "consolidated_units": 94,
+    "n_lexicon": 320
+  },
+  "alpha_trajectory": [
+    {
+      "cycle": 1,
+      "unseen_top1": 0.0733,
+      "unseen_top3": 0.14,
+      "assemblies": 4,
+      "consolidated_units": 2
+    },
+    {
+      "cycle": 50,
+      "unseen_top1": 0.4,
+      "unseen_top3": 0.6333,
+      "assemblies": 22,
+      "consolidated_units": 48
+    },
+    {
+      "cycle": 100,
+      "unseen_top1": 0.4933,
+      "unseen_top3": 0.6267,
+      "assemblies": 22,
+      "consolidated_units": 51
+    },
+    {
+      "cycle": 150,
+      "unseen_top1": 0.5267,
+      "unseen_top3": 0.7,
+      "assemblies": 21,
+      "consolidated_units": 54
+    },
+    {
+      "cycle": 200,
+      "unseen_top1": 0.4933,
+      "unseen_top3": 0.6467,
+      "assemblies": 22,
+      "consolidated_units": 57
+    },
+    {
+      "cycle": 250,
+      "unseen_top1": 0.5267,
+      "unseen_top3": 0.7067,
+      "assemblies": 21,
+      "consolidated_units": 59
+    },
+    {
+      "cycle": 300,
+      "unseen_top1": 0.52,
+      "unseen_top3": 0.7333,
+      "assemblies": 22,
+      "consolidated_units": 59
+    },
+    {
+      "cycle": 350,
+      "unseen_top1": 0.5333,
+      "unseen_top3": 0.7,
+      "assemblies": 22,
+      "consolidated_units": 61
+    }
+  ],
+  "baby_trajectory": [
+    {
+      "turn": 0,
+      "prompted_sim": 0.307,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3433,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 312,
+      "prompted_sim": 0.3705,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3656,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 624,
+      "prompted_sim": 0.3849,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3598,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 936,
+      "prompted_sim": 0.3934,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3554,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 1248,
+      "prompted_sim": 0.3755,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3558,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 1560,
+      "prompted_sim": 0.3715,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3689,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 1872,
+      "prompted_sim": 0.3583,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3597,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 2184,
+      "prompted_sim": 0.3618,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.4024,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 2496,
+      "prompted_sim": 0.3778,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3957,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 2808,
+      "prompted_sim": 0.3782,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3814,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 3120,
+      "prompted_sim": 0.3775,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3673,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 3432,
+      "prompted_sim": 0.3748,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3893,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 3744,
+      "prompted_sim": 0.3786,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.376,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 4056,
+      "prompted_sim": 0.3682,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3862,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 4368,
+      "prompted_sim": 0.37,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3711,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 4680,
+      "prompted_sim": 0.3792,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3702,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 4992,
+      "prompted_sim": 0.3831,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.3834,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    },
+    {
+      "turn": 5000,
+      "prompted_sim": 0.375,
+      "proto_rate": 0.0,
+      "exact_rate": 0.0,
+      "spont_sim": 0.379,
+      "spont_proto_rate": 0.0,
+      "da_pos_bursts": 0,
+      "da_neg_bursts": 0,
+      "nogo_repulsions": 0
+    }
+  ],
+  "status": "complete",
+  "alpha_unseen_top1": 0.5511,
+  "alpha_unseen_top3": 0.6933,
+  "final_prompted_sim": 0.3921754206927935,
+  "final_exact_rate": 0.0,
+  "alpha_retention_top1": 0.44,
+  "alpha_retention_top3": 0.62,
+  "latest_samples": [
+    {
+      "prompt": "mama",
+      "persona": "marcus_bass_unseen",
+      "pronunciation": "lbvp",
+      "phonemes": [
+        "L",
+        "B",
+        "V",
+        "P"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "up",
+      "similarity": 0.3614,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.65
+    },
+    {
+      "prompt": "dada",
+      "persona": "chloe_soprano_unseen",
+      "pronunciation": "thhuhvuh",
+      "phonemes": [
+        "TH",
+        "HH",
+        "AH",
+        "V",
+        "AH"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "dada",
+      "similarity": 0.4626,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.8271
+    },
+    {
+      "prompt": "baba",
+      "persona": "liam_casual_unseen",
+      "pronunciation": "lbp",
+      "phonemes": [
+        "L",
+        "B",
+        "P"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "up",
+      "similarity": 0.3501,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.6285
+    },
+    {
+      "prompt": "hi",
+      "persona": "marcus_bass_unseen",
+      "pronunciation": "vuhvp",
+      "phonemes": [
+        "V",
+        "AH",
+        "V",
+        "P"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "up",
+      "similarity": 0.3217,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.6508
+    },
+    {
+      "prompt": "no",
+      "persona": "chloe_soprano_unseen",
+      "pronunciation": "ndvb",
+      "phonemes": [
+        "N",
+        "D",
+        "V",
+        "B"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "dada",
+      "similarity": 0.3295,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.6765
+    },
+    {
+      "prompt": "yes",
+      "persona": "liam_casual_unseen",
+      "pronunciation": "duhdth",
+      "phonemes": [
+        "D",
+        "AH",
+        "D",
+        "TH"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "yes",
+      "similarity": 0.4729,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.8058
+    },
+    {
+      "prompt": "bye",
+      "persona": "marcus_bass_unseen",
+      "pronunciation": "luhvd",
+      "phonemes": [
+        "L",
+        "AH",
+        "V",
+        "D"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "dada",
+      "similarity": 0.3829,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.6854
+    },
+    {
+      "prompt": "hot",
+      "persona": "chloe_soprano_unseen",
+      "pronunciation": "huhvth",
+      "phonemes": [
+        "HH",
+        "AH",
+        "V",
+        "TH"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "hot",
+      "similarity": 0.4617,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.6961
+    },
+    {
+      "prompt": "cool",
+      "persona": "liam_casual_unseen",
+      "pronunciation": "thuhlb",
+      "phonemes": [
+        "TH",
+        "UH",
+        "L",
+        "B"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "cool",
+      "similarity": 0.4157,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.5388
+    },
+    {
+      "prompt": "up",
+      "persona": "marcus_bass_unseen",
+      "pronunciation": "vuhv",
+      "phonemes": [
+        "V",
+        "AH",
+        "V"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "dada",
+      "similarity": 0.3888,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.8064
+    },
+    {
+      "prompt": "more",
+      "persona": "chloe_soprano_unseen",
+      "pronunciation": "lbvb",
+      "phonemes": [
+        "L",
+        "B",
+        "V",
+        "B"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "up",
+      "similarity": 0.3572,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.7835
+    },
+    {
+      "prompt": "good",
+      "persona": "liam_casual_unseen",
+      "pronunciation": "d",
+      "phonemes": [
+        "D"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "good",
+      "similarity": 0.4014,
+      "is_proto_word": false,
+      "matched_prompt_word": false,
+      "self_match": 0.7773
+    }
+  ],
+  "latest_spontaneous": [
+    {
+      "pronunciation": "vuhvuh",
+      "phonemes": [
+        "V",
+        "AH",
+        "V",
+        "AH"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "dada",
+      "similarity": 0.4855,
+      "is_proto_word": false
+    },
+    {
+      "pronunciation": "luhvd",
+      "phonemes": [
+        "L",
+        "AH",
+        "V",
+        "D"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "dada",
+      "similarity": 0.3663,
+      "is_proto_word": false
+    },
+    {
+      "pronunciation": "lbvb",
+      "phonemes": [
+        "L",
+        "B",
+        "V",
+        "B"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "up",
+      "similarity": 0.359,
+      "is_proto_word": false
+    },
+    {
+      "pronunciation": "thvlb",
+      "phonemes": [
+        "TH",
+        "V",
+        "L",
+        "B"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "cool",
+      "similarity": 0.3578,
+      "is_proto_word": false
+    },
+    {
+      "pronunciation": "huhvthv",
+      "phonemes": [
+        "HH",
+        "AH",
+        "V",
+        "TH",
+        "V"
+      ],
+      "stage": "variegated_babble",
+      "closest_word": "hot",
+      "similarity": 0.4141,
+      "is_proto_word": false
+    },
+    {
+      "pronunciation": "ndvb",
+      "phonemes": [
+        "N",
+        "D",
+        "V",
+        "B"
+      ],
+      "stage": "marginal_babble",
+      "closest_word": "dada",
+      "similarity": 0.3287,
+      "is_proto_word": false
+    }
+  ],
+  "live_audio": "arena/arena_20261128_165804/audio/brain_a_baseline_sara.wav"
+}
