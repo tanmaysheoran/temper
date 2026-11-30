@@ -1,11 +1,11 @@
 {
-  "generation": 10004,
+  "generation": 10624,
   "phase": "training",
   "stage": 3,
   "started": 1795959052.72009,
   "deadline": null,
   "final_batches": 0,
-  "last_training_seconds": 3.6417654290562496,
+  "last_training_seconds": 2.3617833050666377,
   "last_final_seconds": 0,
   "stage_count": 4,
   "endurance_best": null,
@@ -20,6 +20,6 @@
   "started_at": "2026-11-29T19:00:52+05:30",
   "deadline_at": null,
   "status": "paused",
-  "pid": 1821223,
-  "updated": 1796009725.4598942
+  "pid": 1899406,
+  "updated": 1796017634.077527
 }
