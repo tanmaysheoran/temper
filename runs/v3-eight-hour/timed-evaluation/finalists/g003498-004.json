@@ -1,0 +1,355 @@
+{
+  "id": "g003498-004",
+  "parent": "g003497-011",
+  "genes": {
+    "nodes": {
+      "h0": "excitatory_association",
+      "h6": "excitatory_association",
+      "h15": "disinhibitory_interneuron",
+      "h2": "disinhibitory_interneuron",
+      "h12": "neuromodulatory_neuron",
+      "h13": "inhibitory_interneuron",
+      "h18": "excitatory_association",
+      "h19": "inhibitory_interneuron",
+      "h25": "excitatory_association",
+      "h17": "excitatory_association",
+      "h3": "excitatory_association",
+      "h22": "excitatory_association",
+      "h24": "excitatory_association",
+      "h11": "excitatory_association",
+      "h7": "excitatory_association",
+      "h14": "neuromodulatory_neuron",
+      "h8": "excitatory_association",
+      "h23": "excitatory_association",
+      "h9": "excitatory_association",
+      "h16": "excitatory_association",
+      "h1": "disinhibitory_interneuron",
+      "h4": "disinhibitory_interneuron",
+      "h5": "inhibitory_interneuron"
+    },
+    "edges": [
+      [
+        "in1",
+        "h6"
+      ],
+      [
+        "in9",
+        "h18"
+      ],
+      [
+        "in11",
+        "h25"
+      ],
+      [
+        "h18",
+        "h25"
+      ],
+      [
+        "h12",
+        "h17"
+      ],
+      [
+        "h0",
+        "out4"
+      ],
+      [
+        "in3",
+        "h3"
+      ],
+      [
+        "h6",
+        "out3"
+      ],
+      [
+        "h13",
+        "h25"
+      ],
+      [
+        "in9",
+        "h0"
+      ],
+      [
+        "h3",
+        "h17"
+      ],
+      [
+        "h0",
+        "h25"
+      ],
+      [
+        "h19",
+        "h17"
+      ],
+      [
+        "in11",
+        "h3"
+      ],
+      [
+        "h19",
+        "out3"
+      ],
+      [
+        "h17",
+        "h2"
+      ],
+      [
+        "in4",
+        "h24"
+      ],
+      [
+        "h18",
+        "h2"
+      ],
+      [
+        "h11",
+        "h24"
+      ],
+      [
+        "h24",
+        "h11"
+      ],
+      [
+        "h13",
+        "out2"
+      ],
+      [
+        "h7",
+        "h0"
+      ],
+      [
+        "h13",
+        "h3"
+      ],
+      [
+        "h7",
+        "h17"
+      ],
+      [
+        "h3",
+        "out0"
+      ],
+      [
+        "h11",
+        "h22"
+      ],
+      [
+        "in8",
+        "h3"
+      ],
+      [
+        "h17",
+        "h0"
+      ],
+      [
+        "h18",
+        "h11"
+      ],
+      [
+        "in4",
+        "h18"
+      ],
+      [
+        "in2",
+        "h18"
+      ],
+      [
+        "h19",
+        "h0"
+      ],
+      [
+        "h8",
+        "h11"
+      ],
+      [
+        "in7",
+        "h8"
+      ],
+      [
+        "h13",
+        "h18"
+      ],
+      [
+        "h22",
+        "h3"
+      ],
+      [
+        "h23",
+        "h6"
+      ],
+      [
+        "h6",
+        "h23"
+      ],
+      [
+        "h12",
+        "h8"
+      ],
+      [
+        "h22",
+        "h23"
+      ],
+      [
+        "in7",
+        "h17"
+      ],
+      [
+        "h14",
+        "h24"
+      ],
+      [
+        "h25",
+        "out4"
+      ],
+      [
+        "h22",
+        "h2"
+      ],
+      [
+        "h0",
+        "h9"
+      ],
+      [
+        "h16",
+        "out1"
+      ],
+      [
+        "in5",
+        "h16"
+      ],
+      [
+        "h23",
+        "h9"
+      ],
+      [
+        "h19",
+        "h11"
+      ],
+      [
+        "h0",
+        "h3"
+      ],
+      [
+        "in11",
+        "h16"
+      ],
+      [
+        "h19",
+        "h16"
+      ],
+      [
+        "h11",
+        "out0"
+      ],
+      [
+        "h24",
+        "h13"
+      ],
+      [
+        "h24",
+        "h14"
+      ],
+      [
+        "h1",
+        "h13"
+      ],
+      [
+        "h8",
+        "h1"
+      ],
+      [
+        "in11",
+        "h24"
+      ],
+      [
+        "h16",
+        "out2"
+      ],
+      [
+        "h14",
+        "h6"
+      ],
+      [
+        "h7",
+        "h24"
+      ],
+      [
+        "h4",
+        "h13"
+      ],
+      [
+        "h0",
+        "h4"
+      ],
+      [
+        "in0",
+        "h11"
+      ],
+      [
+        "in8",
+        "h0"
+      ],
+      [
+        "in6",
+        "h24"
+      ],
+      [
+        "in14",
+        "h8"
+      ],
+      [
+        "h16",
+        "h14"
+      ],
+      [
+        "h0",
+        "out0"
+      ],
+      [
+        "h18",
+        "h8"
+      ],
+      [
+        "h5",
+        "h16"
+      ],
+      [
+        "h16",
+        "h5"
+      ]
+    ],
+    "threshold": 0.2175144670882131,
+    "cooldown": 0,
+    "rule": {
+      "interval": 8,
+      "distress_bias": 0.002139690234945868,
+      "growth": 0.4362435476817579,
+      "neuron_chance": 0.3902926693605494,
+      "weak_trace": 0.1827108081897167
+    }
+  },
+  "donor": {
+    "id": "g003497-004",
+    "rule": {
+      "interval": 11,
+      "distress_bias": 0.19907212547964542,
+      "growth": 0.5634122284393055,
+      "neuron_chance": 0.3902926693605494,
+      "weak_trace": 0.23472371467368336
+    }
+  },
+  "score": {
+    "trials": 9,
+    "survival": 0.8888888888888888,
+    "comfort": 0.12152777777777778,
+    "excursion": 4.493415089253847,
+    "mean_ticks": 89.55555555555556,
+    "neural": 10456.045,
+    "energy": 70.61250000000003,
+    "transfers": 8,
+    "post_exchange_edits": {
+      "retire_neuron": 4,
+      "grow_edge": 13,
+      "grow_neuron": 8
+    }
+  }
+}

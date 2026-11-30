@@ -1,0 +1,82 @@
+{
+  "all": {
+    "trials": 576,
+    "survival": 0.3055555555555556,
+    "comfort": 0.031087239583333356,
+    "excursion": 7.264429413817845,
+    "mean_ticks": 63.96527777777778,
+    "energy": 68.66164772727274
+  },
+  "1/fixed": {
+    "trials": 64,
+    "survival": 0.375,
+    "comfort": 0.034993489583333336,
+    "excursion": 6.947198879031986,
+    "mean_ticks": 69.78125,
+    "energy": 76.22916666666664
+  },
+  "1/shuffled": {
+    "trials": 64,
+    "survival": 0.515625,
+    "comfort": 0.058268229166666664,
+    "excursion": 6.519808908175629,
+    "mean_ticks": 63.890625,
+    "energy": 92.59545454545452
+  },
+  "1/remap": {
+    "trials": 64,
+    "survival": 0.296875,
+    "comfort": 0.023600260416666668,
+    "excursion": 7.253763201131869,
+    "mean_ticks": 55.796875,
+    "energy": 90.35789473684208
+  },
+  "2/fixed": {
+    "trials": 64,
+    "survival": 0.15625,
+    "comfort": 0.022460937500000003,
+    "excursion": 7.9186097661401895,
+    "mean_ticks": 61.796875,
+    "energy": 94.81499999999996
+  },
+  "2/shuffled": {
+    "trials": 64,
+    "survival": 0.234375,
+    "comfort": 0.026529947916666664,
+    "excursion": 7.306465028710374,
+    "mean_ticks": 55.28125,
+    "energy": 106.5366666666666
+  },
+  "2/remap": {
+    "trials": 64,
+    "survival": 0.234375,
+    "comfort": 0.030924479166666668,
+    "excursion": 7.175591633151671,
+    "mean_ticks": 66.390625,
+    "energy": 111.75999999999995
+  },
+  "3/fixed": {
+    "trials": 64,
+    "survival": 0.296875,
+    "comfort": 0.03694661458333333,
+    "excursion": 7.707707749985222,
+    "mean_ticks": 68.0,
+    "energy": 15.28947368421053
+  },
+  "3/shuffled": {
+    "trials": 64,
+    "survival": 0.328125,
+    "comfort": 0.020833333333333332,
+    "excursion": 7.366699160327352,
+    "mean_ticks": 65.953125,
+    "energy": 17.716666666666665
+  },
+  "3/remap": {
+    "trials": 64,
+    "survival": 0.3125,
+    "comfort": 0.025227864583333332,
+    "excursion": 7.184020397706313,
+    "mean_ticks": 68.796875,
+    "energy": 29.8675
+  }
+}

@@ -62,6 +62,7 @@ python3 -m temper.v3 room --seed 42 --stage 3 --mode remap --trace
 python3 -m temper.v3 smoke runs/my-smoke
 python3 -m temper.v3 start runs/my-study
 python3 -m temper.v3 status runs/my-study
+python3 -m temper.v3 status runs/my-study --watch
 python3 -m temper.v3 stop runs/my-study
 python3 -m temper.v3 resume runs/my-study
 ```
@@ -88,6 +89,8 @@ The final report compares intact behavior against removing the short-term trace,
 
 ### Inspecting results
 
+`status --watch` refreshes live progress every second in a separate terminal. Press Ctrl+C in that terminal to close the read-only view while training continues. The view exits when the run completes, pauses, or fails. Plain `status` prints a single JSON snapshot.
+
 `status.json` gives the last committed generation and timestamps. `run.sqlite3` checkpoints the population and stores generation summaries and lineages transactionally. Each run also saves its configuration, genome, source hashes and reference-controller checks. At final evaluation, `finalists/` contains the starting circuits, donor rules, and example tick traces. The completed `report.md` names the held-out Pareto winners and lists a replay command for each. `results.json` breaks down all interventions by stage and panel mode with underlying counts.
 
 ```sh
@@ -96,5 +99,15 @@ python3 -m temper.v3 room --brain runs/my-study/finalists/FINALIST_ID.json --see
 ```
 
 Use the study's saved `--config` and `--genome` for custom-room trials if they differ from the defaults. The replay command uses the run's snapshots automatically.
+
+### Observe a historical elite
+
+From the project directory, replay the fixed-wiring stage 3 winner in a fresh room:
+
+```bash
+python3 -m temper.v3 observe runs/v3-fixed-wiring-eight-hour --elite g008775-000
+```
+
+Startup reconstructs the circuit from the recorded lineage and checks the original selection scores. The terminal then shows four ticks per second in one reproducible stage 3 room. Buttons have their usual delayed effects. The panel remaps at tick 48. The controller keeps its memory until death or Ctrl+C, including beyond tick 96. Comfort is the fraction of observed ticks inside the comfort band. Repeating the command starts the same observation from tick zero.
 
 Earlier experiments are documented in [the v2 README](README-v2.md).

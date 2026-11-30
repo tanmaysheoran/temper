@@ -1,0 +1,18 @@
+{"event": "initialized", "ts": 1795810800.6751688, "run_id": "v2-overnight-e04ca71d440a"}
+{"ts": 1795810800.6753225, "event": "started", "pid": 364254}
+{"ts": 1795810891.1872013, "event": "curriculum_promoted", "seed_run": 1, "gen": 0, "level": 2}
+{"ts": 1795810935.480205, "event": "curriculum_promoted", "seed_run": 2, "gen": 0, "level": 2}
+{"ts": 1795811041.0378053, "event": "curriculum_promoted", "seed_run": 4, "gen": 0, "level": 2}
+{"ts": 1795811160.4249353, "event": "curriculum_promoted", "seed_run": 1, "gen": 1, "level": 3}
+{"ts": 1795811220.378216, "event": "curriculum_promoted", "seed_run": 2, "gen": 1, "level": 3}
+{"ts": 1795811268.026524, "event": "curriculum_promoted", "seed_run": 3, "gen": 1, "level": 2}
+{"ts": 1795811440.0810804, "event": "curriculum_promoted", "seed_run": 1, "gen": 2, "level": 4}
+{"ts": 1795811616.40261, "event": "curriculum_promoted", "seed_run": 4, "gen": 2, "level": 3}
+{"ts": 1795811660.780866, "event": "curriculum_promoted", "seed_run": 0, "gen": 3, "level": 2}
+{"ts": 1795811786.4683585, "event": "curriculum_promoted", "seed_run": 2, "gen": 3, "level": 4}
+{"ts": 1795811906.7137587, "event": "curriculum_promoted", "seed_run": 4, "gen": 3, "level": 4}
+{"ts": 1795811966.1561854, "event": "curriculum_promoted", "seed_run": 0, "gen": 4, "level": 3}
+{"ts": 1795812255.4421523, "event": "curriculum_promoted", "seed_run": 0, "gen": 5, "level": 4}
+{"ts": 1795812774.6246235, "event": "curriculum_promoted", "seed_run": 3, "gen": 6, "level": 3}
+{"ts": 1795813462.7772846, "event": "curriculum_promoted", "seed_run": 3, "gen": 8, "level": 4}
+{"ts": 1795837287.2886932, "event": "finished", "total_seconds": 26486.602814465994}

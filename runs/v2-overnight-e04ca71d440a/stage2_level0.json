@@ -1,0 +1,121 @@
+{
+  "all_passed": true,
+  "dynamics": {
+    "lif": {
+      "finite": true,
+      "mean_active_firing_rate": 0.234375,
+      "silent_after_input_off": 0.0,
+      "stp_facilitation_peak": 0.5390775880933654,
+      "stp_depression_min": 0.3408188389035423,
+      "stp_modulated": true,
+      "passed": true
+    },
+    "adex": {
+      "finite": true,
+      "mean_active_firing_rate": 0.2265625,
+      "silent_after_input_off": 0.0,
+      "stp_facilitation_peak": 0.5092495217923488,
+      "stp_depression_min": 0.3952330542764277,
+      "stp_modulated": true,
+      "passed": true
+    }
+  },
+  "working_memory": {
+    "delay_2_clean": {
+      "accuracy": 1.0,
+      "trials": 20
+    },
+    "delay_4_clean": {
+      "accuracy": 0.95,
+      "trials": 20
+    },
+    "delay_4_distractor": {
+      "accuracy": 0.9,
+      "trials": 20
+    },
+    "delay_4_wm_reset_control": {
+      "accuracy": 0.5,
+      "trials": 20
+    },
+    "passed": true
+  },
+  "fast_memory_comparison": {
+    "normalized_delta": {
+      "shots_0": 0.23333333333333334,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.23333333333333334
+    },
+    "hebbian": {
+      "shots_0": 0.23333333333333334,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.23333333333333334
+    },
+    "sparse_distributed": {
+      "shots_0": 0.2,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.2
+    },
+    "hopfield": {
+      "shots_0": 0.3333333333333333,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.3333333333333333
+    },
+    "spike_binding": {
+      "shots_0": 0.43333333333333335,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.43333333333333335
+    },
+    "dendritic_coincidence": {
+      "shots_0": 0.23333333333333334,
+      "shots_1": 1.0,
+      "shots_2": 1.0,
+      "shots_5": 1.0,
+      "shots_10": 1.0,
+      "erased_accuracy": 0.23333333333333334
+    }
+  },
+  "eligibility": {
+    "d0_wait": {
+      "recall": 1.0,
+      "ac_choice": 1.0
+    },
+    "d3_wait": {
+      "recall": 1.0,
+      "ac_choice": 0.95
+    },
+    "d3_interleaved": {
+      "recall": 0.9625,
+      "ac_choice": 0.75
+    },
+    "d5_interleaved": {
+      "recall": 0.9875,
+      "ac_choice": 0.8
+    },
+    "ablation_no_elig_d3": {
+      "recall": 0.225
+    },
+    "passed": true
+  },
+  "motor_wta_and_prediction": {
+    "prediction_mae_degC": 0.13175999999999982,
+    "motor_wta_ac_selection": 1.0,
+    "disable_spiking_paralyzed": 1.0,
+    "disconnect_motor_paralyzed": 1.0,
+    "passed": true
+  }
+}

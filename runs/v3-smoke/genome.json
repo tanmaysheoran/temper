@@ -1,0 +1,215 @@
+{
+  "format_version": 1,
+  "gate_signals": [
+    "consolidation"
+  ],
+  "firing": {
+    "suppress_on": [
+      "inhibition"
+    ]
+  },
+  "fixed_weight": 1.0,
+  "neuron_types": {
+    "sensory_relay": {
+      "role": "Relays externally encoded activity as excitation. Its input port is its only input.",
+      "accepts": [
+        "encoded_input"
+      ],
+      "emits": "excitation",
+      "input_port": true,
+      "output_port": false,
+      "max_in": 0,
+      "max_out": 8
+    },
+    "excitatory_association": {
+      "role": "Integrates internal signals. Distinct association neurons can form recurrent excitatory connections.",
+      "accepts": [
+        "excitation",
+        "inhibition",
+        "consolidation"
+      ],
+      "emits": "excitation",
+      "input_port": false,
+      "output_port": false,
+      "max_in": 16,
+      "max_out": 16
+    },
+    "inhibitory_interneuron": {
+      "role": "Suppresses firing in designated internal and output neurons.",
+      "accepts": [
+        "excitation",
+        "inhibition"
+      ],
+      "emits": "inhibition",
+      "input_port": false,
+      "output_port": false,
+      "max_in": 8,
+      "max_out": 8
+    },
+    "disinhibitory_interneuron": {
+      "role": "Restricts its inhibitory output to designated inhibitory neurons.",
+      "accepts": [
+        "excitation"
+      ],
+      "emits": "inhibition",
+      "input_port": false,
+      "output_port": false,
+      "max_in": 8,
+      "max_out": 8
+    },
+    "neuromodulatory_neuron": {
+      "role": "Delivers a named consolidation gate to eligible incoming synapses at its target.",
+      "accepts": [
+        "excitation"
+      ],
+      "emits": "consolidation",
+      "input_port": false,
+      "output_port": false,
+      "max_in": 8,
+      "max_out": 8
+    },
+    "output_projection": {
+      "role": "Exposes its current firing state through an external output port.",
+      "accepts": [
+        "excitation",
+        "inhibition"
+      ],
+      "emits": "output_activity",
+      "input_port": false,
+      "output_port": true,
+      "max_in": 8,
+      "max_out": 0
+    }
+  },
+  "memory_policies": {
+    "association_memory": {
+      "trace": {
+        "initial": 0.0,
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "record_on": "coactivity",
+        "increment": 0.25,
+        "block_on": [
+          "inhibition"
+        ],
+        "decay_time": 5.0,
+        "decay_unit": "seconds"
+      },
+      "weight": {
+        "initial": 0.5,
+        "bounds": [
+          0.0,
+          1.0
+        ],
+        "consolidate_on": "positive_trace",
+        "gate": "consolidation",
+        "gain": 0.1,
+        "block_on": []
+      }
+    }
+  },
+  "connections": [
+    {
+      "source": "sensory_relay",
+      "target": "excitatory_association",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": "association_memory"
+    },
+    {
+      "source": "excitatory_association",
+      "target": "excitatory_association",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": true,
+      "prune": true,
+      "allow_self": false,
+      "memory": "association_memory"
+    },
+    {
+      "source": "excitatory_association",
+      "target": "inhibitory_interneuron",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "excitatory_association",
+      "target": "disinhibitory_interneuron",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "excitatory_association",
+      "target": "neuromodulatory_neuron",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "excitatory_association",
+      "target": "output_projection",
+      "effect": "excitation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "inhibitory_interneuron",
+      "target": "excitatory_association",
+      "effect": "inhibition",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "inhibitory_interneuron",
+      "target": "output_projection",
+      "effect": "inhibition",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "disinhibitory_interneuron",
+      "target": "inhibitory_interneuron",
+      "effect": "inhibition",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    },
+    {
+      "source": "neuromodulatory_neuron",
+      "target": "excitatory_association",
+      "effect": "consolidation",
+      "initialize": true,
+      "grow": false,
+      "prune": false,
+      "allow_self": false,
+      "memory": null
+    }
+  ]
+}

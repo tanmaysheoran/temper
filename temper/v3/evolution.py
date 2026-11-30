@@ -143,7 +143,7 @@ class Evaluator:
     def __call__(self, tasks):
         job = self.pool.map_async(evaluate, tasks, chunksize=1)
         try:
-            return job.get(max(0, self.deadline - time.time()))
+            return job.get(None if self.deadline is None else max(0, self.deadline - time.time()))
         except mp.TimeoutError as error:
             raise BudgetExpired from error
 
@@ -156,6 +156,31 @@ def profile_only(candidate):
     return {k: candidate[k] for k in ("id", "parent", "genes", "donor")}
 
 
+def breed(genome, config, gen, order, elite):
+    seed = config["seed"]
+    branch = config.get("branch")
+    if branch and gen >= branch["fork_generation"]:
+        seed = seed_for(seed, "branch", branch["name"])
+    rng = random.Random(seed_for(seed, "breed", gen))
+    parents = order[:max(2, len(order)//3)]
+    offspring = []
+    for i in range(len(order)):
+        parent = parents[i] if i < min(2, len(parents)) else rng.choice(parents)
+        teacher = next(p for p in (elite, *order) if p["id"] != parent["id"])
+        donor = {"id": teacher["id"], "rule": teacher["genes"]["rule"]}
+        genes = parent["genes"] if i < 2 else mutate(genome, parent["genes"], rng, config["brain"]["max_associations"])
+        offspring.append(make_profile(gen+1, i, genes, parent["id"], donor))
+    return offspring
+
+
+def save_branch_history(db, generation, evaluations):
+    import zlib
+    db.execute("CREATE TABLE IF NOT EXISTS evaluation_history "
+               "(generation INTEGER PRIMARY KEY, json_zlib BLOB NOT NULL)")
+    db.execute("INSERT INTO evaluation_history VALUES (?, ?)",
+               (generation, zlib.compress(pack(evaluations).encode(), level=1)))
+
+
 def training_step(db, state, config, genome, batch):
     begin = time.monotonic()
     gen, stage = state["generation"], state["stage"]
@@ -164,9 +189,7 @@ def training_step(db, state, config, genome, batch):
     rows = batch([(p, suite, "intact") for p in pop])
     scored = [dict(p, score=metrics(totals(result))) for p, result in zip(pop, rows, strict=True)]
     order = ranked(scored)
-    rng = random.Random(seed_for(config["seed"], "breed", gen))
     elite = max(order, key=lambda p: (p["score"]["survival"], p["score"]["comfort"]))
-    parents = order[:max(2, len(pop)//3)]
     archive = state["archive"]
     if gen % config["validation_every"] == 0:
         valid_suite = cases(config["seed"], "validation", 0, (1, 2, 3), config["validation_repeats"])
@@ -181,13 +204,7 @@ def training_step(db, state, config, genome, batch):
         candidates = archive + [dict(profile_only(p), score=metrics(totals(result)))
                                 for p, result in zip(nominees, valid_rows, strict=True)]
         archive = spread(next(layers(candidates)))[:config["archive_size"]]
-    offspring = []
-    for i in range(len(pop)):
-        parent = parents[i] if i < min(2, len(parents)) else rng.choice(parents)
-        teacher = next(p for p in (elite, *order) if p["id"] != parent["id"])
-        donor = {"id": teacher["id"], "rule": teacher["genes"]["rule"]}
-        genes = parent["genes"] if i < 2 else mutate(genome, parent["genes"], rng, config["brain"]["max_associations"])
-        offspring.append(make_profile(gen+1, i, genes, parent["id"], donor))
+    offspring = breed(genome, config, gen, order, elite)
     meets_target = (elite["score"]["survival"] >= config["promote_survival"]
                     and elite["score"]["comfort"] >= config["promote_comfort"])
     if meets_target and stage not in state["mastered"]:
@@ -207,6 +224,12 @@ def training_step(db, state, config, genome, batch):
             entry = {"parent": p["parent"], "rule": p["genes"]["rule"], "donor": p["donor"], "score": p["score"],
                      "post_exchange": [dict(seed=r["seed"], edits=r["post_exchange_edits"]) for r in result if r["transfer"]]}
             db.execute("INSERT INTO lineages VALUES(?,?,?)", (p["id"], gen, pack(entry)))
+        if config.get("branch"):
+            history = {"population": pop, "selection": rows}
+            if gen % config["validation_every"] == 0:
+                history["validation"] = [{"id": p["id"], "trials": result}
+                                         for p, result in zip(nominees, valid_rows, strict=True)]
+            save_branch_history(db, gen, history)
         save(db, state)
 
 
@@ -233,6 +256,9 @@ def final_step(db, state, config, batch):
 def brief(state):
     return {key: state[key] for key in ("generation", "phase", "stage", "started", "deadline",
                                         "final_batches", "last_training_seconds", "last_final_seconds")} | {
+        "stage_count": 4 if state.get("stage_four") else 3,
+        "endurance_best": state.get("endurance_best"),
         "validation_front": [p["id"] for p in state["archive"]], "mastered": state["mastered"],
         "started_at": datetime.fromtimestamp(state["started"]).astimezone().isoformat(timespec="seconds"),
-        "deadline_at": datetime.fromtimestamp(state["deadline"]).astimezone().isoformat(timespec="seconds")}
+        "deadline_at": (datetime.fromtimestamp(state["deadline"]).astimezone().isoformat(timespec="seconds")
+                        if state["deadline"] is not None else None)}

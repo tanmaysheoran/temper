@@ -1,0 +1,53 @@
+{
+  "seed": 31029,
+  "workers": 4,
+  "population": 20,
+  "archive_size": 6,
+  "hours": 8,
+  "final_minutes": 30,
+  "selection_repeats": 2,
+  "validation_repeats": 1,
+  "validation_every": 3,
+  "ticks": 96,
+  "promote_survival": 0.8,
+  "promote_comfort": 0.35,
+  "room": {
+    "comfort": [
+      23,
+      25
+    ],
+    "safe": [
+      18,
+      32
+    ],
+    "lethal": [
+      10,
+      42
+    ],
+    "injury_per_degree": 0.006,
+    "recovery": 0.015,
+    "max_impairment": 0.65,
+    "leak": 0.045,
+    "inertia": 0.42,
+    "cooling": 1.25,
+    "heating": 1.25,
+    "device_energy": {
+      "ac": 1.2,
+      "heater": 1.1,
+      "light": 0.05
+    }
+  },
+  "brain": {
+    "substeps": 2,
+    "trace_drive": 0.35,
+    "max_associations": 20,
+    "cost": {
+      "neuron_ticks": 0.1,
+      "edge_ticks": 0.04,
+      "spikes": 0.5,
+      "deliveries": 1,
+      "edits": 8
+    },
+    "fixed_wiring": true
+  }
+}

@@ -12,7 +12,16 @@ BASELINES = ("idle", "random", "reference")
 
 
 def lifetime(genome, config, case, profile, condition="intact", record=False):
-    horizon = config["ticks"]
+    simulation = lifetime_steps(genome, config, case, profile, condition, record)
+    while True:
+        try:
+            next(simulation)
+        except StopIteration as end:
+            return end.value
+
+
+def lifetime_steps(genome, config, case, profile, condition="intact", record=False):
+    horizon = None if case.stage == 4 else config["ticks"]
     room = Room(config["room"], case, horizon)
     controller_rng = random.Random(seed_for(case.seed, "random_buttons"))
     brain = None
@@ -29,7 +38,7 @@ def lifetime(genome, config, case, profile, condition="intact", record=False):
     while not room.done:
         observation = room.observe()
         if brain is not None:
-            if room.tick == horizon // 2:
+            if room.tick == room.remap_tick:
                 transferred = brain.receive(donor)
             action = brain.act(observation, room.impairment, len(room.mapping), room.tick)
             if transferred:
@@ -56,13 +65,17 @@ def lifetime(genome, config, case, profile, condition="intact", record=False):
                            weight_sum=sum(m.weight for m in synapses), edits=list(brain.edit_log),
                            donor=donor["id"] if transferred else None)
             trace.append(row)
+        yield room
     counts = dict(brain.counts) if brain is not None else {}
     cost = sum(value * config["brain"]["cost"][name] for name, value in counts.items())
     result = {**asdict(case), "survived": int(room.death is None), "death": room.death,
-              "ticks": room.tick, "comfort": comfort / horizon, "excursion": excursions / room.tick,
+              "ticks": room.tick, "comfort": comfort / (horizon or room.tick), "excursion": excursions / room.tick,
               "resources": counts, "neural_cost": cost, "energy": room.energy, "presses": presses,
               "edits": dict(brain.edit_counts) if brain is not None else {},
               "transfer": transferred, "post_exchange_edits": dict(after)}
+    if case.stage == 4:
+        result["ticks_alive"] = room.tick - int(room.death is not None)
+        result["survived"] = int(result["ticks_alive"] >= 100)
     if record:
         result["trace"] = trace
     return result

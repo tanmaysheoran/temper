@@ -1,0 +1,36 @@
+{
+  "generation": 8833,
+  "phase": "training",
+  "stage": 4,
+  "started": 1795967887.1052992,
+  "deadline": null,
+  "final_batches": 0,
+  "last_training_seconds": 0.43511529406532645,
+  "last_final_seconds": 0,
+  "stage_count": 4,
+  "endurance_best": {
+    "id": "g008833-018",
+    "generation": 8833,
+    "ticks_alive": 336208,
+    "seed": 8656065898422601442
+  },
+  "validation_front": [
+    "g003612-000",
+    "g003633-003",
+    "g007494-000",
+    "g007494-007",
+    "g003612-008",
+    "g008742-013"
+  ],
+  "mastered": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "started_at": "2026-11-29T21:28:07+05:30",
+  "deadline_at": null,
+  "status": "paused",
+  "pid": 1817892,
+  "updated": 1796007120.0576293
+}

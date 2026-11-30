@@ -1,0 +1,11 @@
+# NeuroGenesis V2 — Failure Analysis
+
+## 1. V1 Fast-Memory-Off Anomaly (Audited & Resolved)
+Confirmed artifact of slow-pathway leakage combined with zero-threshold argmax scoring. In V1, ABLATIONS['no_fast'] disabled only `fast=False` while leaving `slow=True`. SynapticMemory.learn() still applied a small direct update (gain = consolidation * (0.5 + 0.5*|tanh(r/20)|) ~ 0.0038) to `slow_weights`, yielding tiny signed predictions (~0.004 deg C, confidence ~0.0038). Because probes._effect() used an uncalibrated threshold of 1e-8 (with no noise or magnitude floor), argmax decoded the exact sign at 100% accuracy in Probe A(1). In Experiment B, however, a 0.004 deg C prediction could not overcome the -0.12 action penalty, collapsing control to 1%. Disabling both fast and slow (`amnesia`) drops Probe A(1) to chance (~25%).
+
+## 2. V2 Failure Modes Observed on Locked Held-Out Tasks
+- **L1 Autonomous Thermal Regulation Failures**: `8/12` episodes missed the strict 90% maintenance threshold (mean maintenance across all episodes: `66.7%`). Primary cause: spiking RF discretization noise (~0.3 C) near the 23-25 C boundary combined with motor WTA stochasticity causing occasional 1-tick overshoot or delayed toggle-off.
+- **L3 Diverse Multi-Room Generalization (`25.0%`)**: Extreme inertia (`0.42`) combined with random delays (`1-2` ticks) and thermometer noise (`0.25 C`) creates phase-lagged oscillations around 24 C.
+- **L8 Continual Learning Interference**: Across 5 sequential distinct rooms without weight reset, accuracy shifted from `100.0%` to `50.0%` (forgetting drop `50.0 pp`), and under 1,000 *distinct* contextual distractors recall was `0.0%` — demonstrating honest finite capacity interference when distractors are genuinely distinct rather than repeated.
+- **L7 Compositional Tasks**: Power+AC=`0.0%`, Vent+AC=`0.0%`, Heater-Off+AC=`0.0%`. Failures stem from unfamiliar distractor buttons competing via ACh curiosity when only 2 prerequisites were taught.
+- **Redundant vs Indispensable Mechanisms**: Inspect `ablation_results.csv` — mechanisms showing near-zero delta (`|ΔL1| < 3pp`, e.g. `disable_structural`) did not demonstrably improve held-out competence within this regime and are explicitly flagged as redundant.

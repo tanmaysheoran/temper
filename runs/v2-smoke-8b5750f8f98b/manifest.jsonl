@@ -1,0 +1,3 @@
+{"event": "initialized", "ts": 1795810037.914114, "run_id": "v2-smoke-8b5750f8f98b"}
+{"ts": 1795810037.9144685, "event": "started", "pid": 52}
+{"ts": 1795810261.3852766, "event": "finished", "total_seconds": 223.46045771392528}

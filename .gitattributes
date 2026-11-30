@@ -1,0 +1,2 @@
+runs/**/*.sqlite filter=lfs diff=lfs merge=lfs -text
+runs/**/*.sqlite3 filter=lfs diff=lfs merge=lfs -text

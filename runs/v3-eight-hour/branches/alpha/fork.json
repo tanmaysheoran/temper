@@ -1,0 +1,23 @@
+{
+  "parent": "../..",
+  "generation": 9480,
+  "branch": "alpha",
+  "source_sha256": {
+    "temper/__init__.py": "1320d4e5a32ae206978b89841d5344e74626684701f9b3e3df5029fb8ecfffbd",
+    "temper/memory.py": "18dec854fcf82c4783248bdbcb483f0aeb9e0f026cd772b21130142bed0e8a13",
+    "temper/network.py": "33e87919555c9b64bfce974472548d1f863e1130c27954e67805da7827093c60",
+    "temper/__main__.py": "d5f149f5551235c33028cb86e4d9f0afbfebb98c09bc06a7f24bf0d4bb552c49",
+    "temper/regression.py": "80b766269becda6e9f488af715a20a8dddb4bdb4b9af98f77cda5438885d9e4c",
+    "temper/genome.py": "4a5cb4f728ea083fba823bee9448ae4856d97b080d6c6df21f774232c9c0a1ea",
+    "temper/v3/room.py": "80e6e1e5962108ae1f0c67f1825bdf49b359e06bd938eaf076cb009dd23a275e",
+    "temper/v3/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "temper/v3/brain.py": "9fc2ccb45752310cfb87fe544d6a38525c2bafa5f6ac771cbb28301f5d025b8c",
+    "temper/v3/evolution.py": "a5e35bbefa0132098f0fd11414edfb0557ec5249fb61b9cb46d72ace8498837f",
+    "temper/v3/__main__.py": "a645d1157626f98f24f4fba1801d2e86395781507cee02e244477a7306c0c1f3",
+    "temper/v3/run.py": "94983ad22723287a1b9477e45604298a77a282a2086874c5a174434b21917e46",
+    "temper/v3/endurance.py": "c71120255916ee23212875850fcb6d58493b97206e9cb453471d2d174e996500",
+    "temper/v3/observe.py": "16826d8650093d44d8a13fc21be0386477ac9540a0be5a2fb6325faa42db218a",
+    "temper/v3/progress.py": "0d6a1651da129b951002121f1aecaa8163a59de354adc05c5e97a660cac359ad",
+    "temper/v3/trials.py": "ac540d6174f8be15b2dc3f66672d2e6201016c73775ca8f25498530f50c4ea87"
+  }
+}

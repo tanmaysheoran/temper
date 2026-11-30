@@ -1,0 +1,65 @@
+{
+  "run_id": "robustness-3db86b206a6048a0bc307a98bcf1dd8d",
+  "seeds": 24,
+  "split": "development",
+  "protocol": 1,
+  "genome": {
+    "sensory": 16,
+    "recurrent": 37,
+    "value": 8,
+    "motor": 9,
+    "memory_capacity": 64,
+    "n_actions": 5,
+    "density": 0.08388289218100323,
+    "recurrent_density": 0.02,
+    "strength": 0.15094849528450036,
+    "exc_fraction": 0.6478501777704359,
+    "threshold": 1.2881643135980787,
+    "membrane_decay": 0.8123377146124038,
+    "refractory": 4,
+    "plasticity": 0.022727451054546967,
+    "stdp_window": 5.0,
+    "eligibility_decay": 0.8667611503369046,
+    "consolidation": 0.0071224503992715705,
+    "memory_decay": 0.000123938243345628,
+    "structural_rate": 0.04896307451050449,
+    "prune_threshold": 0.11764769550303406,
+    "reward_strength": 1.8514063439570476,
+    "exploration": 0.09455434073812156
+  },
+  "conditions": {
+    "controlled": {},
+    "warm_ambient": {
+      "ambient": 36.0,
+      "leak": 0.1
+    },
+    "thermometer_noise": {
+      "noise": 0.45
+    },
+    "weak_drifting_noisy": {
+      "cooling": 0.4,
+      "heating": 0.4,
+      "ambient": 32.0,
+      "leak": 0.06,
+      "noise": 0.45
+    },
+    "delayed_wait": {
+      "delay": 3
+    },
+    "delayed_interleaved": {
+      "delay": 3
+    }
+  },
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "estimated_bytes": 292511232,
+  "disk_free_before": 186223976448,
+  "source_hashes": {
+    "robustness.py": "46a2e36ecd54742a003aafb02b0032349d37b6d3324e693a96fa4cfb593f4b82",
+    "model.py": "97680924bc274b914145d54947c1011a2bf5b0a1b56eb3bb734e24e62cd65de2",
+    "neural.py": "13a5095454eb304a27f28c8f2e73ff12284c257074de6db7b17dd19bbcd4f33e",
+    "baselines.py": "026c3dfd8680e6a2b919e7fcc026bd7a943fb4ffa5c19202988862064341267a",
+    "store.py": "a9ff1496677fa6e8534458b65299623f1be9bedda01eb1c21842a3fa564d422b"
+  },
+  "elapsed_seconds": 8.373793957056478
+}

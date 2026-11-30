@@ -1,0 +1,1289 @@
+{
+  "gen": 4,
+  "best_id": "g0004_i000",
+  "best_genome": {
+    "sensory": 13,
+    "recurrent": 37,
+    "value": 8,
+    "motor": 7,
+    "memory_capacity": 87,
+    "n_actions": 5,
+    "density": 0.08388289218100323,
+    "recurrent_density": 0.02,
+    "strength": 0.1870365113249336,
+    "exc_fraction": 0.6478501777704359,
+    "threshold": 1.2881643135980787,
+    "membrane_decay": 0.908775412505143,
+    "refractory": 5,
+    "plasticity": 0.022727451054546967,
+    "stdp_window": 5.0,
+    "eligibility_decay": 0.8667611503369046,
+    "consolidation": 0.012023408488074833,
+    "memory_decay": 0.000123938243345628,
+    "structural_rate": 0.03126550062845858,
+    "prune_threshold": 0.11764769550303406,
+    "reward_strength": 1.6761456885197015,
+    "exploration": 0.1
+  },
+  "best_state": "checkpoints/gen_0004_best.npz",
+  "fitness_best": 0.8671144273028262,
+  "fitness_mean": 0.8212376227652037,
+  "fitness_worst": 0.6442731293372385,
+  "diversity": 0.273485388919682,
+  "validation": {
+    "fitness": 0.8366952193633821,
+    "components": {
+      "reach_speed": 0.8072916666666666,
+      "active_efficiency": 0.9166666666666666,
+      "few_shot": 1.0,
+      "maintenance": 0.9114583333333334,
+      "comfort": 0.6374511138928153,
+      "economy": 0.5916666666666666,
+      "retention": 1.0,
+      "adaptation": 1.0,
+      "spike_cost": 0.9542085992324792,
+      "operation_cost": 0.2293536252130618,
+      "size": 0.5388698766595026,
+      "obj_control": 0.8099476841815895,
+      "obj_memory": 1.0,
+      "obj_efficiency": 0.5347825972385842
+    },
+    "b_success": 0.6666666666666666,
+    "a_recall": 1.0,
+    "d_retention": 1.0,
+    "e_adaptation": 1.0,
+    "meets_criteria": false,
+    "best_b_artifact": "artifacts/0e4e9f11cebe4e85853a4d1703228c90.npz"
+  },
+  "champion": {
+    "id": "g0004_i000",
+    "gen": 4,
+    "genome": {
+      "sensory": 13,
+      "recurrent": 37,
+      "value": 8,
+      "motor": 7,
+      "memory_capacity": 87,
+      "n_actions": 5,
+      "density": 0.08388289218100323,
+      "recurrent_density": 0.02,
+      "strength": 0.1870365113249336,
+      "exc_fraction": 0.6478501777704359,
+      "threshold": 1.2881643135980787,
+      "membrane_decay": 0.908775412505143,
+      "refractory": 5,
+      "plasticity": 0.022727451054546967,
+      "stdp_window": 5.0,
+      "eligibility_decay": 0.8667611503369046,
+      "consolidation": 0.012023408488074833,
+      "memory_decay": 0.000123938243345628,
+      "structural_rate": 0.03126550062845858,
+      "prune_threshold": 0.11764769550303406,
+      "reward_strength": 1.6761456885197015,
+      "exploration": 0.1
+    },
+    "validation_score": 0.8366952193633821,
+    "validation_metrics": {
+      "fitness": 0.8366952193633821,
+      "components": {
+        "reach_speed": 0.8072916666666666,
+        "active_efficiency": 0.9166666666666666,
+        "few_shot": 1.0,
+        "maintenance": 0.9114583333333334,
+        "comfort": 0.6374511138928153,
+        "economy": 0.5916666666666666,
+        "retention": 1.0,
+        "adaptation": 1.0,
+        "spike_cost": 0.9542085992324792,
+        "operation_cost": 0.2293536252130618,
+        "size": 0.5388698766595026,
+        "obj_control": 0.8099476841815895,
+        "obj_memory": 1.0,
+        "obj_efficiency": 0.5347825972385842
+      },
+      "b_success": 0.6666666666666666,
+      "a_recall": 1.0,
+      "d_retention": 1.0,
+      "e_adaptation": 1.0,
+      "meets_criteria": false,
+      "best_b_artifact": "artifacts/0e4e9f11cebe4e85853a4d1703228c90.npz"
+    },
+    "state_path": "checkpoints/gen_0004_best.npz"
+  },
+  "individuals_evaluated": 160,
+  "next_population": [
+    {
+      "id": "g0005_i000",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 7,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1870365113249336,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.012023408488074833,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.03126550062845858,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i000"
+      ],
+      "mutation": [
+        "elite"
+      ]
+    },
+    {
+      "id": "g0005_i001",
+      "genome": {
+        "sensory": 10,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 8,
+        "memory_capacity": 79,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.025637200934513764,
+        "memory_decay": 5.000000000000004e-05,
+        "structural_rate": 0.044079694656769364,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.021566492907781683
+      },
+      "parents": [
+        "g0004_i014"
+      ],
+      "mutation": [
+        "elite"
+      ]
+    },
+    {
+      "id": "g0005_i002",
+      "genome": {
+        "sensory": 16,
+        "recurrent": 18,
+        "value": 8,
+        "motor": 10,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.7244505784405195,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.04,
+        "memory_decay": 9.588311794390768e-05,
+        "structural_rate": 0.04896307451050449,
+        "prune_threshold": 0.01,
+        "reward_strength": 1.366191405931292,
+        "exploration": 0.030207972848182125
+      },
+      "parents": [
+        "g0004_i003"
+      ],
+      "mutation": [
+        "elite"
+      ]
+    },
+    {
+      "id": "g0005_i003",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.04,
+        "recurrent_density": 0.14904409355860504,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 0.9834773782562147,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026"
+      ],
+      "mutation": [
+        "elite"
+      ]
+    },
+    {
+      "id": "g0005_i004",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 16,
+        "memory_capacity": 25,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1870365113249336,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.6877263984938855,
+        "membrane_decay": 0.7744712694678515,
+        "refractory": 4,
+        "plasticity": 0.011284086187047586,
+        "stdp_window": 2.248076793446807,
+        "eligibility_decay": 0.9434303814136723,
+        "consolidation": 0.005888770197630026,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.09492778205299143,
+        "prune_threshold": 0.01,
+        "reward_strength": 2.053369895082077,
+        "exploration": 0.06187860370173565
+      },
+      "parents": [
+        "g0004_i029"
+      ],
+      "mutation": [
+        "pareto"
+      ]
+    },
+    {
+      "id": "g0005_i005",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 68,
+        "value": 10,
+        "motor": 9,
+        "memory_capacity": 26,
+        "n_actions": 5,
+        "density": 0.14012797981313763,
+        "recurrent_density": 0.042810128223085664,
+        "strength": 0.12309060478867734,
+        "exc_fraction": 0.95,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.8648173197417048,
+        "refractory": 2,
+        "plasticity": 0.016426026664916896,
+        "stdp_window": 4.784814833574511,
+        "eligibility_decay": 0.8587207739685101,
+        "consolidation": 0.1225532821119408,
+        "memory_decay": 8.261402454408167e-05,
+        "structural_rate": 0.017117279859885558,
+        "prune_threshold": 0.0481500302102352,
+        "reward_strength": 1.5126492289457782,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i031"
+      ],
+      "mutation": [
+        "pareto"
+      ]
+    },
+    {
+      "id": "g0005_i006",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 51,
+        "n_actions": 5,
+        "density": 0.04,
+        "recurrent_density": 0.14904409355860504,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.077006207012172,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.03737608891115715,
+        "stdp_window": 6.7601166195672056,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.00010170196037608016,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.14884873466756018
+      },
+      "parents": [
+        "g0004_i026"
+      ],
+      "mutation": [
+        "memory_capacity",
+        "threshold",
+        "plasticity",
+        "stdp_window",
+        "memory_decay",
+        "exploration"
+      ]
+    },
+    {
+      "id": "g0005_i007",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 16,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.027331734815511415,
+        "strength": 0.10608881874701362,
+        "exc_fraction": 0.6163388276739301,
+        "threshold": 1.6877263984938855,
+        "membrane_decay": 0.8035212094743713,
+        "refractory": 4,
+        "plasticity": 0.011284086187047586,
+        "stdp_window": 4.614757382453663,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.007305601813303972,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.018943381126588818,
+        "reward_strength": 2.053369895082077,
+        "exploration": 0.06187860370173565
+      },
+      "parents": [
+        "g0004_i010"
+      ],
+      "mutation": [
+        "strength",
+        "consolidation",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i008",
+      "genome": {
+        "sensory": 12,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 15,
+        "memory_capacity": 105,
+        "n_actions": 5,
+        "density": 0.067045654941271,
+        "recurrent_density": 0.030726562876797557,
+        "strength": 0.7198305330114839,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.96,
+        "refractory": 5,
+        "plasticity": 0.03917525445044244,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.00032125137626149716,
+        "structural_rate": 0.03126550062845858,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 0.9238812603465021,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026",
+        "g0004_i000"
+      ],
+      "mutation": [
+        "crossover",
+        "sensory",
+        "motor",
+        "memory_capacity",
+        "recurrent_density",
+        "strength",
+        "membrane_decay",
+        "plasticity",
+        "memory_decay"
+      ]
+    },
+    {
+      "id": "g0005_i009",
+      "genome": {
+        "sensory": 16,
+        "recurrent": 18,
+        "value": 6,
+        "motor": 10,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.07083288903445223,
+        "strength": 0.1,
+        "exc_fraction": 0.7244505784405195,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.04,
+        "memory_decay": 9.588311794390768e-05,
+        "structural_rate": 0.04896307451050449,
+        "prune_threshold": 0.01,
+        "reward_strength": 1.366191405931292,
+        "exploration": 0.030207972848182125
+      },
+      "parents": [
+        "g0004_i003"
+      ],
+      "mutation": [
+        "value",
+        "recurrent_density"
+      ]
+    },
+    {
+      "id": "g0005_i010",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 68,
+        "value": 8,
+        "motor": 12,
+        "memory_capacity": 81,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.5708885895179223,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.08265859999688345,
+        "stdp_window": 4.614757382453663,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 2.1191045716258463,
+        "exploration": 0.06187860370173565
+      },
+      "parents": [
+        "g0004_i022",
+        "g0004_i010"
+      ],
+      "mutation": [
+        "crossover",
+        "recurrent",
+        "motor",
+        "memory_capacity",
+        "recurrent_density",
+        "plasticity"
+      ]
+    },
+    {
+      "id": "g0005_i011",
+      "genome": {
+        "sensory": 27,
+        "recurrent": 18,
+        "value": 8,
+        "motor": 10,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.28283736484611127,
+        "exc_fraction": 0.7244505784405195,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8831772320578835,
+        "consolidation": 0.04,
+        "memory_decay": 5.000000000000004e-05,
+        "structural_rate": 0.05431195599262329,
+        "prune_threshold": 0.011692910944490601,
+        "reward_strength": 1.366191405931292,
+        "exploration": 0.030207972848182125
+      },
+      "parents": [
+        "g0004_i003",
+        "g0004_i003"
+      ],
+      "mutation": [
+        "crossover",
+        "sensory",
+        "strength",
+        "eligibility_decay",
+        "memory_decay",
+        "structural_rate",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i012",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 7,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1870365113249336,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 0.8125924311730937,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.016368417945562656,
+        "stdp_window": 1.5,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.012023408488074833,
+        "memory_decay": 9.906103260054587e-05,
+        "structural_rate": 0.03126550062845858,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i000"
+      ],
+      "mutation": [
+        "threshold",
+        "plasticity",
+        "stdp_window",
+        "memory_decay"
+      ]
+    },
+    {
+      "id": "g0005_i013",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 16,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.1660934222444557,
+        "strength": 0.1870365113249336,
+        "exc_fraction": 0.7094755842917979,
+        "threshold": 1.6877263984938855,
+        "membrane_decay": 0.8035212094743713,
+        "refractory": 5,
+        "plasticity": 0.011284086187047586,
+        "stdp_window": 4.614757382453663,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005888770197630026,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 2.053369895082077,
+        "exploration": 0.06187860370173565
+      },
+      "parents": [
+        "g0004_i010"
+      ],
+      "mutation": [
+        "recurrent_density",
+        "exc_fraction",
+        "refractory"
+      ]
+    },
+    {
+      "id": "g0005_i014",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 16,
+        "value": 11,
+        "motor": 14,
+        "memory_capacity": 79,
+        "n_actions": 5,
+        "density": 0.04,
+        "recurrent_density": 0.14904409355860504,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 0.9834773782562147,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.8228984417025265,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.01565972787693683,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026",
+        "g0004_i014"
+      ],
+      "mutation": [
+        "crossover",
+        "value",
+        "stdp_window",
+        "structural_rate"
+      ]
+    },
+    {
+      "id": "g0005_i015",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 9,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.17804671636682806,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.771925149533319,
+        "membrane_decay": 0.8885345527171438,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8630756690734419,
+        "consolidation": 0.012023408488074833,
+        "memory_decay": 5.338381314324363e-05,
+        "structural_rate": 0.03126550062845858,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.3
+      },
+      "parents": [
+        "g0004_i000"
+      ],
+      "mutation": [
+        "motor",
+        "density",
+        "strength",
+        "threshold",
+        "membrane_decay",
+        "eligibility_decay",
+        "memory_decay",
+        "exploration"
+      ]
+    },
+    {
+      "id": "g0005_i016",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.07106374619807637,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.9087754125051432,
+        "refractory": 6,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.53684355943508,
+        "eligibility_decay": 0.7854483159296507,
+        "consolidation": 0.012023408488074833,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026",
+        "g0004_i000"
+      ],
+      "mutation": [
+        "crossover",
+        "refractory",
+        "stdp_window",
+        "eligibility_decay"
+      ]
+    },
+    {
+      "id": "g0005_i017",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 23,
+        "value": 8,
+        "motor": 12,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.0870470158819017,
+        "recurrent_density": 0.02,
+        "strength": 0.1220944744975925,
+        "exc_fraction": 0.6163388276739301,
+        "threshold": 0.8218260868906198,
+        "membrane_decay": 0.920705188774908,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 4.795701661777784,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.0001231958256949338,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.08874392417782964
+      },
+      "parents": [
+        "g0004_i010",
+        "g0004_i026"
+      ],
+      "mutation": [
+        "crossover",
+        "motor",
+        "density",
+        "recurrent_density",
+        "threshold",
+        "membrane_decay",
+        "consolidation",
+        "memory_decay"
+      ]
+    },
+    {
+      "id": "g0005_i018",
+      "genome": {
+        "sensory": 16,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 9,
+        "memory_capacity": 64,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.15094849528450036,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.0071224503992715705,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04896307451050449,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.09455434073812156
+      },
+      "parents": [
+        "g0004_i000",
+        "g0004_i003"
+      ],
+      "mutation": [
+        "crossover",
+        "motor",
+        "memory_capacity",
+        "consolidation",
+        "exploration"
+      ]
+    },
+    {
+      "id": "g0005_i019",
+      "genome": {
+        "sensory": 20,
+        "recurrent": 48,
+        "value": 8,
+        "motor": 5,
+        "memory_capacity": 68,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1870365113249336,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.4796442573794386,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 6,
+        "plasticity": 0.01699998063095412,
+        "stdp_window": 2.248076793446807,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.00963274149270398,
+        "memory_decay": 0.0002048327487878157,
+        "structural_rate": 0.03345848890777187,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.8301005645139896,
+        "exploration": 0.07954275213389334
+      },
+      "parents": [
+        "g0004_i000",
+        "g0004_i009"
+      ],
+      "mutation": [
+        "crossover",
+        "motor",
+        "refractory",
+        "plasticity"
+      ]
+    },
+    {
+      "id": "g0005_i020",
+      "genome": {
+        "sensory": 10,
+        "recurrent": 53,
+        "value": 8,
+        "motor": 23,
+        "memory_capacity": 79,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.007409226626094322,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.6080264929310266,
+        "consolidation": 0.008571186700478085,
+        "memory_decay": 5.000000000000004e-05,
+        "structural_rate": 0.03662847441739317,
+        "prune_threshold": 0.11764769550303406,
+        "reward_strength": 1.6679557140041972,
+        "exploration": 0.021566492907781683
+      },
+      "parents": [
+        "g0004_i014",
+        "g0004_i009"
+      ],
+      "mutation": [
+        "crossover",
+        "recurrent",
+        "motor",
+        "plasticity",
+        "reward_strength"
+      ]
+    },
+    {
+      "id": "g0005_i021",
+      "genome": {
+        "sensory": 21,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 16,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.07077837128468455,
+        "recurrent_density": 0.10397268452683318,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.0375434362978379,
+        "memory_decay": 5.144066010875452e-05,
+        "structural_rate": 0.03697603834868416,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026",
+        "g0004_i000"
+      ],
+      "mutation": [
+        "crossover",
+        "sensory",
+        "motor",
+        "consolidation",
+        "memory_decay"
+      ]
+    },
+    {
+      "id": "g0005_i022",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.04,
+        "recurrent_density": 0.18163555402012743,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 0.9834773782562147,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.7840824230138681,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.055894144300117674,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.3
+      },
+      "parents": [
+        "g0004_i026"
+      ],
+      "mutation": [
+        "recurrent_density",
+        "eligibility_decay",
+        "structural_rate",
+        "exploration"
+      ]
+    },
+    {
+      "id": "g0005_i023",
+      "genome": {
+        "sensory": 18,
+        "recurrent": 152,
+        "value": 9,
+        "motor": 20,
+        "memory_capacity": 23,
+        "n_actions": 5,
+        "density": 0.09955978525411605,
+        "recurrent_density": 0.046661364787711546,
+        "strength": 0.5388300725078797,
+        "exc_fraction": 0.6852386147769336,
+        "threshold": 0.6176934282307068,
+        "membrane_decay": 0.7160288986838846,
+        "refractory": 6,
+        "plasticity": 0.005244620862222376,
+        "stdp_window": 12.596260695311342,
+        "eligibility_decay": 0.9330702222267624,
+        "consolidation": 0.03874942952607641,
+        "memory_decay": 0.008461701524130383,
+        "structural_rate": 0.052059151861821744,
+        "prune_threshold": 0.10876128356709074,
+        "reward_strength": 1.9766586346764914,
+        "exploration": 0.010910428673686825
+      },
+      "parents": [],
+      "mutation": [
+        "immigrant"
+      ]
+    },
+    {
+      "id": "g0005_i024",
+      "genome": {
+        "sensory": 10,
+        "recurrent": 37,
+        "value": 8,
+        "motor": 8,
+        "memory_capacity": 79,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.2332738252279603,
+        "membrane_decay": 0.9142255715858241,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.025637200934513764,
+        "memory_decay": 5.000000000000005e-05,
+        "structural_rate": 0.044079694656769364,
+        "prune_threshold": 0.14378319941261947,
+        "reward_strength": 1.6761456885197015,
+        "exploration": 0.021566492907781683
+      },
+      "parents": [
+        "g0004_i014",
+        "g0004_i014"
+      ],
+      "mutation": [
+        "crossover",
+        "threshold",
+        "membrane_decay",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i025",
+      "genome": {
+        "sensory": 22,
+        "recurrent": 52,
+        "value": 8,
+        "motor": 13,
+        "memory_capacity": 68,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02,
+        "strength": 0.4781006351824798,
+        "exc_fraction": 0.45,
+        "threshold": 1.5923054578987628,
+        "membrane_decay": 0.6512692427058374,
+        "refractory": 4,
+        "plasticity": 0.011284086187047586,
+        "stdp_window": 2.248076793446807,
+        "eligibility_decay": 0.6080264929310266,
+        "consolidation": 0.008571186700478085,
+        "memory_decay": 0.0002048327487878157,
+        "structural_rate": 0.03662847441739317,
+        "prune_threshold": 0.18349771737856063,
+        "reward_strength": 2.042171978745085,
+        "exploration": 0.06187860370173565
+      },
+      "parents": [
+        "g0004_i009"
+      ],
+      "mutation": [
+        "sensory",
+        "exc_fraction",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i026",
+      "genome": {
+        "sensory": 17,
+        "recurrent": 36,
+        "value": 4,
+        "motor": 14,
+        "memory_capacity": 68,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.06639767937112087,
+        "strength": 0.1,
+        "exc_fraction": 0.6250615064332202,
+        "threshold": 1.0077039725232395,
+        "membrane_decay": 0.6512692427058374,
+        "refractory": 4,
+        "plasticity": 0.011284086187047586,
+        "stdp_window": 3.0570654171957155,
+        "eligibility_decay": 0.7411884103575337,
+        "consolidation": 0.006090232261070868,
+        "memory_decay": 0.00014932061182999464,
+        "structural_rate": 0.03662847441739317,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 2.042171978745085,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i009",
+        "g0004_i026"
+      ],
+      "mutation": [
+        "crossover",
+        "value",
+        "threshold",
+        "eligibility_decay"
+      ]
+    },
+    {
+      "id": "g0005_i027",
+      "genome": {
+        "sensory": 14,
+        "recurrent": 36,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.08388289218100323,
+        "recurrent_density": 0.02441125633411921,
+        "strength": 0.2865244553722285,
+        "exc_fraction": 0.5708885895179223,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 5,
+        "plasticity": 0.1,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 5.000000000000004e-05,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.01,
+        "reward_strength": 2.275994114244869,
+        "exploration": 0.18932563803509014
+      },
+      "parents": [
+        "g0004_i022"
+      ],
+      "mutation": [
+        "sensory",
+        "recurrent_density",
+        "strength",
+        "plasticity",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i028",
+      "genome": {
+        "sensory": 19,
+        "recurrent": 47,
+        "value": 11,
+        "motor": 17,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.3321779523459129,
+        "recurrent_density": 0.02701002794201705,
+        "strength": 1.0268715736451657,
+        "exc_fraction": 0.540870476536215,
+        "threshold": 0.4413835023183443,
+        "membrane_decay": 0.9055381640901959,
+        "refractory": 1,
+        "plasticity": 0.011275215294630386,
+        "stdp_window": 14.391001445057473,
+        "eligibility_decay": 0.6549447900795538,
+        "consolidation": 0.08030316740068463,
+        "memory_decay": 0.003393313072844103,
+        "structural_rate": 0.03273822715815009,
+        "prune_threshold": 0.08420215699885784,
+        "reward_strength": 1.6350360368906334,
+        "exploration": 0.01847502085370394
+      },
+      "parents": [],
+      "mutation": [
+        "immigrant"
+      ]
+    },
+    {
+      "id": "g0005_i029",
+      "genome": {
+        "sensory": 16,
+        "recurrent": 18,
+        "value": 8,
+        "motor": 10,
+        "memory_capacity": 76,
+        "n_actions": 5,
+        "density": 0.060381383400538585,
+        "recurrent_density": 0.02,
+        "strength": 0.1,
+        "exc_fraction": 0.7999511955040775,
+        "threshold": 1.2881643135980787,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.022727451054546967,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.04,
+        "memory_decay": 0.0001148913588310467,
+        "structural_rate": 0.04896307451050449,
+        "prune_threshold": 0.01,
+        "reward_strength": 0.8404998184286627,
+        "exploration": 0.023876020462194926
+      },
+      "parents": [
+        "g0004_i003"
+      ],
+      "mutation": [
+        "density",
+        "exc_fraction",
+        "memory_decay",
+        "reward_strength",
+        "exploration"
+      ]
+    },
+    {
+      "id": "g0005_i030",
+      "genome": {
+        "sensory": 13,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 14,
+        "memory_capacity": 56,
+        "n_actions": 5,
+        "density": 0.04,
+        "recurrent_density": 0.14904409355860504,
+        "strength": 0.1,
+        "exc_fraction": 0.6478501777704359,
+        "threshold": 1.4349090959820259,
+        "membrane_decay": 0.8077304889903789,
+        "refractory": 5,
+        "plasticity": 0.024225412698828098,
+        "stdp_window": 2.9576425938807827,
+        "eligibility_decay": 0.8786634084288457,
+        "consolidation": 0.005000000000000002,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.04177376552534709,
+        "prune_threshold": 0.06066820523799556,
+        "reward_strength": 0.664415271654003,
+        "exploration": 0.1
+      },
+      "parents": [
+        "g0004_i026"
+      ],
+      "mutation": [
+        "memory_capacity",
+        "threshold",
+        "membrane_decay",
+        "plasticity",
+        "stdp_window",
+        "eligibility_decay",
+        "prune_threshold"
+      ]
+    },
+    {
+      "id": "g0005_i031",
+      "genome": {
+        "sensory": 16,
+        "recurrent": 16,
+        "value": 8,
+        "motor": 24,
+        "memory_capacity": 87,
+        "n_actions": 5,
+        "density": 0.06838692899138112,
+        "recurrent_density": 0.14904409355860504,
+        "strength": 0.1,
+        "exc_fraction": 0.7254752303554052,
+        "threshold": 0.9834773782562147,
+        "membrane_decay": 0.908775412505143,
+        "refractory": 4,
+        "plasticity": 0.023338712969713713,
+        "stdp_window": 5.0,
+        "eligibility_decay": 0.8667611503369046,
+        "consolidation": 0.04,
+        "memory_decay": 0.000123938243345628,
+        "structural_rate": 0.03273782859832963,
+        "prune_threshold": 0.05418366891845344,
+        "reward_strength": 1.0211214194222125,
+        "exploration": 0.24360717432724152
+      },
+      "parents": [
+        "g0004_i026",
+        "g0004_i003"
+      ],
+      "mutation": [
+        "crossover",
+        "sensory",
+        "motor",
+        "exc_fraction",
+        "plasticity",
+        "structural_rate",
+        "exploration"
+      ]
+    }
+  ],
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 173349018941155091443127424410083949024,
+      "inc": 251279298785635241009842180977065820739
+    },
+    "has_uint32": 0,
+    "uinteger": 2208124080
+  },
+  "stopped_reason": null
+}

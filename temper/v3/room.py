@@ -31,8 +31,9 @@ def cases(seed, split, batch, stages, repeats):
 
 class Room:
     def __init__(self, config, case, horizon):
-        if case.stage not in (1, 2, 3) or case.mode not in MODES or horizon < 2:
+        if case.stage not in (1, 2, 3, 4) or case.mode not in MODES or (horizon is not None and horizon < 2):
             raise ValueError("invalid room stage, mode or horizon")
+        self.remap_tick = 48 if horizon is None else horizon // 2
         self.cfg, self.case, self.horizon = config, case, horizon
         rng = random.Random(seed_for(case.seed, "weather"))
         self.warm = rng.choice((-1, 1))
@@ -54,12 +55,12 @@ class Room:
         self.last_click = None
         self.delay = 0 if case.stage == 1 else rng.randint(1, 3)
         self.pending = []
-        if case.stage == 3:
+        if case.stage >= 3:
             self.devices.update(power=rng.choice((True, False)), vent=rng.choice((True, False)))
 
     @property
     def done(self):
-        return self.death is not None or self.tick >= self.horizon
+        return self.death is not None or (self.horizon is not None and self.tick >= self.horizon)
 
     @property
     def impairment(self):
@@ -112,7 +113,7 @@ class Room:
         self.energy += power["ac"] * ac + power["heater"] * heater + power["light"] * (d["power"] and d["light"])
         self.tick += 1
         self.expose()
-        if self.case.mode == "remap" and self.tick == self.horizon // 2:
+        if self.case.mode == "remap" and self.tick == self.remap_tick:
             self.mapping = self.next_mapping.copy()
 
 

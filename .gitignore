@@ -7,7 +7,7 @@ reports/*.pdf
 reports/*.html
 reports/*.csv
 
-# Local source media (third-party recordings, not redistributable) and trained weights
+# Local third-party recordings and session transcripts
 files/
-checkpoints/
+codex-session-*.md
 

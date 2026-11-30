@@ -1,0 +1,281 @@
+{
+  "profile": {
+    "id": "g008833-018",
+    "parent": "g008832-005",
+    "genes": {
+      "nodes": {
+        "h8": "excitatory_association",
+        "h10": "neuromodulatory_neuron",
+        "h13": "disinhibitory_interneuron",
+        "h0": "disinhibitory_interneuron",
+        "h11": "excitatory_association",
+        "h4": "disinhibitory_interneuron",
+        "h2": "inhibitory_interneuron",
+        "h14": "inhibitory_interneuron",
+        "h3": "excitatory_association",
+        "h6": "inhibitory_interneuron",
+        "h12": "excitatory_association",
+        "h15": "disinhibitory_interneuron",
+        "h16": "neuromodulatory_neuron",
+        "h1": "excitatory_association",
+        "h7": "excitatory_association",
+        "h20": "neuromodulatory_neuron",
+        "h22": "disinhibitory_interneuron",
+        "h17": "excitatory_association",
+        "h9": "excitatory_association",
+        "h19": "disinhibitory_interneuron",
+        "h18": "excitatory_association",
+        "h5": "excitatory_association",
+        "h21": "neuromodulatory_neuron"
+      },
+      "edges": [
+        [
+          "in13",
+          "h8"
+        ],
+        [
+          "in14",
+          "h11"
+        ],
+        [
+          "h2",
+          "out1"
+        ],
+        [
+          "in13",
+          "h11"
+        ],
+        [
+          "h11",
+          "out1"
+        ],
+        [
+          "h2",
+          "h11"
+        ],
+        [
+          "h14",
+          "out2"
+        ],
+        [
+          "in2",
+          "h8"
+        ],
+        [
+          "h3",
+          "h0"
+        ],
+        [
+          "h12",
+          "h6"
+        ],
+        [
+          "h3",
+          "h12"
+        ],
+        [
+          "h11",
+          "h8"
+        ],
+        [
+          "in11",
+          "h11"
+        ],
+        [
+          "h8",
+          "h12"
+        ],
+        [
+          "h13",
+          "h6"
+        ],
+        [
+          "in0",
+          "h12"
+        ],
+        [
+          "h8",
+          "h2"
+        ],
+        [
+          "h1",
+          "h12"
+        ],
+        [
+          "h11",
+          "h6"
+        ],
+        [
+          "in0",
+          "h8"
+        ],
+        [
+          "h8",
+          "h16"
+        ],
+        [
+          "h3",
+          "out1"
+        ],
+        [
+          "h1",
+          "out1"
+        ],
+        [
+          "in5",
+          "h7"
+        ],
+        [
+          "in8",
+          "h12"
+        ],
+        [
+          "h14",
+          "h7"
+        ],
+        [
+          "in9",
+          "h11"
+        ],
+        [
+          "h12",
+          "h1"
+        ],
+        [
+          "h4",
+          "h6"
+        ],
+        [
+          "h20",
+          "h1"
+        ],
+        [
+          "h1",
+          "h20"
+        ],
+        [
+          "h8",
+          "h20"
+        ],
+        [
+          "h17",
+          "out2"
+        ],
+        [
+          "in13",
+          "h17"
+        ],
+        [
+          "in7",
+          "h11"
+        ],
+        [
+          "in12",
+          "h12"
+        ],
+        [
+          "in8",
+          "h3"
+        ],
+        [
+          "in12",
+          "h11"
+        ],
+        [
+          "h3",
+          "h7"
+        ],
+        [
+          "h9",
+          "h4"
+        ],
+        [
+          "in11",
+          "h9"
+        ],
+        [
+          "h10",
+          "h9"
+        ],
+        [
+          "h19",
+          "h2"
+        ],
+        [
+          "h7",
+          "h19"
+        ],
+        [
+          "h18",
+          "h15"
+        ],
+        [
+          "in9",
+          "h18"
+        ],
+        [
+          "h8",
+          "h6"
+        ],
+        [
+          "h14",
+          "h12"
+        ],
+        [
+          "h5",
+          "h14"
+        ],
+        [
+          "h14",
+          "h5"
+        ],
+        [
+          "in8",
+          "h1"
+        ],
+        [
+          "h21",
+          "h3"
+        ],
+        [
+          "h3",
+          "h21"
+        ],
+        [
+          "h18",
+          "h16"
+        ],
+        [
+          "h7",
+          "out4"
+        ]
+      ],
+      "threshold": 0.30549295186252395,
+      "cooldown": 3,
+      "rule": {
+        "interval": 4,
+        "distress_bias": 0.1599198202580716,
+        "growth": 0.3339106907378494,
+        "neuron_chance": 0.3496328888853407,
+        "weak_trace": 0.3628548535450231
+      }
+    },
+    "donor": {
+      "id": "g008832-000",
+      "rule": {
+        "interval": 4,
+        "distress_bias": 0.47858143113158674,
+        "growth": 0.3339106907378494,
+        "neuron_chance": 0.3496328888853407,
+        "weak_trace": 0.13690896988808024
+      }
+    }
+  },
+  "record": {
+    "id": "g008833-018",
+    "generation": 8833,
+    "ticks_alive": 336208,
+    "seed": 8656065898422601442
+  },
+  "termination": "paused while alive"
+}

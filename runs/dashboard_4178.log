@@ -1,0 +1,56 @@
+NeuroGenesis V2 Lab at http://0.0.0.0:4178/
+NeuroGenesis V2 Report at http://0.0.0.0:4178/report/v2
+NeuroGenesis V2 Live Progress at http://0.0.0.0:4178/report/v2/progress
+NeuroGenesis V1 Baseline Report at http://0.0.0.0:4178/report
+----------------------------------------
+Exception occurred during processing of request from ('100.83.16.109', 52286)
+Traceback (most recent call last):
+  File "/home/tanmay-dev-server/Documents/experiments/neurogenesis/ng/dashboard.py", line 544, in _handle_read
+    self.send(200, raw.replace("<body>", "<body>" + bar, 1).encode("utf-8"), "text/html; charset=utf-8", head_only=head_only)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanmay-dev-server/Documents/experiments/neurogenesis/ng/dashboard.py", line 493, in send
+    self.wfile.write(content)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 424, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/tanmay-dev-server/Documents/experiments/neurogenesis/ng/dashboard.py", line 590, in do_GET
+    self._handle_read(head_only=False)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/tanmay-dev-server/Documents/experiments/neurogenesis/ng/dashboard.py", line 573, in _handle_read
+    self.send(500, {"error": str(exc)}, head_only=head_only)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanmay-dev-server/Documents/experiments/neurogenesis/ng/dashboard.py", line 491, in send
+    self.end_headers()
+    ~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 538, in end_headers
+    self.flush_headers()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

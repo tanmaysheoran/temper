@@ -9,6 +9,7 @@ from pathlib import Path
 from temper import validate_genome
 from .brain import founder
 from .evolution import connect, initialize, load, validate_config
+from .progress import branch_status, watch
 from .room import Case, MODES
 from .run import example_case, execute, read
 from .trials import BASELINES, INTERVENTIONS, lifetime
@@ -19,10 +20,22 @@ ROOT = Path(__file__).resolve().parents[2]
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Temper v3 AC-room and evolution harnesses")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("start", "smoke", "resume", "status", "stop", "replay", "room"):
+    for name in ("start", "smoke", "resume", "status", "stop", "replay", "observe", "room"):
         p = sub.add_parser(name)
         if name != "room":
             p.add_argument("run", type=Path)
+        if name in ("start", "smoke"):
+            p.add_argument("--fixed-wiring", action="store_true",
+                           help="freeze each controller's topology for its lifetime")
+        if name == "observe":
+            p.add_argument("--elite", required=True)
+            p.add_argument("--from-record", action="store_true",
+                           help="replay without delay to the saved endurance record, then watch live")
+        if name == "resume":
+            p.add_argument("--stage-four", action="store_true", help="continue into open-ended survival training after stage 3")
+            p.add_argument("--until-mastery", action="store_true", help="continue training without a deadline until stage 3 mastery")
+        if name == "status":
+            p.add_argument("--watch", action="store_true", help="show live progress until the run ends")
         if name in ("start", "smoke", "room"):
             p.add_argument("--config", type=Path, default=ROOT / "configs/v3.json")
             p.add_argument("--genome", type=Path, default=ROOT / "genomes/default.json")
@@ -40,11 +53,16 @@ def main(argv=None):
     if a.cmd in ("start", "smoke", "room"):
         cfg, raw = read(a.config), read(a.genome)
         validate_config(cfg)
+    if a.cmd == "observe":
+        from .observe import observe
+        return observe(a.run, a.elite, from_record=a.from_record)
     if a.cmd == "room":
         genome = validate_genome(raw)
         profile = read(a.brain) if a.brain else {"genes": founder(genome, random.Random(cfg["seed"]))}
         result = lifetime(genome, cfg, Case(a.stage, a.mode, a.seed), profile, a.condition, a.trace)
     elif a.cmd in ("start", "smoke"):
+        if a.fixed_wiring:
+            cfg["brain"]["fixed_wiring"] = True
         if a.cmd == "smoke":
             cfg.update(population=4, workers=2, validation_every=1, selection_repeats=1,
                        ticks=48, archive_size=2, hours=0.1, final_minutes=2)
@@ -63,9 +81,16 @@ def main(argv=None):
             execute(a.run)
         result = read(a.run / "status.json")
     elif a.cmd == "resume":
-        execute(a.run, resume=True)
+        if (a.run / "branches.json").exists():
+            raise ValueError("Resume a run under branches/; the shared fork checkpoint is archived.")
+        execute(a.run, resume=True, until_mastery=a.until_mastery, stage_four=a.stage_four)
         result = read(a.run / "status.json")
     elif a.cmd == "status":
+        if a.watch:
+            return watch(a.run)
+        if (a.run / "branches.json").exists():
+            print(json.dumps(branch_status(a.run), indent=2))
+            return 0
         result = read(a.run / "status.json")
         db = connect(a.run, readonly=True)
         try:
@@ -80,7 +105,11 @@ def main(argv=None):
         finally:
             db.close()
         if phase != "complete":
-            (a.run / "STOP").touch()
+            if (a.run / "branches.json").exists():
+                for name in read(a.run / "branches.json")["branches"]:
+                    (a.run / "branches" / name / "STOP").touch()
+            else:
+                (a.run / "STOP").touch()
         result = {"phase": phase, "stop_requested": phase != "complete"}
     else:
         cfg, genome = read(a.run / "config.json"), validate_genome(read(a.run / "genome.json"))

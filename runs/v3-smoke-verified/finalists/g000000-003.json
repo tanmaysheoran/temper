@@ -1,0 +1,281 @@
+{
+  "id": "g000000-003",
+  "parent": null,
+  "genes": {
+    "nodes": {
+      "a0": "excitatory_association",
+      "a1": "excitatory_association",
+      "a2": "excitatory_association",
+      "a3": "excitatory_association",
+      "a4": "excitatory_association",
+      "a5": "excitatory_association",
+      "a6": "excitatory_association",
+      "a7": "excitatory_association",
+      "a8": "excitatory_association",
+      "i": "inhibitory_interneuron",
+      "d": "disinhibitory_interneuron",
+      "g": "neuromodulatory_neuron"
+    },
+    "edges": [
+      [
+        "in1",
+        "a0"
+      ],
+      [
+        "in10",
+        "a0"
+      ],
+      [
+        "in8",
+        "a0"
+      ],
+      [
+        "in3",
+        "a0"
+      ],
+      [
+        "in13",
+        "a0"
+      ],
+      [
+        "in5",
+        "a0"
+      ],
+      [
+        "a0",
+        "out0"
+      ],
+      [
+        "a0",
+        "a2"
+      ],
+      [
+        "in11",
+        "a1"
+      ],
+      [
+        "in1",
+        "a1"
+      ],
+      [
+        "in4",
+        "a1"
+      ],
+      [
+        "a1",
+        "out1"
+      ],
+      [
+        "a1",
+        "a4"
+      ],
+      [
+        "in5",
+        "a2"
+      ],
+      [
+        "in12",
+        "a2"
+      ],
+      [
+        "in0",
+        "a2"
+      ],
+      [
+        "in3",
+        "a2"
+      ],
+      [
+        "in8",
+        "a2"
+      ],
+      [
+        "in14",
+        "a2"
+      ],
+      [
+        "a2",
+        "out2"
+      ],
+      [
+        "a2",
+        "a7"
+      ],
+      [
+        "in0",
+        "a3"
+      ],
+      [
+        "in13",
+        "a3"
+      ],
+      [
+        "in3",
+        "a3"
+      ],
+      [
+        "a3",
+        "out3"
+      ],
+      [
+        "a3",
+        "a6"
+      ],
+      [
+        "in9",
+        "a4"
+      ],
+      [
+        "in11",
+        "a4"
+      ],
+      [
+        "a4",
+        "out4"
+      ],
+      [
+        "a4",
+        "a0"
+      ],
+      [
+        "in13",
+        "a5"
+      ],
+      [
+        "in6",
+        "a5"
+      ],
+      [
+        "in2",
+        "a5"
+      ],
+      [
+        "a5",
+        "out0"
+      ],
+      [
+        "a5",
+        "a8"
+      ],
+      [
+        "in6",
+        "a6"
+      ],
+      [
+        "in11",
+        "a6"
+      ],
+      [
+        "in3",
+        "a6"
+      ],
+      [
+        "a6",
+        "out1"
+      ],
+      [
+        "in13",
+        "a7"
+      ],
+      [
+        "in14",
+        "a7"
+      ],
+      [
+        "a7",
+        "out2"
+      ],
+      [
+        "a7",
+        "a2"
+      ],
+      [
+        "in2",
+        "a8"
+      ],
+      [
+        "in4",
+        "a8"
+      ],
+      [
+        "in7",
+        "a8"
+      ],
+      [
+        "a8",
+        "out3"
+      ],
+      [
+        "a8",
+        "a4"
+      ],
+      [
+        "a6",
+        "i"
+      ],
+      [
+        "a5",
+        "d"
+      ],
+      [
+        "a4",
+        "g"
+      ],
+      [
+        "d",
+        "i"
+      ],
+      [
+        "i",
+        "a3"
+      ],
+      [
+        "g",
+        "a8"
+      ],
+      [
+        "g",
+        "a2"
+      ],
+      [
+        "g",
+        "a0"
+      ]
+    ],
+    "threshold": 0.6314635249788828,
+    "cooldown": 4,
+    "rule": {
+      "interval": 7,
+      "distress_bias": 0.342507951634369,
+      "growth": 0.45641243002188925,
+      "neuron_chance": 0.1621028694510687,
+      "weak_trace": 0.3531430732823466
+    }
+  },
+  "donor": {
+    "id": "g000000-000",
+    "rule": {
+      "interval": 3,
+      "distress_bias": 0.24961026869414282,
+      "growth": 0.5538756911262793,
+      "neuron_chance": 0.5124558495822745,
+      "weak_trace": 0.3295032825489439
+    }
+  },
+  "score": {
+    "trials": 9,
+    "survival": 0.5555555555555556,
+    "comfort": 0.02314814814814815,
+    "excursion": 6.7507290704204586,
+    "mean_ticks": 38.666666666666664,
+    "neural": 2227.32,
+    "energy": 16.05,
+    "transfers": 8,
+    "post_exchange_edits": {
+      "grow_edge": 15,
+      "grow_neuron": 18,
+      "prune_edge": 6,
+      "retire_neuron": 3
+    }
+  }
+}

@@ -3,7 +3,10 @@
 import fcntl
 import json
 import os
+import shutil
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from temper import validate_genome
 from .evolution import (BudgetExpired, Evaluator, atomic_json, brief, connect, final_step,
@@ -91,7 +94,7 @@ def report(path, state):
     os.replace(tmp, path / "report.md")
 
 
-def execute(path, *, resume=False, pause_after=None, smoke=False):
+def execute(path, *, resume=False, pause_after=None, smoke=False, until_mastery=False, stage_four=False):
     config, raw = read(path / "config.json"), read(path / "genome.json")
     genome = validate_genome(raw)
     with (path / "writer.lock").open("a") as lock:
@@ -105,18 +108,57 @@ def execute(path, *, resume=False, pause_after=None, smoke=False):
         evaluator = None
         try:
             state = load(db)
-            if state["phase"] == "complete":
-                report(path, state)
-                return state
             def status(label):
                 atomic_json(path / "status.json", {**brief(state), "status": label,
                                                   "pid": os.getpid(), "updated": time.time()})
+            if stage_four:
+                if state["phase"] != "training":
+                    raise ValueError("stage four requires a training checkpoint")
+                state.update(stage_four=True, deadline=None)
+                with db:
+                    save(db, state)
+            if until_mastery and 3 not in state["mastered"] and state["deadline"] is not None:
+                if state["phase"] in ("final", "complete"):
+                    # Keep all results and the exact checkpoint from the timed run.
+                    snapshot = path / "timed-evaluation"
+                    if not snapshot.exists():
+                        with TemporaryDirectory(dir=path) as temporary:
+                            backup = Path(temporary) / "snapshot"
+                            shutil.copytree(path, backup, ignore=shutil.ignore_patterns(
+                                Path(temporary).name, "writer.lock", "STOP"))
+                            backup.rename(snapshot)
+                    state.update(groups={}, final_batches=0, last_final_seconds=0)
+                state.update(phase="training", deadline=None)
+                with db:
+                    save(db, state)
+            if state["phase"] == "complete":
+                report(path, state)
+                return state
             status("running")
             evaluator = Evaluator(config, raw, state["deadline"])
             while state["phase"] == "training":
                 if (path / "STOP").exists() or (pause_after and state["generation"] >= pause_after):
                     status("paused")
                     return state
+                if state["deadline"] is None:
+                    if state.get("stage_four") and 3 in state["mastered"]:
+                        from .endurance import endurance_step
+                        if state["stage"] == 3:
+                            state["stage"] = 4
+                            state["promotions"].append({"after_generation": state["generation"]-1, "stage": 4})
+                            with db:
+                                save(db, state)
+                        if not endurance_step(path, db, state, config, genome, status):
+                            status("paused")
+                            return state
+                        status("running")
+                        continue
+                    if 3 in state["mastered"]:
+                        status("paused")
+                        return state
+                    training_step(db, state, config, genome, evaluator)
+                    status("running")
+                    continue
                 cutoff = state["deadline"] - 60 * config["final_minutes"]
                 if ((smoke and state["generation"] >= 2)
                     or time.time() + 1.3 * state["last_training_seconds"] >= cutoff):

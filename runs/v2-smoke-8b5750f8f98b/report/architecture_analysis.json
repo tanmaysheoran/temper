@@ -1,0 +1,125 @@
+{
+  "exemplar_episode": {
+    "success": 1,
+    "time_to_target": 18,
+    "maintenance": 0.96875,
+    "time_in_range": 73,
+    "interactions": 96,
+    "active_to_target": 7,
+    "presses": 28,
+    "unnecessary_actions": 2,
+    "cumulative_discomfort": 2995.636903072382,
+    "final_temp": 24.153259991342292,
+    "energy": 85.21999999999993,
+    "mean_pred_error": 6.389056438339122,
+    "failure": "",
+    "total_units": 987,
+    "spiking_neurons": 287,
+    "continuous_units": 231,
+    "memory_units": 469,
+    "spiking_synapses": 9218,
+    "trainable_parameters": 12501,
+    "fixed_projection_parameters": 9474,
+    "spikes": 27778,
+    "motor_spikes": 7681,
+    "silent_decisions": 0,
+    "ops": 1604508,
+    "circuit_ops": 1485876,
+    "memory_ops": 118632,
+    "updates": 1654966,
+    "weight_change": 1542.6456746566146,
+    "rewires": 53,
+    "replay_events": 12,
+    "fast_rule": "dendritic_coincidence",
+    "neuron_type": "lif"
+  },
+  "firing_stats": {
+    "sensory": {
+      "n_units": 106,
+      "mean_rate": 0.2854756289308176,
+      "std_rate": 0.39246690562167436,
+      "active_fraction": 0.6320754716981132,
+      "sparsity_silent_fraction": 0.36792452830188677,
+      "max_rate": 1.0
+    },
+    "working_memory": {
+      "n_units": 136,
+      "mean_rate": 0.23268995098039214,
+      "std_rate": 0.14098322988273299,
+      "active_fraction": 0.9632352941176471,
+      "sparsity_silent_fraction": 0.03676470588235294,
+      "max_rate": 0.5
+    },
+    "motor": {
+      "n_units": 45,
+      "mean_rate": 0.3078703703703704,
+      "std_rate": 0.2450371164600839,
+      "active_fraction": 1.0,
+      "sparsity_silent_fraction": 0.0,
+      "max_rate": 0.78125
+    }
+  },
+  "wm_spike_correlation": {
+    "mean": 0.026288721872247213,
+    "mean_abs": 0.17873865322450622
+  },
+  "pca": {
+    "wm_spiking_pca_var": [
+      0.20064476318536736,
+      0.12035673743665821,
+      0.07094871849997109,
+      0.05492654201895109,
+      0.04575887825118014
+    ],
+    "predictive_pca_var": [
+      0.7888725382976117,
+      0.14762031901559783,
+      0.031229694454617644,
+      0.018169730610017552,
+      0.00522160677626215
+    ],
+    "fast_memory_pca_var": [
+      0.4252771453998064,
+      0.2648299558174441,
+      0.22614677084858864,
+      0.07139112350533938,
+      0.012355004428821438
+    ]
+  },
+  "rsa_pattern_separation": {
+    "same_btn_shifted_temp_cosine": 0.9999481996946249,
+    "diff_btn_same_ctx_cosine": 0.033423913862621134,
+    "same_btn_diff_ctx_cosine": 0.6484250399293301,
+    "pattern_separation_index": 0.3515231597652948
+  },
+  "wm_graph": {
+    "density": 0.05038126361655773,
+    "mean_out_degree": 6.801470588235294,
+    "mean_abs_weight": 0.213710347870642,
+    "reciprocity": 0.036756756756756756,
+    "clustering_proxy": 0.05384120861459338,
+    "modularity_proxy": 0.1428807079508626
+  },
+  "sensory_graph": {
+    "density": 0.0389937106918239,
+    "mean_out_degree": 4.09433962264151,
+    "mean_abs_weight": 0.31679137403857566,
+    "reciprocity": 0.05069124423963134,
+    "clustering_proxy": 0.0423728813559322,
+    "modularity_proxy": 0.20598952657199224
+  },
+  "weight_distributions": {
+    "wm_weight_mean": 0.18545796133378134,
+    "wm_weight_std": 0.20083231849240743,
+    "fast_active_fraction": 0.1345926800472255,
+    "fast_mean_abs": 0.48582485778133183,
+    "slow_active_fraction": 0.15733165512901195,
+    "slow_mean_abs": 0.41752089195216385
+  },
+  "memory_interference_curve": {
+    "10": 0.6,
+    "100": 0.4,
+    "500": 0.4,
+    "1000": 0.2
+  }
+}

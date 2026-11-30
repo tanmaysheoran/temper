@@ -1,0 +1,10 @@
+curve,x,metric,value
+L2_oneshot_locked,0,qualified_recall,0.0
+L2_oneshot_locked,1,qualified_recall,1.0
+L2_oneshot_locked,2,qualified_recall,1.0
+L2_oneshot_locked,5,qualified_recall,1.0
+L2_oneshot_locked,10,qualified_recall,1.0
+evo_seed_0_best,0,fitness,0.6533873947673294
+evo_seed_0_best,1,fitness,0.6286112047850656
+evo_seed_1_best,0,fitness,0.7527704413040763
+evo_seed_1_best,1,fitness,0.7429746129620205

@@ -1,0 +1,19 @@
+{
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "source_sha256": {
+    "__init__.py": "1320d4e5a32ae206978b89841d5344e74626684701f9b3e3df5029fb8ecfffbd",
+    "__main__.py": "d5f149f5551235c33028cb86e4d9f0afbfebb98c09bc06a7f24bf0d4bb552c49",
+    "genome.py": "4a5cb4f728ea083fba823bee9448ae4856d97b080d6c6df21f774232c9c0a1ea",
+    "memory.py": "18dec854fcf82c4783248bdbcb483f0aeb9e0f026cd772b21130142bed0e8a13",
+    "network.py": "33e87919555c9b64bfce974472548d1f863e1130c27954e67805da7827093c60",
+    "regression.py": "80b766269becda6e9f488af715a20a8dddb4bdb4b9af98f77cda5438885d9e4c",
+    "v3/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v3/__main__.py": "1ae060777d2283ef8a1214cccd2987b5b5f811bfd5164cabc49f6a1e5e655d9f",
+    "v3/brain.py": "9fc2ccb45752310cfb87fe544d6a38525c2bafa5f6ac771cbb28301f5d025b8c",
+    "v3/evolution.py": "6074c777f8c547f05d876bb36faf11383b376b8a97f68c8cc472d9b0f80dd639",
+    "v3/progress.py": "320ca198368abc41586f1840d98e8e752465806ceaf25c7bbcc15d6eaf88417b",
+    "v3/room.py": "fab0808e0a7abef9821ad54d934de895171c50feb82ff54e718471ccced55b69",
+    "v3/run.py": "e906ae09418dbd84ef879cb6d90c96c666c455b33d075168661d4bec8a5aaf73",
+    "v3/trials.py": "dff6ce2a129a752eb38f45f94bb5dc4bc4bffb1834bae162bd0abf068c7d458d"
+  }
+}

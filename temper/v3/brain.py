@@ -116,6 +116,7 @@ class Brain:
         self.settings, self.genes = settings, genes
         self.rule = dict(genes["rule"])
         self.intervention = intervention
+        self.rewiring_enabled = intervention != "no_rewiring" and not settings.get("fixed_wiring", False)
         self.edit_rng = random.Random(seed_for(seed, "edit"))
         self.motor_rng = random.Random(seed_for(seed, "motor"))
         self.injury_rng = random.Random(seed_for(seed, "injury"))
@@ -222,7 +223,7 @@ class Brain:
             votes.update(self.pulse(impairment))
         self.counts["neuron_ticks"] += len(self.net.neurons)
         self.counts["edge_ticks"] += len(self.net.connections)
-        if self.intervention != "no_rewiring" and (tick + 1) % self.rule["interval"] == 0:
+        if self.rewiring_enabled and (tick + 1) % self.rule["interval"] == 0:
             self.rewire(observation[SENSES.index("distress")])
         if self.wait:
             self.wait -= 1

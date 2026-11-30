@@ -1,0 +1,28 @@
+{
+  "generation": 8777,
+  "phase": "training",
+  "stage": 3,
+  "started": 1795967887.1052992,
+  "deadline": 1795996687.1052992,
+  "final_batches": 0,
+  "last_training_seconds": 1.1310218290891498,
+  "last_final_seconds": 0,
+  "validation_front": [
+    "g003612-000",
+    "g003633-003",
+    "g007494-000",
+    "g007494-007",
+    "g003612-008",
+    "g008742-013"
+  ],
+  "mastered": [
+    1,
+    2,
+    3
+  ],
+  "started_at": "2026-11-29T21:28:07+05:30",
+  "deadline_at": "2026-11-30T05:28:07+05:30",
+  "status": "paused",
+  "pid": 1534923,
+  "updated": 1795993688.3559856
+}
