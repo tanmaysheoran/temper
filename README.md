@@ -110,4 +110,27 @@ python3 -m temper.v3 observe runs/v3-fixed-wiring-eight-hour --elite g008775-000
 
 Startup reconstructs the circuit from the recorded lineage and checks the original selection scores. The terminal then shows four ticks per second in one reproducible stage 3 room. Buttons have their usual delayed effects. The panel remaps at tick 48. The controller keeps its memory until death or Ctrl+C, including beyond tick 96. Comfort is the fraction of observed ticks inside the comfort band. Repeating the command starts the same observation from tick zero.
 
+## V3.1 recurrent ANN vs. the endurance champion
+
+V3.1 trains a recurrent ANN and tests it against the fixed-wiring V3 champion `g008833-018` in one new stage-4 room. The controller with more living ticks wins. Both runs stop at death or 336,208 ticks, the point at which the historical champion was paused alive. The [match report](reports/v3.1/report.md) includes the frozen weights, seed, training totals and both tick traces.
+
+The ANN receives V3’s 15 Boolean sensory ports. A 23-unit tanh recurrent layer feeds six action scores (wait and up to five physical buttons) and a training-only value estimate. Injury can suppress each hidden activation and a requested press with V3’s health-dependent probability. A successful press enforces three ticks of motor cooldown. Each new lifetime starts with zero hidden state. The policy continues to update its memory during cooldown and through the remap.
+
+The trainer gives 20 independent rollouts of the shared policy each of the six historical selection rooms per generation during stages 1–3. Each living tick and each comfortable tick earns one reward unit. Completing 96 ticks alive earns another 96. In stage 4 the 20 rollouts use the historical endurance room and earn one unit per living tick. The actor–critic divides rewards by 16, uses 32-step truncated backpropagation and updates weights once per generation. The frozen model samples actions from the learned distribution using a room-specific random stream. Both controllers step the original V3 room implementation.
+
+With Python 3.11+, NumPy and the archived fixed-wiring run available locally, run the following from the repository root. Training reads the archived SQLite database stored in Git LFS. Repeating the training command resumes from its latest checkpoint. To pause at a generation boundary, add `--stop-after 100`.
+
+```sh
+python3 -m temper.v31 train runs/my-v31
+python3 -m temper.v31 compare runs/my-v31
+python3 -m temper.v31 replay runs/my-v31
+```
+
+The comparison saves its seed before either controller enters the room. Repeating it uses that same seed. To verify the published matchup or the champion’s original record, run
+
+```sh
+python3 -m temper.v31 replay reports/v3.1
+python3 -m temper.v31 verify-record
+```
+
 Earlier experiments are documented in [the v2 README](README-v2.md).
