@@ -628,10 +628,56 @@ def step_regression():
     log(f"regression done in {time.time() - t:.0f}s")
 
 
+# ----------------------------------------------------------------------------- sensory muting
+
+MUTE_CONTROLLERS = ("g003612-000", "g003498-004", "g000525-005", "g008833-018")
+
+
+def mute_task(task):
+    arm, profile, sense, start, stop = task
+    config, genome, _ = arm_setup(arm)
+    rooms = locked_rooms(PAIRED_BATCHES)[start:stop]
+    mute = () if sense is None else (sense,)
+    return [compact(simulate(genome, config, case, profile, "intact", detail=False, mute=mute)) for case in rooms]
+
+
+def step_mute():
+    """Silence one sensory port at a time on the paired held-out rooms."""
+    ctrls = {c["key"]: c for c in controllers()}
+    n = PAIRED_BATCHES * 9
+    chunk = 216
+    tasks, keys = [], []
+    for key in MUTE_CONTROLLERS:
+        c = ctrls[key]
+        for sense in [None, *range(len(SENSES))]:
+            for start in range(0, n, chunk):
+                tasks.append((c["arm"], c["profile"], sense, start, min(n, start + chunk)))
+                keys.append((key, sense))
+    results = defaultdict(list)
+    t = time.time()
+    log(f"mute: {len(tasks)} tasks")
+    with mp.get_context("fork").Pool(WORKERS) as pool:
+        for i, rows in enumerate(pool.imap(mute_task, tasks, chunksize=1)):
+            results[keys[i]].extend(rows)
+            if i % 40 == 0:
+                log(f"mute {i}/{len(tasks)} ({time.time() - t:.0f}s)")
+    H = json.loads((CACHE / "heldout.json").read_text())
+    out = {}
+    for key in MUTE_CONTROLLERS:
+        base = list(map(list, zip(*results[(key, None)])))
+        ref = [col[:n] for col in H["controllers"][key]["intact"]]
+        assert base == ref, f"muting nothing must reproduce the held-out rows for {key}"
+        out[key] = {"label": ctrls[key]["label"], "arm": ctrls[key]["arm"], "intact": base,
+                    "muted": {SENSES[s]: list(map(list, zip(*results[(key, s)]))) for s in range(len(SENSES))}}
+    write_json("mute.json", {"rooms": n, "columns": COMPACT_COLUMNS, "senses": list(SENSES), "controllers": out,
+                             "seconds": round(time.time() - t)})
+    log(f"mute done in {time.time() - t:.0f}s")
+
+
 STEPS = {"generations": (step_generations, "generations.json"), "topology": (step_topology, "topology.json"),
          "summary": (step_summary, "summary.json"), "life": (step_life, "life.json"),
          "heldout": (step_heldout, "heldout.json"), "endurance": (step_endurance, "endurance.json"),
-         "regression": (step_regression, "regression.json")}
+         "regression": (step_regression, "regression.json"), "mute": (step_mute, "mute.json")}
 
 
 def main():

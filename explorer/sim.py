@@ -61,7 +61,7 @@ def ambient_now(room):
     return ambient
 
 
-def simulate(genome, config, case, profile, condition="intact", max_ticks=None, detail=True):
+def simulate(genome, config, case, profile, condition="intact", max_ticks=None, detail=True, mute=()):
     """One lifetime, recorded per tick. Stops early at `max_ticks` (stage 4 has no horizon)."""
     horizon = None if case.stage == 4 else config["ticks"]
     room = Room(config["room"], case, horizon)
@@ -107,6 +107,8 @@ def simulate(genome, config, case, profile, condition="intact", max_ticks=None, 
                "delay": room.delay, "warm": room.warm}
     while not room.done and (max_ticks is None or room.tick < max_ticks):
         observation = room.observe()
+        if mute:  # silence the chosen sensory ports (the room itself is unchanged)
+            observation = tuple(bool(v) and i not in mute for i, v in enumerate(observation))
         ambient = ambient_now(room)
         edits = []
         fired_tick.clear()
