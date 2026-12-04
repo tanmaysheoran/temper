@@ -1,0 +1,56 @@
+{
+  "room_seed": "20780407928233399470",
+  "stage": 4,
+  "mode": "remap",
+  "cap": 336208,
+  "initial_temperature": 27.516519284016862,
+  "initial_devices": {
+    "ac": false,
+    "heater": false,
+    "light": false,
+    "power": false,
+    "vent": true
+  },
+  "initial_mapping": [
+    "vent",
+    "heater",
+    "ac",
+    "light",
+    "power"
+  ],
+  "remap_tick": 48,
+  "next_mapping": [
+    "power",
+    "vent",
+    "heater",
+    "ac",
+    "light"
+  ],
+  "champion": "g008833-018",
+  "winner": "draw",
+  "outcomes": {
+    "rnn": {
+      "ticks_alive": 88,
+      "observed_ticks": 89,
+      "end": "cumulative_injury",
+      "comfortable_ticks": 0,
+      "comfort_fraction": 0.0,
+      "energy": 0.0,
+      "presses": 20
+    },
+    "temper": {
+      "ticks_alive": 88,
+      "observed_ticks": 89,
+      "end": "cumulative_injury",
+      "comfortable_ticks": 0,
+      "comfort_fraction": 0.0,
+      "energy": 0.0,
+      "presses": 12
+    }
+  },
+  "first_different_action": {
+    "tick": 2,
+    "rnn": "pressed button 0 (vent)",
+    "temper": "waited"
+  }
+}

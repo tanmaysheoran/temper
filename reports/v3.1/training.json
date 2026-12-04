@@ -1,0 +1,66 @@
+{
+  "protocol": {
+    "seed": 31031,
+    "stages": [
+      [
+        1,
+        117
+      ],
+      [
+        2,
+        58
+      ],
+      [
+        3,
+        8602
+      ],
+      [
+        4,
+        57
+      ]
+    ],
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "source": {
+      "train.py": "4ee4cbaaddd66673834e74671f1155e4a373c1828526215f7358dc4a865fcd98",
+      "model.py": "cdf0e51b31a9487b6858faa93146f498f35b14935d32ea0e512f32f033cc0060",
+      "room.py": "80e6e1e5962108ae1f0c67f1825bdf49b359e06bd938eaf076cb009dd23a275e",
+      "config.json": "a92fef2225289fa6a10cde189d7f2b5154a86a685ad65e269a2bc3d9c24b54f6",
+      "endurance-champion.json": "6902098e0306dadaf6109031bc044b953ae13648e4688d77bf55d4cf2cceb9e1",
+      "genome.json": "6c9d62400949122f8f31852f90530198f0c2f1d9a0bdd269b7ea9a33840c1b57"
+    }
+  },
+  "completed": 8834,
+  "stages": [
+    {
+      "rooms": 14040,
+      "ticks": 743183,
+      "comfort_ticks": 73484,
+      "survived_to_cap": 3077,
+      "generations": 117
+    },
+    {
+      "rooms": 6960,
+      "ticks": 373880,
+      "comfort_ticks": 31308,
+      "survived_to_cap": 1487,
+      "generations": 58
+    },
+    {
+      "rooms": 1032240,
+      "ticks": 73326333,
+      "comfort_ticks": 5193344,
+      "survived_to_cap": 445541,
+      "generations": 8602
+    },
+    {
+      "rooms": 1140,
+      "ticks": 99640,
+      "comfort_ticks": 6399,
+      "survived_to_cap": 0,
+      "generations": 57
+    }
+  ],
+  "seconds": 712.0213705970091,
+  "policy_sha256": "44c0cc26d5caa2f7c5078771b91351e6271c187b0d7d8d69d79c63fe14f1790e"
+}

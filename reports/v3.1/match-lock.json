@@ -1,0 +1,14 @@
+{
+  "controllers": {
+    "policy_sha256": "44c0cc26d5caa2f7c5078771b91351e6271c187b0d7d8d69d79c63fe14f1790e",
+    "champion_sha256": "6902098e0306dadaf6109031bc044b953ae13648e4688d77bf55d4cf2cceb9e1",
+    "temper_sources": {
+      "v3/brain": "9fc2ccb45752310cfb87fe544d6a38525c2bafa5f6ac771cbb28301f5d025b8c",
+      "v3/trials": "ac540d6174f8be15b2dc3f66672d2e6201016c73775ca8f25498530f50c4ea87",
+      "network": "33e87919555c9b64bfce974472548d1f863e1130c27954e67805da7827093c60",
+      "genome": "4a5cb4f728ea083fba823bee9448ae4856d97b080d6c6df21f774232c9c0a1ea",
+      "memory": "18dec854fcf82c4783248bdbcb483f0aeb9e0f026cd772b21130142bed0e8a13"
+    }
+  },
+  "room_seed": "20780407928233399470"
+}
