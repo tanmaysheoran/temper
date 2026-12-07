@@ -24,7 +24,7 @@ from temper.baselines import (
 )
 from temper.config import CMSConfig, CascadeConfig, DevelopmentConfig, PlasticityConfig, RunConfig, StructuralConfig, SubstrateConfig
 from temper.development import NDPGenome, NeuralDevelopmentalProgram, SpontaneousActivityPhase
-from temper.evolution import AntitheticOpenAIES, CPUPoolEvaluator, RunStore, pin_cpu_threads
+from temper.evolution import AntitheticOpenAIES, CPUPoolEvaluator, MAPElitesArchive, RunStore, pin_cpu_threads
 from temper.memory import ContinuumMemorySystem
 from temper.plasticity import BennaFusiCascade
 from temper.rng import split_seed
@@ -32,8 +32,11 @@ from temper.substrate import NodeRole, benchmark_substrate_vs_scalar, make_defau
 from temper.world_model import IntrinsicCuriosityModule
 from temper.worlds import (
     CognitiveDMSWorld,
+    DynamicTaskGenerator,
     SeasonalForagingWorld,
     TRAIN_TASK_IDS,
+    TaskDescriptor,
+    ThermalEnduranceWorld,
     ThermalProbeConfig,
     ThermalProbeSwapWorld,
     run_palimpsest_assay,
@@ -1232,5 +1235,438 @@ def run_gate_3(
         "seeds": seed_reports,
     }
     store.save_artifact("gate3_summary", summary)
+    store.close()
+    return summary
+
+
+def _build_gate4_genome(sub16: np.ndarray, base_vec: np.ndarray, max_nodes: int) -> AgentGenome:
+    """Decode compact 16-dim Gate 4 evolutionary vector (12 ABCD + 3 motor biases + trace_decay)."""
+    vec = np.asarray(base_vec, dtype=np.float64).copy()
+    sub = np.asarray(sub16, dtype=np.float64)
+    vec[:12] = sub[:12]
+    vec[37 + max_nodes - 3 : 37 + max_nodes] = sub[12:15]
+    vec[-1] = sub[15]
+    return AgentGenome.from_vector(vec, max_nodes)
+
+
+def _eval_task_descriptor(
+    cfg: RunConfig,
+    genome: AgentGenome,
+    desc: TaskDescriptor,
+    birth_seed: int,
+    room_seed: int,
+) -> float:
+    """Evaluate a TemperAgent on a procedural TaskDescriptor across all supported worlds."""
+    from collections import deque
+
+    topo = (
+        _make_lif_transfer_topology(birth_seed, max_nodes=cfg.substrate.max_nodes)
+        if cfg.substrate.mode == "lif"
+        else None
+    )
+    rng_n = np.random.default_rng(split_seed(room_seed, "noise", desc.task_id))
+
+    if desc.domain == "thermal_probe":
+        ag = TemperAgent(cfg, genome, topology=topo, intervention="intact", birth_seed=birth_seed)
+        w = ThermalProbeSwapWorld(
+            swap=desc.swap,
+            config=ThermalProbeConfig(
+                n_probes=desc.n_trials,
+                swap_min_probe=min(desc.swap_min_probe, max(desc.n_trials - 4, 2)),
+                swap_max_probe=min(desc.swap_max_probe, max(desc.n_trials - 2, 3)),
+            ),
+        )
+        obs = w.reset(room_seed)
+        mod_q: deque[float] = deque([0.0] * max(desc.delay_max, 0))
+        substeps = 1 if cfg.substrate.mode == "lif" else 2
+        done = False
+        while not done:
+            noisy_obs = obs.copy()
+            if desc.noise_std > 0.0:
+                noisy_obs[:8] += rng_n.normal(0.0, desc.noise_std, size=8)
+            mod_q.append(float(w.last_modulator))
+            delayed_mod = mod_q.popleft() if desc.delay_max > 0 else float(w.last_modulator)
+            act = ag.act(
+                noisy_obs,
+                delayed_mod,
+                record_trace=bool(obs[11] > 0.5),
+                salience=abs(delayed_mod),
+                substeps=substeps,
+            )
+            r = w.step(act)
+            obs = r.obs
+            done = r.done
+        return float(sum(o == "correct" for o in w.outcomes) / max(len(w.outcomes), 1))
+
+    if desc.domain == "cognitive_dms":
+        if desc.task_id == 9002:
+            return _eval_dms_episode(cfg, genome, "heldout_dms", birth_seed, room_seed, n_trials=desc.n_trials)
+        if desc.task_id == 9003:
+            return _eval_dms_episode(cfg, genome, "heldout_dnms", birth_seed, room_seed, n_trials=desc.n_trials)
+        tid = int(_NON_TRIVIAL_TRAIN_TASKS[desc.task_id % len(_NON_TRIVIAL_TRAIN_TASKS)])
+        neg_tid = 15 ^ tid
+        a1 = _eval_dms_episode(
+            cfg, genome, "train", birth_seed, room_seed, n_trials=desc.n_trials, task_id_override=tid, balanced=True
+        )
+        a2 = _eval_dms_episode(
+            cfg,
+            genome,
+            "train",
+            birth_seed + 19,
+            room_seed + 19,
+            n_trials=desc.n_trials,
+            task_id_override=neg_tid,
+            balanced=True,
+        )
+        return float(0.5 * (a1 + a2))
+
+    if desc.domain == "foraging":
+        ag = TemperAgent(cfg, genome, topology=topo, intervention="intact", birth_seed=birth_seed)
+        wf = SeasonalForagingWorld(
+            grid_size=10,
+            n_items_per_color=20,
+            steps_per_season=desc.steps_per_season,
+            n_seasons=4,
+            random_explore_prob=0.02,
+        )
+        obs = wf.reset(room_seed)
+        done = False
+        prev_season = wf.season
+        while not done:
+            obs12 = np.zeros(12, dtype=np.float64)
+            obs12[:10] = obs
+            if desc.noise_std > 0.0:
+                obs12[:9] += rng_n.normal(0.0, desc.noise_std, size=9)
+            act = ag.select_and_record(obs12, record_trace=True, substeps=2)
+            r = wf.step(act)
+            if wf.season != prev_season:
+                ag.consolidate_boundary()
+                prev_season = wf.season
+            mod = float(r.info["modulator"])
+            if not r.info.get("random_action", False) and abs(mod) > 1e-9:
+                ag.apply_feedback(mod, salience=abs(mod))
+            obs = r.obs
+            done = r.done
+        return float(wf.correct_items / max(wf.correct_items + wf.wrong_items, 1))
+
+    # thermal_endurance
+    ag_end = TemperAgent(cfg, genome, topology=topo, intervention="intact", birth_seed=birth_seed)
+    we = ThermalEnduranceWorld(horizon=64, delay_max=desc.delay_max, noise_std=desc.noise_std)
+    obs16 = we.reset(room_seed)
+    comfort_ticks = 0
+    ticks = 0
+    survived = True
+    done = False
+    while not done:
+        act = ag_end.act(obs16[:12], we.last_mod, record_trace=True, salience=abs(we.last_mod))
+        r = we.step(act)
+        ticks += 1
+        comfort_ticks += int(bool(r.info["comfort"]))
+        survived = bool(r.info["survived"])
+        obs16 = r.obs
+        done = r.done
+    return float(0.5 * float(survived) + 0.5 * (comfort_ticks / max(ticks, 1)))
+
+
+def _gate4_eval_tasks_candidate(task: tuple[np.ndarray, int, dict[str, Any]]) -> tuple[float, float, float]:
+    sub16, gen_seed, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    base_vec = np.asarray(spec["base_vec"], dtype=np.float64)
+    genome = _build_gate4_genome(sub16, base_vec, cfg.substrate.max_nodes)
+    descs = [TaskDescriptor(**d) for d in spec["descriptors"]]
+    tag_b, tag_r = spec.get("seed_tags", ("b", "r"))
+    include_task_id = bool(spec.get("include_task_id", True))
+    per_task = []
+    for idx, desc in enumerate(descs):
+        if include_task_id:
+            bs = split_seed(gen_seed, tag_b, idx, desc.task_id)
+            rs = split_seed(gen_seed, tag_r, idx, desc.task_id)
+        else:
+            bs = split_seed(gen_seed, tag_b, idx)
+            rs = split_seed(gen_seed, tag_r, idx)
+        per_task.append(_eval_task_descriptor(cfg, genome, desc, bs, rs))
+    sm_sc = [per_task[i] for i, d in enumerate(descs) if d.domain != "cognitive_dms"]
+    cg_sc = [per_task[i] for i, d in enumerate(descs) if d.domain == "cognitive_dms"]
+    fit = float(np.mean(per_task))
+    bx = float(np.mean(sm_sc)) if sm_sc else fit
+    by = float(np.mean(cg_sc)) if cg_sc else fit
+    return fit, bx, by
+
+
+def _gate4_eval_probe(task: tuple[np.ndarray, TaskDescriptor, int, dict[str, Any]]) -> float:
+    sub16, desc, seed_i, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    base_vec = np.asarray(spec["base_vec"], dtype=np.float64)
+    genome = _build_gate4_genome(sub16, base_vec, cfg.substrate.max_nodes)
+    return _eval_task_descriptor(
+        cfg,
+        genome,
+        desc,
+        split_seed(seed_i, "b", desc.task_id),
+        split_seed(seed_i, "r", desc.task_id),
+    )
+
+
+def _gate4_eval_dev_cand(task: tuple[np.ndarray, int, int, dict[str, Any]]) -> float:
+    sub16, s_idx, root_seed, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    base_vec = np.asarray(spec["base_vec"], dtype=np.float64)
+    genome = _build_gate4_genome(sub16, base_vec, cfg.substrate.max_nodes)
+    descs = [TaskDescriptor(**d) for d in spec["descriptors"]]
+    scores = [
+        _eval_task_descriptor(
+            cfg,
+            genome,
+            d,
+            split_seed(root_seed, "dv", s_idx, k, d.task_id),
+            split_seed(root_seed, "dr", s_idx, k, d.task_id),
+        )
+        for k in range(4)
+        for d in descs
+    ]
+    return float(np.mean(scores))
+
+
+def _gate4_eval_ood_ep(task: tuple[np.ndarray, dict[str, Any], int, int, dict[str, Any]]) -> float:
+    sub16, desc_dict, birth_seed, room_seed, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    base_vec = np.asarray(spec["base_vec"], dtype=np.float64)
+    genome = _build_gate4_genome(sub16, base_vec, cfg.substrate.max_nodes)
+    return _eval_task_descriptor(cfg, genome, TaskDescriptor(**desc_dict), birth_seed, room_seed)
+
+
+def run_gate_4(
+    out_dir: str | Path,
+    *,
+    root_seed: int = 4042,
+    n_seeds: int = 4,
+    generations: int = 16,
+    population: int = 16,
+    workers: int = 4,
+) -> dict[str, Any]:
+    """Gate 4: Goldilocks DTG + MAP-Elites QD Autocurriculum vs Static Uniform Curriculum on OOD Worlds."""
+    pin_cpu_threads()
+    t0 = time.perf_counter()
+    store = RunStore(out_dir)
+
+    cfg = RunConfig(
+        seed=root_seed,
+        substrate=SubstrateConfig(
+            max_nodes=52,
+            sensory_dim=12,
+            motor_dim=3,
+            schema_nodes=8,
+            mode="lif",
+            dt=0.45,
+            tau=1.0,
+            lif_decay=0.75,
+            lif_threshold=0.55,
+            tabula_rasa=True,
+            init_weight_scale=0.9,
+            l2_norm=True,
+            l2_gain=3.2,
+        ),
+        cascade=CascadeConfig(depth=5, beta=3.0, c0=1.0, g0=0.45, dt=1.0, forget_rate=0.005, event_triggered=True),
+        plasticity=PlasticityConfig(rule="error_gated_abcd", trace_decay=0.85, quiesce_on_positive=True),
+        cms=CMSConfig(enabled=True, chunk_sizes=(1, 8, 64), si_lambda=0.15, schema_slow_factor=0.1),
+    )
+    store.save_manifest(cfg.to_dict())
+
+    static_descs = [
+        TaskDescriptor(
+            task_id=-(i + 1),
+            domain="thermal_probe",
+            swap=True,
+            swap_min_probe=6,
+            swap_max_probe=12,
+            delay_max=0,
+            noise_std=0.0,
+            n_trials=20,
+        )
+        for i in range(3)
+    ]
+    ood_suite = [
+        TaskDescriptor(
+            task_id=9001,
+            domain="thermal_probe",
+            swap=True,
+            swap_min_probe=6,
+            swap_max_probe=10,
+            delay_max=2,
+            noise_std=0.65,
+            n_trials=24,
+        ),
+        TaskDescriptor(task_id=9002, domain="cognitive_dms", n_trials=80),  # strictly held-out XNOR
+        TaskDescriptor(task_id=9003, domain="cognitive_dms", n_trials=80),  # strictly held-out XOR (DNMS)
+        TaskDescriptor(task_id=9004, domain="foraging", steps_per_season=120, noise_std=0.0),
+    ]
+
+    pool = CPUPoolEvaluator(workers=workers)
+    dtg_oods, static_oods, qd_coverages, dtg_accepts = [], [], [], []
+    seed_reports = []
+    try:
+        for s_idx in range(n_seeds):
+            es_seed_dtg = split_seed(root_seed, "dtg", s_idx)
+            es_seed_stat = split_seed(root_seed, "stat", s_idx)
+
+            base_vec = AgentGenome.default_init_vector(cfg.substrate.max_nodes, motor_dim=3, wait_action_idx=None)
+            hrng = np.random.default_rng(split_seed(root_seed, "init_b", s_idx))
+            base_vec[37 + 12 : 37 + cfg.substrate.max_nodes - 3] = hrng.uniform(
+                -0.6, 0.3, size=cfg.substrate.max_nodes - 15
+            )
+            # Identical zero-plasticity neutral start used symmetrically by DTG+QD and Static Curriculum
+            init16 = np.zeros(16, dtype=np.float64)
+            init16[15] = 0.5
+
+            dtg_es = AntitheticOpenAIES(
+                dim=16, population=population, sigma=0.14, lr=0.07, seed=es_seed_dtg, init_mean=init16
+            )
+            stat_es = AntitheticOpenAIES(
+                dim=16, population=population, sigma=0.14, lr=0.07, seed=es_seed_stat, init_mean=init16
+            )
+
+            dtg = DynamicTaskGenerator(min_score=0.20, max_score=0.80, seed=split_seed(root_seed, "td", s_idx))
+            archive = MAPElitesArchive(bins_x=6, bins_y=6, range_x=(0.40, 0.85), range_y=(0.45, 0.88))
+            probe_rng = np.random.default_rng(split_seed(root_seed, "prb", s_idx))
+            base_list = base_vec.tolist()
+
+            for gen in range(generations):
+                # 1. DTG proposes 8 multi-domain candidate tasks, scores on 4 probes, picks domain-balanced top_k=3 Goldilocks tasks
+                cands_desc = dtg.propose_candidates(
+                    8,
+                    domains=("thermal_probe", "cognitive_dms", "cognitive_dms", "foraging"),
+                    noise_levels=(0.0, 0.15, 0.35),
+                )
+                probes = [dtg_es.mean]
+                for _ in range(3):
+                    cell = archive.sample(probe_rng)
+                    probes.append(cell.theta if cell is not None else dtg_es.mean + probe_rng.normal(0.0, 0.15, size=16))
+
+                probe_seed = split_seed(root_seed, "prb", s_idx, gen)
+                probe_spec = {"config": cfg.to_dict(), "base_vec": base_list}
+                probe_tasks = [(p, d, probe_seed, probe_spec) for d in cands_desc for p in probes]
+                probe_flat = np.asarray(pool.map(_gate4_eval_probe, probe_tasks), dtype=np.float64)
+                scores_matrix = probe_flat.reshape(len(cands_desc), len(probes))
+                selected = dtg.score_and_select(cands_desc, scores_matrix, top_k=3, max_per_domain=2)
+                if not selected:
+                    means = scores_matrix.mean(axis=1)
+                    order = np.argsort(np.abs(means - 0.60))[:3]
+                    selected = [cands_desc[int(i)] for i in order]
+
+                # 2. Evaluate DTG ES population on selected Goldilocks tasks & populate 2D MAP-Elites archive
+                cands_dtg, eps_dtg = dtg_es.ask()
+                gen_seed = split_seed(root_seed, "tr", s_idx, gen)
+                spec_dtg = {
+                    "config": cfg.to_dict(),
+                    "base_vec": base_list,
+                    "descriptors": [d.to_dict() for d in selected],
+                    "seed_tags": ("b", "r"),
+                    "include_task_id": True,
+                }
+                res_dtg = pool.map(
+                    _gate4_eval_tasks_candidate, [(cands_dtg[i], gen_seed, spec_dtg) for i in range(population)]
+                )
+                fits_dtg = np.asarray([r[0] for r in res_dtg], dtype=np.float64)
+                stats_dtg = dtg_es.tell(cands_dtg, eps_dtg, fits_dtg)
+                store.log_generation(s_idx, gen, stats_dtg, dtg_es.best_theta.tolist(), dtg_es.best_fitness)
+
+                for i, (fit_i, bx_i, by_i) in enumerate(res_dtg):
+                    archive.add(cands_dtg[i], fit_i, bx_i, by_i, metadata={"gen": gen})
+
+                # 3. Matched Static Uniform Curriculum ES (noiseless, zero-delay thermal swap only)
+                cands_st, eps_st = stat_es.ask()
+                spec_st = {
+                    "config": cfg.to_dict(),
+                    "base_vec": base_list,
+                    "descriptors": [d.to_dict() for d in static_descs],
+                    "seed_tags": ("sb", "sr"),
+                    "include_task_id": False,
+                }
+                res_st = pool.map(
+                    _gate4_eval_tasks_candidate, [(cands_st[i], gen_seed, spec_st) for i in range(population)]
+                )
+                fits_st = np.asarray([r[0] for r in res_st], dtype=np.float64)
+                stat_es.tell(cands_st, eps_st, fits_st)
+
+            # In-distribution generalist selection (zero OOD leakage)
+            archive_cells = sorted(archive.grid.values(), key=lambda c: -min(c.behavior))[:4]
+            dtg_pool = [dtg_es.mean] + [c.theta for c in archive_cells]
+            dev_descs = [
+                TaskDescriptor(
+                    task_id=5001,
+                    domain="thermal_probe",
+                    swap=True,
+                    swap_min_probe=6,
+                    swap_max_probe=12,
+                    delay_max=1,
+                    noise_std=0.20,
+                    n_trials=20,
+                ),
+                TaskDescriptor(task_id=5002, domain="cognitive_dms", n_trials=48),
+                TaskDescriptor(task_id=5003, domain="foraging", steps_per_season=100, noise_std=0.0),
+            ]
+            dev_spec = {"config": cfg.to_dict(), "base_vec": base_list, "descriptors": [d.to_dict() for d in dev_descs]}
+            dev_scores = np.asarray(
+                pool.map(_gate4_eval_dev_cand, [(cand, s_idx, root_seed, dev_spec) for cand in dtg_pool]),
+                dtype=np.float64,
+            )
+            dtg_champ_sub = dtg_pool[int(np.argmax(dev_scores))]
+            stat_champ_sub = stat_es.mean
+
+            # Locked held-out OOD comparison across all 4 OOD worlds (parallelized paired episodes)
+            ood_spec = {"config": cfg.to_dict(), "base_vec": base_list}
+            ood_tasks = []
+            for desc in ood_suite:
+                d_dict = desc.to_dict()
+                for ep in range(8):
+                    bs = split_seed(root_seed, "ob", s_idx, desc.task_id, ep)
+                    rs = split_seed(root_seed, "or", s_idx, desc.task_id, ep)
+                    ood_tasks.append((dtg_champ_sub, d_dict, bs, rs, ood_spec))
+                    ood_tasks.append((stat_champ_sub, d_dict, bs, rs, ood_spec))
+            ood_flat = np.asarray(pool.map(_gate4_eval_ood_ep, ood_tasks), dtype=np.float64).reshape(len(ood_suite), 8, 2)
+            dtg_ep_scores = [float(np.mean(ood_flat[d_i, :, 0])) for d_i in range(len(ood_suite))]
+            stat_ep_scores = [float(np.mean(ood_flat[d_i, :, 1])) for d_i in range(len(ood_suite))]
+
+            d_ood = float(np.mean(dtg_ep_scores))
+            s_ood = float(np.mean(stat_ep_scores))
+            qd_cov = archive.coverage()
+            acc_cnt = len(dtg.accepted_tasks)
+
+            dtg_oods.append(d_ood)
+            static_oods.append(s_ood)
+            qd_coverages.append(qd_cov)
+            dtg_accepts.append(acc_cnt)
+            seed_reports.append({
+                "seed_idx": s_idx,
+                "dtg_ood_mean": d_ood,
+                "static_ood_mean": s_ood,
+                "dtg_ood_breakdown": dtg_ep_scores,
+                "static_ood_breakdown": stat_ep_scores,
+                "qd_coverage": qd_cov,
+                "qd_score": archive.qd_score(),
+                "dtg_accepted": acc_cnt,
+                "dtg_rejected": dtg.rejected_count,
+            })
+    finally:
+        pool.close()
+
+    delta_ood_ci = paired_delta_ci(dtg_oods, static_oods, seed=root_seed)
+    qd_cov_mean = float(np.mean(qd_coverages))
+    dtg_acc_total = int(sum(dtg_accepts))
+    passed = delta_ood_ci["ci_low"] > 0.0 and qd_cov_mean > 0.15 and dtg_acc_total > 0
+
+    summary = {
+        "gate": 4,
+        "passed": bool(passed),
+        "elapsed_s": time.perf_counter() - t0,
+        "dtg_ood_mean": float(np.mean(dtg_oods)),
+        "dtg_ood_ci": bootstrap_ci(dtg_oods, seed=root_seed),
+        "static_ood_mean": float(np.mean(static_oods)),
+        "dtg_vs_static_ood_ci": delta_ood_ci,
+        "qd_coverage_mean": qd_cov_mean,
+        "dtg_accepted_total": dtg_acc_total,
+        "seeds": seed_reports,
+    }
+    store.save_artifact("gate4_summary", summary)
     store.close()
     return summary

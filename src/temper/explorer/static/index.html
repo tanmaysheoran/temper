@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Temper v4 — Proof-Gate Explorer</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Temper v4 Explorer</h1>
+      <p class="sub">Read-only viewer for Proof Gates (0–4), Palimpsest SNR, Evolution, and Structural Telemetry</p>
+    </div>
+    <select id="runSelect" aria-label="Select run"></select>
+  </header>
+  <main>
+    <section id="gateCards" class="cards"></section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Evolutionary Fitness</h2>
+        <canvas id="evoCanvas" width="520" height="240"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Palimpsest / Gate Telemetry</h2>
+        <pre id="rawJson">Select a run to inspect Proof-Gate metrics.</pre>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
