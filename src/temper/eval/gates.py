@@ -22,15 +22,18 @@ from temper.baselines import (
     ThermalProbeOraclePolicy,
     TinyCausalTransformerPolicy,
 )
-from temper.config import CascadeConfig, DevelopmentConfig, PlasticityConfig, RunConfig, StructuralConfig, SubstrateConfig
+from temper.config import CMSConfig, CascadeConfig, DevelopmentConfig, PlasticityConfig, RunConfig, StructuralConfig, SubstrateConfig
 from temper.development import NDPGenome, NeuralDevelopmentalProgram, SpontaneousActivityPhase
 from temper.evolution import AntitheticOpenAIES, CPUPoolEvaluator, RunStore, pin_cpu_threads
+from temper.memory import ContinuumMemorySystem
 from temper.plasticity import BennaFusiCascade
 from temper.rng import split_seed
-from temper.substrate import benchmark_substrate_vs_scalar, make_default_topology
+from temper.substrate import NodeRole, benchmark_substrate_vs_scalar, make_default_topology
+from temper.world_model import IntrinsicCuriosityModule
 from temper.worlds import (
     CognitiveDMSWorld,
     SeasonalForagingWorld,
+    TRAIN_TASK_IDS,
     ThermalProbeConfig,
     ThermalProbeSwapWorld,
     run_palimpsest_assay,
@@ -820,5 +823,414 @@ def run_gate_2(
         "seeds": seed_reports,
     }
     store.save_artifact("gate2_summary", summary)
+    store.close()
+    return summary
+
+
+def _make_lif_transfer_topology(seed: int, max_nodes: int = 52) -> Any:
+    """Create LIF topology with full association/schema -> motor readout fan-in."""
+    rng = np.random.default_rng(seed)
+    topo = make_default_topology(12, 3, hidden_count=max_nodes - 23, max_nodes=max_nodes, rng=rng, density=0.5, schema_count=8)
+    for m in topo.motor_idx:
+        topo.adjacency[int(m), topo.association_idx] = True
+        topo.adjacency[int(m), topo.schema_idx] = True
+    topo.enforce_structural_constraints()
+    return topo
+
+
+def _eval_dms_episode(
+    cfg: RunConfig,
+    genome: AgentGenome,
+    split: str,
+    birth_seed: int,
+    room_seed: int,
+    *,
+    n_trials: int = 80,
+    intervention: str = "intact",
+    task_id_override: int | None = None,
+    balanced: bool = False,
+) -> float:
+    """Universal zero-padded CognitiveDMS adapter evaluating second-half block accuracy."""
+    topo = _make_lif_transfer_topology(birth_seed, max_nodes=cfg.substrate.max_nodes)
+    ag = TemperAgent(cfg, genome, topology=topo, intervention=intervention, birth_seed=birth_seed)
+    w = CognitiveDMSWorld(split=split, n_trials=n_trials)
+    obs = w.reset(room_seed)
+    if task_id_override is not None:
+        w.task_id = int(task_id_override)
+        w._sample_trial()
+        obs = w._observe()
+    targets: list[int] = []
+    while True:
+        t = w.trial_tick
+        obs12 = np.zeros(12, dtype=np.float64)
+        obs12[:6] = obs
+        act = ag.select_and_record(obs12, allowed_actions=(1, 2), record_trace=(t == 5), substeps=1)
+        choice_bin = act - 1
+        if t == 5:
+            targets.append(int(w.target))
+        r = w.step(choice_bin)
+        if t == 5 and abs(r.reward) > 1e-9:
+            ag.apply_feedback(float(r.reward), salience=abs(r.reward))
+        elif t == 5:
+            ag.rule.reset()
+        if t == 7 and not r.done:
+            ag.reset_for_new_episode_keep_memory()
+        obs = r.obs
+        if r.done:
+            break
+    half = max(len(w.trial_outcomes) // 2, 1)
+    outs = w.trial_outcomes[half:]
+    if balanced:
+        tgs = targets[half:]
+        c0 = [o for o, tg in zip(outs, tgs, strict=True) if tg == 0]
+        c1 = [o for o, tg in zip(outs, tgs, strict=True) if tg == 1]
+        if c0 and c1:
+            return float(0.5 * (np.mean(c0) + np.mean(c1)))
+    return float(np.mean(outs))
+
+
+def _eval_foraging_transfer_episode(
+    cfg: RunConfig,
+    genome: AgentGenome,
+    birth_seed: int,
+    room_seed: int,
+    *,
+    intervention: str = "intact",
+) -> dict[str, float]:
+    """Evaluate zero-shot foraging purity + schema drift across 4 seasonal flips."""
+    topo = _make_lif_transfer_topology(birth_seed, max_nodes=cfg.substrate.max_nodes)
+    ag = TemperAgent(cfg, genome, topology=topo, intervention=intervention, birth_seed=birth_seed)
+    wf = SeasonalForagingWorld(grid_size=10, n_items_per_color=20, steps_per_season=150, n_seasons=4, random_explore_prob=0.02)
+    obs = wf.reset(room_seed)
+    done = False
+    prev_season = wf.season
+    w_s1: np.ndarray | None = None
+    while not done:
+        obs12 = np.zeros(12, dtype=np.float64)
+        obs12[:10] = obs
+        act = ag.select_and_record(obs12, record_trace=True, substeps=2)
+        r = wf.step(act)
+        if wf.season != prev_season:
+            if w_s1 is None:
+                w_s1 = ag.cascade.efficacy.copy()
+            ag.consolidate_boundary()
+            prev_season = wf.season
+        mod = float(r.info["modulator"])
+        if not r.info.get("random_action", False) and abs(mod) > 1e-9:
+            ag.apply_feedback(mod, salience=abs(mod))
+        obs = r.obs
+        done = r.done
+
+    purity = wf.correct_items / max(wf.correct_items + wf.wrong_items, 1)
+    drift_ratio = 0.0
+    if w_s1 is not None:
+        w_end = ag.cascade.efficacy
+        is_schema = ag.topology.roles == NodeRole.SCHEMA
+        schema_edges = ag.topology.adjacency & (is_schema[:, None] | is_schema[None, :])
+        up_edges = ag.topology.adjacency & (~schema_edges)
+        s_drift = float(np.mean(np.abs(w_end[schema_edges] - w_s1[schema_edges]))) if np.any(schema_edges) else 0.0
+        u_drift = float(np.mean(np.abs(w_end[up_edges] - w_s1[up_edges]))) if np.any(up_edges) else 1e-8
+        drift_ratio = s_drift / max(u_drift, 1e-8)
+    return {"purity": float(purity), "schema_vs_upstream_drift": drift_ratio, "wall_hits": float(wf.wall_hits)}
+
+
+_NON_TRIVIAL_TRAIN_TASKS = tuple(t for t in TRAIN_TASK_IDS if t not in (0, 15))
+
+
+def _apply_plasticity_subspace(base_vec: np.ndarray, sub_vec: np.ndarray) -> np.ndarray:
+    """Insert 30-dim pure Hebbian/role-scaling vector (eta_pos, a_pos, eta_neg, a_neg, role_pi, trace_decay)."""
+    out = np.asarray(base_vec, dtype=np.float64).copy()
+    sub = np.asarray(sub_vec, dtype=np.float64)
+    out[0] = sub[0]
+    out[1] = sub[1]
+    out[6] = sub[2]
+    out[7] = sub[3]
+    out[12:37] = sub[4:29]
+    out[-1] = sub[29]
+    return out
+
+
+def _gate3_eval_candidate(task: tuple[np.ndarray, int, dict[str, Any]]) -> float:
+    theta, gen_seed, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    full_theta = _apply_plasticity_subspace(np.asarray(spec["base_vec"], dtype=np.float64), theta)
+    genome = AgentGenome.from_vector(full_theta, cfg.substrate.max_nodes)
+    rng_t = np.random.default_rng(split_seed(gen_seed, "g3_task"))
+    tid = int(rng_t.choice(_NON_TRIVIAL_TRAIN_TASKS))
+    neg_tid = 15 ^ tid  # also strictly in _NON_TRIVIAL_TRAIN_TASKS (15^6=9, 15^9=6 excluded)
+    scores = []
+    # Train STRICTLY on ThermalProbeSwapWorld + negated balanced pair from TRAIN_TASK_IDS
+    for ep, cur_tid in enumerate((tid, neg_tid)):
+        bs = split_seed(gen_seed, "g3_b", ep)
+        rs = split_seed(gen_seed, "g3_t", ep)
+        topo = _make_lif_transfer_topology(bs, max_nodes=cfg.substrate.max_nodes)
+        ag = TemperAgent(cfg, genome, topology=topo, birth_seed=bs)
+        wt = ThermalProbeSwapWorld(swap=True, config=ThermalProbeConfig(n_probes=20, swap_min_probe=6, swap_max_probe=12))
+        obs = wt.reset(rs)
+        done = False
+        while not done:
+            act = ag.act(obs, wt.last_modulator, record_trace=bool(obs[11] > 0.5), salience=abs(wt.last_modulator), substeps=1)
+            res = wt.step(act)
+            obs = res.obs
+            done = res.done
+        therm_acc = sum(o == "correct" for o in wt.outcomes) / max(len(wt.outcomes), 1)
+        dms_acc = _eval_dms_episode(
+            cfg,
+            genome,
+            "train",
+            bs + 17,
+            rs + 17,
+            n_trials=48,
+            intervention="intact",
+            task_id_override=cur_tid,
+            balanced=True,
+        )
+        scores.append(0.4 * therm_acc + 0.6 * dms_acc)
+    return float(np.mean(scores))
+
+
+def _eval_continual_5room_binding(seed: int) -> dict[str, float]:
+    """Compare Benna-Fusi m=5 + CMS/SI vs flat m=1 across a 5-room continual binding stream."""
+    rng = np.random.default_rng(seed)
+    key_dim, val_dim, n_rooms, keys_per_room = 256, 8, 5, 12
+
+    rooms = []
+    for _ in range(n_rooms):
+        keys = rng.choice([-1.0, 1.0], size=(keys_per_room, key_dim)) / np.sqrt(key_dim)
+        vals = rng.choice([-1.0, 1.0], size=(keys_per_room, val_dim))
+        rooms.append((keys, vals))
+
+    # 1. Benna-Fusi m=5 + CMS (SI anchoring at room boundaries)
+    bf = BennaFusiCascade((val_dim, key_dim), CascadeConfig(depth=5, beta=3.0, c0=1.0, g0=0.45, dt=1.0, forget_rate=0.002, event_triggered=False))
+    cms = ContinuumMemorySystem((val_dim, key_dim), CMSConfig(enabled=True, chunk_sizes=(1, 8, 32), si_lambda=0.15))
+
+    def _acc_room0(w_mat: np.ndarray) -> float:
+        k0, v0 = rooms[0]
+        preds = np.sign(w_mat @ k0.T).T
+        return float(np.mean(preds == v0))
+
+    cms_r0_init = 0.0
+    for r_idx, (keys, vals) in enumerate(rooms):
+        for _pass in range(3):
+            for k, v in zip(keys, vals, strict=True):
+                dw = 0.22 * np.outer(v, k)
+                bf.apply_update(dw)
+                cms.step(dw, grad_proxy=-dw)
+        if r_idx == 0:
+            w_eff = 0.85 * bf.efficacy + 0.15 * cms.composite_weights()
+            cms_r0_init = _acc_room0(w_eff)
+        cms.consolidate_task_boundary()
+
+    cms_r0_after5 = _acc_room0(0.85 * bf.efficacy + 0.15 * cms.composite_weights())
+
+    # 2. Flat m=1 baseline without CMS/SI
+    flat = BennaFusiCascade((val_dim, key_dim), CascadeConfig(depth=1, beta=3.0, c0=1.0, g0=0.45, dt=1.0, forget_rate=0.22, event_triggered=False))
+    flat_r0_init = 0.0
+    for r_idx, (keys, vals) in enumerate(rooms):
+        for _pass in range(3):
+            for k, v in zip(keys, vals, strict=True):
+                flat.apply_update(0.22 * np.outer(v, k))
+        if r_idx == 0:
+            flat_r0_init = _acc_room0(flat.efficacy)
+    flat_r0_after5 = _acc_room0(flat.efficacy)
+
+    return {
+        "cms_r0_init": cms_r0_init,
+        "cms_r0_after5": cms_r0_after5,
+        "cms_drop": cms_r0_init - cms_r0_after5,
+        "flat_r0_init": flat_r0_init,
+        "flat_r0_after5": flat_r0_after5,
+    }
+
+
+def _eval_icm_noisy_tv_ratio(seed: int) -> float:
+    """Measure PyTorch ICM curiosity ratio between novel controllable dynamics and Noisy TV."""
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    icm = IntrinsicCuriosityModule(obs_dim=12, action_dim=3, latent_dim=8, eta=1.0, beta=0.2, lr=5e-3)
+    state = np.zeros(4)
+    for _ in range(250):
+        act = int(rng.integers(0, 3))
+        nxt = np.tanh(state * 0.5 + np.array([act - 1.0, 0.5 * (act == 1), -0.5 * (act == 2), 0.2]))
+        icm.observe_transition(
+            np.concatenate([state, rng.normal(0.0, 1.0, size=8)]),
+            act,
+            np.concatenate([nxt, rng.normal(0.0, 1.0, size=8)]),
+            train=True,
+        )
+        state = nxt
+
+    tv_curiosities, surprise_curiosities = [], []
+    for _ in range(20):
+        act = int(rng.integers(0, 3))
+        nxt = np.tanh(state * 0.5 + np.array([act - 1.0, 0.5 * (act == 1), -0.5 * (act == 2), 0.2]))
+        obs_a = np.concatenate([state, rng.normal(0.0, 1.0, size=8)])
+        obs_tv = np.concatenate([nxt, rng.normal(0.0, 3.0, size=8)])
+        obs_surp = np.concatenate([-nxt, rng.normal(0.0, 1.0, size=8)])
+        tv_curiosities.append(icm.observe_transition(obs_a, act, obs_tv, train=False)["curiosity"])
+        surprise_curiosities.append(icm.observe_transition(obs_a, act, obs_surp, train=False)["curiosity"])
+        state = nxt
+    return float(np.mean(surprise_curiosities) / max(float(np.mean(tv_curiosities)), 1e-8))
+
+
+def run_gate_3(
+    out_dir: str | Path,
+    *,
+    root_seed: int = 4042,
+    n_seeds: int = 4,
+    generations: int = 10,
+    population: int = 16,
+    workers: int = 4,
+) -> dict[str, Any]:
+    """Gate 3: Continual 5-Room CMS+SI, Schema Preservation, Zero-Evolution X-Domain Transfer & ICM."""
+    pin_cpu_threads()
+    t0 = time.perf_counter()
+    store = RunStore(out_dir)
+
+    cfg = RunConfig(
+        seed=root_seed,
+        substrate=SubstrateConfig(
+            max_nodes=52,
+            sensory_dim=12,
+            motor_dim=3,
+            schema_nodes=8,
+            mode="lif",
+            dt=0.45,
+            tau=1.0,
+            lif_decay=0.75,
+            lif_threshold=0.55,
+            tabula_rasa=True,
+            init_weight_scale=0.9,
+            l2_norm=True,
+            l2_gain=3.2,
+        ),
+        cascade=CascadeConfig(depth=5, beta=3.0, c0=1.0, g0=0.45, dt=1.0, forget_rate=0.005, event_triggered=True),
+        plasticity=PlasticityConfig(rule="error_gated_abcd", trace_decay=0.85, quiesce_on_positive=True),
+        cms=CMSConfig(enabled=True, chunk_sizes=(1, 8, 64), si_lambda=0.15, schema_slow_factor=0.1),
+    )
+    store.save_manifest(cfg.to_dict())
+
+    # Sub-gate 3A (Part 1): 5-Room Continual Binding
+    cms_drops, cms_after5, flat_after5 = [], [], []
+    for s_idx in range(n_seeds):
+        b_res = _eval_continual_5room_binding(split_seed(root_seed, "locked", "5room", s_idx))
+        cms_drops.append(b_res["cms_drop"])
+        cms_after5.append(b_res["cms_r0_after5"])
+        flat_after5.append(b_res["flat_r0_after5"])
+    continual_vs_flat_ci = paired_delta_ci(cms_after5, flat_after5, seed=root_seed)
+
+    # Sub-gate 3B (+ 3A Part 2 Schema Drift on Foraging): Evolve ONLY domain-agnostic plasticity on Thermal + DMS train split
+    pool = CPUPoolEvaluator(workers=workers)
+    dms_intact_accs, dms_no_plast_accs = [], []
+    forg_intact_purities, forg_no_plast_purities, schema_drift_ratios = [], [], []
+    icm_ratios = []
+    seed_reports = []
+    try:
+        for s_idx in range(n_seeds):
+            es_seed = split_seed(root_seed, "train", "g3_es", s_idx)
+            base_vec = AgentGenome.default_init_vector(cfg.substrate.max_nodes, motor_dim=3, wait_action_idx=None)
+            base_vec[2:6] = 0.0
+            base_vec[6] = 0.4
+            base_vec[7] = -1.2
+            base_vec[8:12] = 0.0
+            hrng = np.random.default_rng(split_seed(root_seed, "init", "lif_bias", s_idx))
+            base_vec[37 + 12 : 37 + cfg.substrate.max_nodes - 3] = hrng.uniform(-0.6, 0.3, size=cfg.substrate.max_nodes - 15)
+            sub_init = np.concatenate([base_vec[[0, 1, 6, 7]], base_vec[12:37], base_vec[-1:]])
+            es = AntitheticOpenAIES(dim=30, population=population, sigma=0.03, lr=0.015, seed=es_seed, init_mean=sub_init)
+            spec = {"config": cfg.to_dict(), "base_vec": base_vec.tolist()}
+            for gen in range(generations):
+                cands, eps = es.ask()
+                gen_seed = split_seed(es_seed, "train", gen)
+                tasks = [(cands[i], gen_seed, spec) for i in range(population)]
+                fits = np.asarray(pool.map(_gate3_eval_candidate, tasks), dtype=np.float64)
+                stats = es.tell(cands, eps, fits)
+                store.log_generation(s_idx, gen, stats, es.best_theta.tolist(), es.best_fitness)
+
+            winner = AgentGenome.from_vector(_apply_plasticity_subspace(base_vec, es.mean), cfg.substrate.max_nodes)
+
+            # Locked zero-evolution transfer to held-out XNOR (DMS)
+            d_i, d_np = [], []
+            for ep in range(16):
+                bs = split_seed(root_seed, "locked", "g3_dms_b", s_idx, ep)
+                rs = split_seed(root_seed, "locked", "g3_dms_r", s_idx, ep)
+                d_i.append(_eval_dms_episode(cfg, winner, "heldout_dms", bs, rs, n_trials=80, intervention="intact"))
+                d_np.append(_eval_dms_episode(cfg, winner, "heldout_dms", bs, rs, n_trials=80, intervention="plasticity_off_before_exposure"))
+
+            # Locked zero-evolution transfer to unseen SeasonalForagingWorld (+ schema drift check)
+            f_i, f_np, drifts = [], [], []
+            for ep in range(8):
+                bs = split_seed(root_seed, "locked", "g3_forg_b", s_idx, ep)
+                rs = split_seed(root_seed, "locked", "g3_forg_r", s_idx, ep)
+                ri = _eval_foraging_transfer_episode(cfg, winner, bs, rs, intervention="intact")
+                rnp = _eval_foraging_transfer_episode(cfg, winner, bs, rs, intervention="plasticity_off_before_exposure")
+                f_i.append(ri["purity"])
+                f_np.append(rnp["purity"])
+                drifts.append(ri["schema_vs_upstream_drift"])
+
+            icm_ratio = _eval_icm_noisy_tv_ratio(split_seed(root_seed, "locked", "icm", s_idx))
+
+            dms_m, dms_np_m = float(np.mean(d_i)), float(np.mean(d_np))
+            forg_m, forg_np_m = float(np.mean(f_i)), float(np.mean(f_np))
+            drift_m = float(np.mean(drifts))
+
+            dms_intact_accs.append(dms_m)
+            dms_no_plast_accs.append(dms_np_m)
+            forg_intact_purities.append(forg_m)
+            forg_no_plast_purities.append(forg_np_m)
+            schema_drift_ratios.append(drift_m)
+            icm_ratios.append(icm_ratio)
+            seed_reports.append({
+                "seed_idx": s_idx,
+                "continual_5room_drop": cms_drops[s_idx],
+                "schema_vs_upstream_drift_ratio": drift_m,
+                "transfer_dms_intact": dms_m,
+                "transfer_dms_no_plast": dms_np_m,
+                "transfer_foraging_intact": forg_m,
+                "transfer_foraging_no_plast": forg_np_m,
+                "icm_surprise_vs_noisy_tv_ratio": icm_ratio,
+            })
+    finally:
+        pool.close()
+
+    dms_delta_ci = paired_delta_ci(dms_intact_accs, dms_no_plast_accs, seed=root_seed)
+    forg_delta_ci = paired_delta_ci(forg_intact_purities, forg_no_plast_purities, seed=root_seed)
+    dms_mean = float(np.mean(dms_intact_accs))
+    forg_mean = float(np.mean(forg_intact_purities))
+    drop_mean = float(np.mean(cms_drops))
+    drift_ratio_mean = float(np.mean(schema_drift_ratios))
+    icm_mean = float(np.mean(icm_ratios))
+
+    passed = (
+        drop_mean < 0.10
+        and continual_vs_flat_ci["ci_low"] > 0.0
+        and drift_ratio_mean < 1.0
+        and dms_mean > 0.60
+        and dms_delta_ci["ci_low"] > 0.0
+        and forg_mean > 0.55
+        and forg_delta_ci["ci_low"] > 0.0
+        and icm_mean > 1.5
+    )
+
+    summary = {
+        "gate": 3,
+        "passed": bool(passed),
+        "elapsed_s": time.perf_counter() - t0,
+        "continual_5room_drop_mean": drop_mean,
+        "continual_5room_cms_after5_mean": float(np.mean(cms_after5)),
+        "continual_5room_flat_after5_mean": float(np.mean(flat_after5)),
+        "continual_cms_vs_flat_ci": continual_vs_flat_ci,
+        "schema_vs_upstream_drift_ratio_mean": drift_ratio_mean,
+        "transfer_dms_acc": dms_mean,
+        "transfer_dms_ci": bootstrap_ci(dms_intact_accs, seed=root_seed),
+        "transfer_dms_no_plast_mean": float(np.mean(dms_no_plast_accs)),
+        "transfer_dms_vs_no_plast_ci": dms_delta_ci,
+        "transfer_foraging_purity": forg_mean,
+        "transfer_foraging_ci": bootstrap_ci(forg_intact_purities, seed=root_seed),
+        "transfer_foraging_no_plast_mean": float(np.mean(forg_no_plast_purities)),
+        "transfer_foraging_vs_no_plast_ci": forg_delta_ci,
+        "icm_surprise_ratio_mean": icm_mean,
+        "seeds": seed_reports,
+    }
+    store.save_artifact("gate3_summary", summary)
     store.close()
     return summary

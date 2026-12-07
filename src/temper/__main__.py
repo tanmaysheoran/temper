@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from temper.eval import run_gate_0, run_gate_1, run_gate_2
+from temper.eval import run_gate_0, run_gate_1, run_gate_2, run_gate_3
 from temper.evolution import pin_cpu_threads
 from temper.substrate import benchmark_substrate_vs_scalar
 
@@ -49,12 +49,21 @@ def main(argv: list[str] | None = None) -> int:
                 args.out,
                 root_seed=args.seed,
                 n_seeds=args.seeds,
-                generations=min(args.generations, 24),
+                generations=min(args.generations, 16),
                 population=min(args.population, 20),
                 workers=args.workers,
             )
+        elif args.number == 3:
+            res = run_gate_3(
+                args.out,
+                root_seed=args.seed,
+                n_seeds=args.seeds,
+                generations=min(args.generations, 12),
+                population=min(args.population, 16),
+                workers=args.workers,
+            )
         else:
-            raise NotImplementedError(f"Gate {args.number} will be added in Phases 4-5")
+            raise NotImplementedError(f"Gate {args.number} will be added in Phase 5")
         print(json.dumps(res, indent=2))
         return 0 if res["passed"] else 1
 

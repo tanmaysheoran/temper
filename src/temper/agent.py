@@ -9,8 +9,10 @@ import numpy as np
 
 from temper.config import RunConfig
 from temper.development import NDPGenome, NeuralDevelopmentalProgram, SpontaneousActivityPhase, VolatilityStructuralPlasticity
+from temper.memory import ContinuumMemorySystem, HierarchicalSchemaPartition
 from temper.plasticity import BennaFusiCascade, ErrorGatedABCDParams, ErrorGatedABCDRule, apply_plastic_step
 from temper.substrate import GraphTopology, NeuralSubstrate, NodeRole, make_default_topology
+from temper.world_model import HomeostaticDriveController
 
 InterventionType = Literal[
     "intact",
@@ -188,10 +190,37 @@ class TemperAgent:
             if config.structural.enabled
             else None
         )
-        self.cms = None
+        self.cms = (
+            ContinuumMemorySystem((sub_cfg.max_nodes, sub_cfg.max_nodes), config.cms)
+            if config.cms.enabled
+            else None
+        )
+        self.schema_partition = (
+            HierarchicalSchemaPartition(slow_factor=config.cms.schema_slow_factor)
+            if config.cms.enabled
+            else None
+        )
+        self.drive_controller = HomeostaticDriveController()
         self.schema_mask = None
         self.last_modulator = 0.0
         self.reset_lifetime(birth_seed)
+
+    def _refresh_lr_scale(self) -> None:
+        base = (
+            self._ndp_motifs["eta_scale"].copy()
+            if (self._ndp_motifs is not None and "eta_scale" in self._ndp_motifs)
+            else np.ones((self.topology.max_nodes, self.topology.max_nodes), dtype=np.float64)
+        )
+        if self.schema_partition is not None:
+            w = self.cascade.efficacy if hasattr(self, "cascade") else None
+            schema_scale = self.schema_partition.compute_lr_scale(self.topology, weights=w)
+            base = base * schema_scale
+        self.lr_scale = np.where(self.topology.adjacency, base, 0.0)
+
+    def consolidate_boundary(self) -> None:
+        """Snapshot slow CMS anchors at a task or room boundary."""
+        if self.cms is not None:
+            self.cms.consolidate_task_boundary(mask=self.topology.adjacency)
 
     def _sync_role_masks(self) -> None:
         roles = self.topology.roles
@@ -201,6 +230,7 @@ class TemperAgent:
         self.substrate.plasticity_mask = np.where(self.topology.adjacency, pi, 0.0)
         self.substrate.bias = self.genome.node_bias.copy()
         self.substrate.topology = self.topology
+        self._refresh_lr_scale()
 
     def freeze_structural(self) -> None:
         """Freeze online structural plasticity mid-lifetime (for causal ablation)."""
@@ -213,12 +243,12 @@ class TemperAgent:
         if self.config.development.enabled and self.ndp_genome is not None:
             ndp = NeuralDevelopmentalProgram(self.config.development, self.ndp_genome)
             self.topology, self._ndp_motifs = ndp.develop(self.topology, self.rng)
-            self.lr_scale = np.where(self.topology.adjacency, self._ndp_motifs["eta_scale"], 0.0)
-        else:
-            self.lr_scale = np.ones((self.topology.max_nodes, self.topology.max_nodes), dtype=np.float64)
 
-        self._sync_role_masks()
         self.substrate.reset_lifetime(self.rng, batch_size=1)
+        if self.cms is not None:
+            self.cms.reset()
+        self.drive_controller.reset()
+        self._sync_role_masks()
         self.rule.reset()
         self.last_modulator = 0.0
         if self.structural_controller is not None:
@@ -241,6 +271,7 @@ class TemperAgent:
         obs: np.ndarray,
         *,
         forced_action: int | None = None,
+        allowed_actions: tuple[int, ...] | None = None,
         record_trace: bool = True,
         substeps: int = 2,
     ) -> int:
@@ -251,9 +282,18 @@ class TemperAgent:
         obs_scaled = symlog(obs_arr) if self.substrate.config.use_symlog else obs_arr
 
         motor_out = self.substrate.step(obs_arr, rng=self.rng, inject_perturbation=False, substeps=substeps)
+        if self.substrate.config.mode == "lif":
+            # Read continuous postsynaptic drive on motor nodes to avoid binary LIF spike-reset ties
+            motor_out = self.substrate._drive[0, self.topology.motor_idx]
         pre_r = self.substrate.r[0].copy()
         pre_r[self.topology.sensory_idx] = obs_scaled
-        chosen = int(forced_action) if forced_action is not None else int(np.argmax(motor_out))
+        if forced_action is not None:
+            chosen = int(forced_action)
+        elif allowed_actions is not None:
+            allowed_list = list(allowed_actions)
+            chosen = int(allowed_list[int(np.argmax(motor_out[allowed_list]))])
+        else:
+            chosen = int(np.argmax(motor_out))
 
         m_idx = self.topology.motor_idx
         eff = np.full(m_idx.size, -0.8, dtype=np.float64)
@@ -290,6 +330,12 @@ class TemperAgent:
                 gain=self.substrate.config.l2_gain,
                 cap_only=True,
             )
+        if self.cms is not None:
+            updated_blocks = self.cms.step(delta, mask=mask)
+            if any(idx > 0 for idx in updated_blocks):
+                target_slow = 0.85 * self.cascade.U[..., -1] + 0.15 * self.cms.blocks[-1]
+                self.cascade.U[..., -1] = np.where(mask, target_slow, self.cascade.U[..., -1])
+            self._refresh_lr_scale()
         if self.structural_controller is not None and not self.structural_frozen:
             distress = 1.0 if float(modulator) < 0.0 else 0.0
             self.structural_controller.observe_step(

@@ -1,0 +1,5 @@
+{
+  "seed": 4042,
+  "cms": {"enabled": true, "chunk_sizes": [1, 8, 64], "si_lambda": 0.15, "schema_slow_factor": 0.1},
+  "evolution": {"population": 24, "generations": 25, "workers": 4, "seeds": 4}
+}
