@@ -1,0 +1,5 @@
+{
+  "seed": 4042,
+  "substrate": {"max_nodes": 24, "sensory_dim": 12, "motor_dim": 3, "schema_nodes": 4},
+  "evolution": {"population": 24, "generations": 30, "workers": 4, "seeds": 4}
+}
