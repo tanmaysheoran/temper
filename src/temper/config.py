@@ -103,6 +103,7 @@ class StructuralConfig:
     window: int = 16
     lambda_ci: float = 1.0
     var_threshold: float = 1.2
+    min_drive: float = 0.05
     stability_max_var: float = 2.5
     prune_interval: int = 8
     tau_weight: float = 0.04
@@ -116,6 +117,8 @@ class StructuralConfig:
     def validate(self) -> None:
         if self.window < 4 or self.prune_interval < 1 or self.max_edits_per_step < 1:
             raise ValueError("Invalid structural plasticity window or intervals")
+        if self.min_drive < 0.0:
+            raise ValueError("min_drive must be >= 0")
         if not (0.0 <= self.prune_fraction <= 1.0) or not (0.0 <= self.exploratory_prob <= 1.0):
             raise ValueError("prune_fraction and exploratory_prob must be in [0, 1]")
 

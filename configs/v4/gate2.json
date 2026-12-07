@@ -1,0 +1,7 @@
+{
+  "seed": 4042,
+  "substrate": {"max_nodes": 24, "sensory_dim": 12, "motor_dim": 3, "schema_nodes": 4},
+  "development": {"enabled": true, "sa_steps": 16, "wiring_cost_weight": 0.12},
+  "structural": {"enabled": true, "window": 8, "var_threshold": 0.6, "prune_interval": 8},
+  "evolution": {"population": 24, "generations": 25, "workers": 4, "seeds": 4}
+}

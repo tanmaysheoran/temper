@@ -22,11 +22,12 @@ from temper.baselines import (
     ThermalProbeOraclePolicy,
     TinyCausalTransformerPolicy,
 )
-from temper.config import CascadeConfig, PlasticityConfig, RunConfig, SubstrateConfig
+from temper.config import CascadeConfig, DevelopmentConfig, PlasticityConfig, RunConfig, StructuralConfig, SubstrateConfig
+from temper.development import NDPGenome, NeuralDevelopmentalProgram, SpontaneousActivityPhase
 from temper.evolution import AntitheticOpenAIES, CPUPoolEvaluator, RunStore, pin_cpu_threads
 from temper.plasticity import BennaFusiCascade
 from temper.rng import split_seed
-from temper.substrate import benchmark_substrate_vs_scalar
+from temper.substrate import benchmark_substrate_vs_scalar, make_default_topology
 from temper.worlds import (
     CognitiveDMSWorld,
     SeasonalForagingWorld,
@@ -536,5 +537,288 @@ def run_gate_1(
         "seeds": seed_reports,
     }
     store.save_artifact("gate1_summary", summary)
+    store.close()
+    return summary
+
+
+def _make_regime_shift_topology(seed: int, max_nodes: int = 24, sensory_dim: int = 12, motor_dim: int = 5) -> Any:
+    """Create a sparse neonatal Context-A topology with 7 clean dormant reserve association slots."""
+    rng = np.random.default_rng(seed)
+    topo = make_default_topology(
+        sensory_dim=sensory_dim,
+        motor_dim=motor_dim,
+        hidden_count=0,
+        max_nodes=max_nodes,
+        rng=rng,
+        density=0.0,
+        schema_count=0,
+    )
+    m_idx, s_idx = topo.motor_idx, topo.sensory_idx
+    for m in (m_idx[1], m_idx[2]):
+        for s in (s_idx[0], s_idx[2]):
+            topo.adjacency[int(m), int(s)] = True
+    topo.enforce_structural_constraints()
+    topo.ensure_io_paths(rng)
+    return topo
+
+
+def _eval_bottleneck_swap_episode(
+    cfg: RunConfig,
+    genome: AgentGenome,
+    birth_seed: int,
+    room_seed: int,
+    mode: str = "intact",
+) -> dict[str, Any]:
+    """Run one 4-Button Dual-Regime Shift lifetime under causal structural intervention."""
+    topo = _make_regime_shift_topology(birth_seed, max_nodes=cfg.substrate.max_nodes, motor_dim=5)
+    ep_cfg = cfg
+    if mode == "growth_only_no_prune":
+        ep_cfg = replace(cfg, structural=replace(cfg.structural, prune_fraction=0.0))
+    intervention = "structural_off_from_birth" if mode == "structural_off_from_birth" else "intact"
+
+    ag = TemperAgent(ep_cfg, genome, topology=topo, intervention=intervention, birth_seed=birth_seed)
+    wrng = np.random.default_rng(split_seed(room_seed, "regime_shift"))
+    flip_a, flip_b = bool(wrng.integers(0, 2)), bool(wrng.integers(0, 2))
+    map_a = {0: 1, 1: 2} if not flip_a else {0: 2, 1: 1}
+    map_b = {0: 3, 1: 4} if not flip_b else {0: 4, 1: 3}
+    n_pre, n_post = 12, 36
+    pre_ok, post_ok = 0, 0
+    for p in range(n_pre + n_post):
+        if p == n_pre and mode == "structural_off_at_shift":
+            ag.freeze_structural()
+        is_hot = int(wrng.integers(0, 2))
+        target = (map_a if p < n_pre else map_b)[is_hot]
+        obs = np.zeros(12, dtype=np.float64)
+        obs[2 if is_hot else 0] = 1.0
+        obs[5] = 1.0 if is_hot else -1.0
+        obs[7] = 1.0
+        obs[11] = 1.0
+        ag.reset_for_new_episode_keep_memory()
+        act = ag.select_and_record(obs, record_trace=True, substeps=4)
+        ok = act == target
+        ag.apply_feedback(1.0 if ok else -1.0, salience=1.0)
+        if p < n_pre:
+            pre_ok += int(ok)
+        else:
+            post_ok += int(ok)
+
+    pre_acc = pre_ok / n_pre
+    post_acc = post_ok / n_post
+    counts = dict(ag.structural_controller.counts) if ag.structural_controller is not None else {}
+    return {
+        "pre_acc": float(pre_acc),
+        "post_acc": float(post_acc),
+        "full_acc": float((pre_ok + post_ok) / (n_pre + n_post)),
+        "mitosis": int(counts.get("mitosis", 0)),
+        "prune_edge": int(counts.get("prune_edge", 0)),
+        "final_edges": int(ag.topology.active_edge_count),
+        "final_active_nodes": int(ag.topology.active_node_count),
+    }
+
+
+def _gate2_eval_candidate(task: tuple[np.ndarray, int, dict[str, Any]]) -> float:
+    theta, cand_seed, spec = task
+    cfg = RunConfig.from_dict(spec["config"])
+    genome = AgentGenome.from_vector(theta, cfg.substrate.max_nodes)
+    scores = []
+    for p_idx in range(spec["episodes"]):
+        bs = split_seed(cand_seed, "birth", "g2", p_idx)
+        rs = split_seed(cand_seed, "train", "g2", p_idx)
+        res = _eval_bottleneck_swap_episode(cfg, genome, bs, rs, mode="intact")
+        scores.append(0.25 * res["pre_acc"] + 0.75 * res["post_acc"] - 0.001 * res["final_edges"])
+    return float(np.mean(scores))
+
+
+def run_gate_2(
+    out_dir: str | Path,
+    *,
+    root_seed: int = 4042,
+    n_seeds: int = 4,
+    generations: int = 16,
+    population: int = 20,
+    workers: int = 4,
+) -> dict[str, Any]:
+    """Gate 2: NDP Size-Invariance & Zero Collapse + SMGrNN Dual-Regime Rewiring."""
+    pin_cpu_threads()
+    t0 = time.perf_counter()
+    store = RunStore(out_dir)
+
+    # Sub-gate 2A: Size-invariant NDP + Spontaneous Activity across 12 seeds (N=24 and N=36)
+    dev_cfg = DevelopmentConfig(
+        enabled=True,
+        embed_dim=8,
+        hidden_dim=16,
+        mp_steps=2,
+        wiring_cost_weight=0.12,
+        sa_steps=16,
+        edge_threshold=0.48,
+    )
+    ndp_dim = NDPGenome.vector_dim(dev_cfg)
+    ndp_rng = np.random.default_rng(split_seed(root_seed, "init", "ndp"))
+    ndp_vec = ndp_rng.normal(0.0, 0.25, size=ndp_dim)
+    ndp_genome = NDPGenome.from_vector(ndp_vec, dev_cfg)
+
+    base_genome_24 = AgentGenome.from_vector(AgentGenome.default_init_vector(24, motor_dim=3, wait_action_idx=0), 24)
+    cfg_2a = RunConfig(
+        seed=root_seed,
+        substrate=SubstrateConfig(max_nodes=24, sensory_dim=12, motor_dim=3, schema_nodes=4),
+        development=dev_cfg,
+    )
+
+    ndp_24_costs, ndp_36_costs = [], []
+    ndp_collapses = 0
+    for s_idx in range(12):
+        srng24 = np.random.default_rng(split_seed(root_seed, "locked", "ndp24", s_idx))
+        srng36 = np.random.default_rng(split_seed(root_seed, "locked", "ndp36", s_idx))
+        b24 = make_default_topology(12, 3, hidden_count=5, max_nodes=24, rng=srng24, density=0.0, schema_count=4)
+        b36 = make_default_topology(12, 3, hidden_count=17, max_nodes=36, rng=srng36, density=0.0, schema_count=4)
+
+        ag24 = TemperAgent(cfg_2a, base_genome_24, topology=b24, birth_seed=split_seed(root_seed, "birth", "ndp24", s_idx), ndp_genome=ndp_genome)
+        t36, _ = NeuralDevelopmentalProgram(dev_cfg, ndp_genome).develop(b36, srng36)
+        ndp_24_costs.append(ag24.topology.wiring_cost(normalized=True))
+        ndp_36_costs.append(t36.wiring_cost(normalized=True))
+        if (
+            ag24.topology.active_edge_count == 0
+            or not ag24.topology.has_io_paths()
+            or t36.active_edge_count == 0
+            or not t36.has_io_paths()
+            or not np.all(np.isfinite(ag24.cascade.efficacy))
+        ):
+            ndp_collapses += 1
+
+    # Sub-gate 2B: SMGrNN 4-Button Dual-Regime Shift (4 seeds)
+    cfg_2b = RunConfig(
+        seed=root_seed,
+        substrate=SubstrateConfig(
+            max_nodes=24,
+            sensory_dim=12,
+            motor_dim=5,
+            schema_nodes=0,
+            tabula_rasa=True,
+            init_weight_scale=0.08,
+            l2_norm=True,
+            l2_gain=1.5,
+        ),
+        cascade=CascadeConfig(depth=5, beta=4.0, c0=1.0, g0=0.45, dt=1.0, forget_rate=0.01, event_triggered=True),
+        plasticity=PlasticityConfig(rule="error_gated_abcd", trace_decay=0.85, quiesce_on_positive=False),
+        structural=StructuralConfig(
+            enabled=True,
+            window=13,
+            lambda_ci=1.0,
+            var_threshold=0.4,
+            min_drive=0.25,
+            stability_max_var=2.5,
+            prune_interval=5,
+            tau_weight=0.25,
+            tau_mean_delta=0.10,
+            prune_fraction=0.40,
+            relay_init_scale=0.02,
+            allow_io_edges=True,
+            max_edits_per_step=2,
+        ),
+    )
+    store.save_manifest(cfg_2b.to_dict())
+
+    dim = AgentGenome.vector_dim(cfg_2b.substrate.max_nodes)
+    pool = CPUPoolEvaluator(workers=workers)
+    intact_posts, off_shift_posts, off_birth_posts = [], [], []
+    mitosis_means, prune_means, intact_edges, growth_only_edges = [], [], [], []
+    seed_reports = []
+    try:
+        for s_idx in range(n_seeds):
+            es_seed = split_seed(root_seed, "train", "g2_es", s_idx)
+            init_mean = AgentGenome.default_init_vector(cfg_2b.substrate.max_nodes, motor_dim=5, wait_action_idx=0)
+            init_mean[8] = -0.60
+            init_mean[11] = 0.20
+            es = AntitheticOpenAIES(dim=dim, population=population, sigma=0.08, lr=0.035, seed=es_seed, init_mean=init_mean)
+            spec = {"config": cfg_2b.to_dict(), "episodes": 8}
+            for gen in range(generations):
+                cands, eps = es.ask()
+                gen_seed = split_seed(es_seed, "train", gen)
+                tasks = [(cands[i], gen_seed, spec) for i in range(population)]
+                fits = np.asarray(pool.map(_gate2_eval_candidate, tasks), dtype=np.float64)
+                stats = es.tell(cands, eps, fits)
+                store.log_generation(s_idx, gen, stats, es.best_theta.tolist(), es.best_fitness)
+
+            winner = AgentGenome.from_vector(es.mean, cfg_2b.substrate.max_nodes)
+            per_mode: dict[str, list[dict[str, Any]]] = {
+                "intact": [],
+                "structural_off_at_shift": [],
+                "structural_off_from_birth": [],
+                "growth_only_no_prune": [],
+            }
+            for ep in range(16):
+                bs = split_seed(root_seed, "locked", "g2_b", s_idx, ep)
+                rs = split_seed(root_seed, "locked", "g2_r", s_idx, ep)
+                for mode in per_mode:
+                    per_mode[mode].append(_eval_bottleneck_swap_episode(cfg_2b, winner, bs, rs, mode=mode))
+
+            def _mean_key(rows: list[dict[str, Any]], key: str) -> float:
+                return float(np.mean([r[key] for r in rows]))
+
+            i_post = _mean_key(per_mode["intact"], "post_acc")
+            os_post = _mean_key(per_mode["structural_off_at_shift"], "post_acc")
+            ob_post = _mean_key(per_mode["structural_off_from_birth"], "post_acc")
+            mit = _mean_key(per_mode["intact"], "mitosis")
+            prn = _mean_key(per_mode["intact"], "prune_edge")
+            ie = _mean_key(per_mode["intact"], "final_edges")
+            ge = _mean_key(per_mode["growth_only_no_prune"], "final_edges")
+
+            intact_posts.append(i_post)
+            off_shift_posts.append(os_post)
+            off_birth_posts.append(ob_post)
+            mitosis_means.append(mit)
+            prune_means.append(prn)
+            intact_edges.append(ie)
+            growth_only_edges.append(ge)
+            seed_reports.append({
+                "seed_idx": s_idx,
+                "intact_post_acc": i_post,
+                "off_at_shift_post_acc": os_post,
+                "off_from_birth_post_acc": ob_post,
+                "mitosis_mean": mit,
+                "prune_mean": prn,
+                "intact_final_edges": ie,
+                "growth_only_final_edges": ge,
+            })
+    finally:
+        pool.close()
+
+    delta_shift_ci = paired_delta_ci(intact_posts, off_shift_posts, seed=root_seed)
+    ndp_mean_cost = float(np.mean(ndp_24_costs + ndp_36_costs))
+    mean_mitosis = float(np.mean(mitosis_means))
+    mean_intact_edges = float(np.mean(intact_edges))
+    mean_growth_edges = float(np.mean(growth_only_edges))
+
+    passed = (
+        ndp_mean_cost < 0.60
+        and float(np.max(ndp_24_costs + ndp_36_costs)) < 0.60
+        and ndp_collapses == 0
+        and mean_mitosis > 0.0
+        and mean_intact_edges < mean_growth_edges
+        and delta_shift_ci["ci_low"] > 0.0
+    )
+
+    summary = {
+        "gate": 2,
+        "passed": bool(passed),
+        "elapsed_s": time.perf_counter() - t0,
+        "ndp_dim": ndp_dim,
+        "ndp_wiring_cost_n24_mean": float(np.mean(ndp_24_costs)),
+        "ndp_wiring_cost_n36_mean": float(np.mean(ndp_36_costs)),
+        "ndp_wiring_cost_max": float(np.max(ndp_24_costs + ndp_36_costs)),
+        "ndp_empty_collapses": ndp_collapses,
+        "bottleneck_intact_post_ci": bootstrap_ci(intact_posts, seed=root_seed),
+        "swap_rewiring_on_mean": float(np.mean(intact_posts)),
+        "bottleneck_off_shift_mean": float(np.mean(off_shift_posts)),
+        "bottleneck_off_birth_mean": float(np.mean(off_birth_posts)),
+        "bottleneck_intact_vs_off_shift_ci": delta_shift_ci,
+        "mitosis_mean": mean_mitosis,
+        "prune_mean": float(np.mean(prune_means)),
+        "intact_final_edges_mean": mean_intact_edges,
+        "growth_only_final_edges_mean": mean_growth_edges,
+        "seeds": seed_reports,
+    }
+    store.save_artifact("gate2_summary", summary)
     store.close()
     return summary

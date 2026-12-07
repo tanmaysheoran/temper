@@ -8,6 +8,7 @@ from typing import Literal
 import numpy as np
 
 from temper.config import RunConfig
+from temper.development import NDPGenome, NeuralDevelopmentalProgram, SpontaneousActivityPhase, VolatilityStructuralPlasticity
 from temper.plasticity import BennaFusiCascade, ErrorGatedABCDParams, ErrorGatedABCDRule, apply_plastic_step
 from temper.substrate import GraphTopology, NeuralSubstrate, NodeRole, make_default_topology
 
@@ -128,9 +129,11 @@ class TemperAgent:
         topology: GraphTopology | None = None,
         intervention: InterventionType = "intact",
         birth_seed: int = 0,
+        ndp_genome: NDPGenome | None = None,
     ) -> None:
         self.config = config
         self.genome = genome
+        self.ndp_genome = ndp_genome
         self.intervention = intervention
         self.rng = np.random.default_rng(birth_seed)
 
@@ -142,7 +145,7 @@ class TemperAgent:
 
         if topology is None:
             hidden_count = max(4, sub_cfg.max_nodes - sub_cfg.sensory_dim - sub_cfg.motor_dim - sub_cfg.schema_nodes - 4)
-            self.topology = make_default_topology(
+            self._base_topology = make_default_topology(
                 sensory_dim=sub_cfg.sensory_dim,
                 motor_dim=sub_cfg.motor_dim,
                 hidden_count=hidden_count,
@@ -152,7 +155,8 @@ class TemperAgent:
                 schema_count=sub_cfg.schema_nodes,
             )
         else:
-            self.topology = topology.copy()
+            self._base_topology = topology.copy()
+        self.topology = self._base_topology.copy()
 
         cas_cfg = config.cascade
         if intervention == "cascade_m1":
@@ -176,9 +180,14 @@ class TemperAgent:
         self.rule = ErrorGatedABCDRule(sub_cfg.max_nodes, plast_cfg, genome.rule_params)
 
         self.lr_scale = np.ones((sub_cfg.max_nodes, sub_cfg.max_nodes), dtype=np.float64)
+        self._ndp_motifs: dict[str, np.ndarray] | None = None
         self.plasticity_frozen = intervention == "plasticity_off_before_exposure"
         self.structural_frozen = intervention == "structural_off_from_birth"
-        self.structural_controller = None
+        self.structural_controller = (
+            VolatilityStructuralPlasticity(sub_cfg.max_nodes, config.structural)
+            if config.structural.enabled
+            else None
+        )
         self.cms = None
         self.schema_mask = None
         self.last_modulator = 0.0
@@ -187,15 +196,41 @@ class TemperAgent:
     def _sync_role_masks(self) -> None:
         roles = self.topology.roles
         pi = self.genome.role_pi[roles[:, None], roles[None, :]]
+        if self._ndp_motifs is not None and "pi" in self._ndp_motifs:
+            pi = 0.7 * pi + 0.3 * self._ndp_motifs["pi"]
         self.substrate.plasticity_mask = np.where(self.topology.adjacency, pi, 0.0)
         self.substrate.bias = self.genome.node_bias.copy()
+        self.substrate.topology = self.topology
+
+    def freeze_structural(self) -> None:
+        """Freeze online structural plasticity mid-lifetime (for causal ablation)."""
+        self.structural_frozen = True
 
     def reset_lifetime(self, birth_seed: int = 0) -> None:
         self.rng = np.random.default_rng(birth_seed)
+        self.topology = self._base_topology.copy()
+        self._ndp_motifs = None
+        if self.config.development.enabled and self.ndp_genome is not None:
+            ndp = NeuralDevelopmentalProgram(self.config.development, self.ndp_genome)
+            self.topology, self._ndp_motifs = ndp.develop(self.topology, self.rng)
+            self.lr_scale = np.where(self.topology.adjacency, self._ndp_motifs["eta_scale"], 0.0)
+        else:
+            self.lr_scale = np.ones((self.topology.max_nodes, self.topology.max_nodes), dtype=np.float64)
+
         self._sync_role_masks()
         self.substrate.reset_lifetime(self.rng, batch_size=1)
         self.rule.reset()
         self.last_modulator = 0.0
+        if self.structural_controller is not None:
+            self.structural_controller.reset()
+        if self.config.development.enabled and self.config.development.sa_steps > 0:
+            saved_frozen = self.structural_frozen
+            self.structural_frozen = True
+            sa = SpontaneousActivityPhase(obs_dim=self.config.substrate.sensory_dim)
+            sa.run(self, steps=self.config.development.sa_steps, rng=self.rng)
+            self.structural_frozen = saved_frozen
+            if self.structural_controller is not None:
+                self.structural_controller.reset()
 
     def reset_for_new_episode_keep_memory(self) -> None:
         self.substrate.reset_activations(batch_size=1)
@@ -214,10 +249,10 @@ class TemperAgent:
 
         obs_arr = np.asarray(obs, dtype=np.float64)
         obs_scaled = symlog(obs_arr) if self.substrate.config.use_symlog else obs_arr
-        pre_r = self.substrate.r[0].copy()
-        pre_r[self.topology.sensory_idx] = obs_scaled
 
         motor_out = self.substrate.step(obs_arr, rng=self.rng, inject_perturbation=False, substeps=substeps)
+        pre_r = self.substrate.r[0].copy()
+        pre_r[self.topology.sensory_idx] = obs_scaled
         chosen = int(forced_action) if forced_action is not None else int(np.argmax(motor_out))
 
         m_idx = self.topology.motor_idx
@@ -255,12 +290,19 @@ class TemperAgent:
                 gain=self.substrate.config.l2_gain,
                 cap_only=True,
             )
+        if self.structural_controller is not None and not self.structural_frozen:
+            distress = 1.0 if float(modulator) < 0.0 else 0.0
+            self.structural_controller.observe_step(
+                self.topology,
+                self.cascade,
+                delta.copy(),
+                drive_val=distress,
+                rng=self.rng,
+            )
+            self._sync_role_masks()
         if abs(float(modulator)) >= 0.5:
             # Consume eligibility traces upon dopaminergic consolidation/depression so next probe is clean
             self.rule.reset()
-        if self.structural_controller is not None and not self.structural_frozen:
-            self.structural_controller.observe_step(self.topology, self.cascade, delta, drive_val=abs(modulator), rng=self.rng)
-            self._sync_role_masks()
         self.last_modulator = float(modulator)
 
     def act(

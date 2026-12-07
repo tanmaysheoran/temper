@@ -114,12 +114,12 @@ class ErrorGatedABCDRule:
         p = self.params
         if abs(m) < 1e-9 or self.config.rule == "none":
             self.last_delta.fill(0.0)
-            return self.last_delta
+            return np.zeros_like(self.last_delta)
 
         if m > 0.0:
             if self.config.quiesce_on_positive or p.eta_pos <= 0.0:
                 self.last_delta.fill(0.0)
-                return self.last_delta
+                return np.zeros_like(self.last_delta)
             raw = p.eta_pos * m * (
                 p.a_pos * self.trace_corr
                 + p.b_pos * self.trace_pre
@@ -130,7 +130,7 @@ class ErrorGatedABCDRule:
         else:
             if p.eta_neg <= 0.0:
                 self.last_delta.fill(0.0)
-                return self.last_delta
+                return np.zeros_like(self.last_delta)
             raw = p.eta_neg * abs(m) * (
                 p.a_neg * self.trace_corr
                 + p.b_neg * self.trace_pre
@@ -141,7 +141,7 @@ class ErrorGatedABCDRule:
 
         delta = np.clip(raw * lr_scale, -self.config.clip_update, self.config.clip_update)
         delta = np.where(mask, delta, 0.0)
-        self.last_delta = delta
+        self.last_delta = delta.copy()
         return delta
 
 
