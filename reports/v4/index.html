@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Temper v4 — Six-Layer Bio-Plastic Architecture &amp; Proof-Gate Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f6f2;
+      --paper-2: #efede6;
+      --surface: #ffffff;
+      --blueprint: #0e1720;
+      --blueprint-2: #142230;
+      --blueprint-line: #23384d;
+      --ink: #182026;
+      --muted: #52606d;
+      --line: #d6d3ca;
+      --accent: #b8441e;
+      --accent-soft: #f9ebe6;
+      --pass: #1f7a4c;
+      --pass-soft: #e6f4ec;
+      --cobalt: #265999;
+      --cobalt-soft: #e8f0fa;
+      --gold: #9a6700;
+      --gold-soft: #fbf4e0;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --maxw: 76rem;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    body { margin: 0; font-size: 1rem; line-height: 1.58; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247, 246, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      width: min(var(--maxw), calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .75rem 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: .6rem; text-decoration: none; color: var(--ink); }
+    .brand-name { font-family: var(--serif); font-weight: 700; font-size: 1.35rem; letter-spacing: -.03em; }
+    .brand-ver { font-family: var(--mono); font-size: .78rem; color: var(--accent); background: var(--accent-soft); padding: .15rem .45rem; border-radius: 999px; font-weight: 600; }
+    .nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .88rem; }
+    .nav a { color: var(--muted); text-decoration: none; font-weight: 500; padding: .2rem 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+    .nav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+
+    main { width: min(var(--maxw), calc(100% - 2.5rem)); margin: 0 auto 4rem; }
+    section { padding: 3rem 0; border-bottom: 1px solid var(--line); }
+    section:last-of-type { border-bottom: none; }
+
+    .kicker { font-family: var(--mono); font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 0 0 .5rem; font-weight: 600; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.03em; margin: 0; }
+    h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.05; margin-bottom: 1rem; }
+    h1 em { color: var(--accent); font-style: italic; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.15; margin-bottom: .55rem; }
+    h3 { font-size: 1.2rem; line-height: 1.25; margin-bottom: .45rem; font-weight: 600; font-family: var(--sans); letter-spacing: -.01em; }
+    .lead-copy { max-width: 48rem; font-size: 1.1rem; color: var(--muted); margin: 0 0 1.4rem; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.8rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: var(--mono); font-size: .78rem; padding: .3rem .65rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    }
+    .pill.pass { background: var(--pass-soft); border-color: #a9dec0; color: var(--pass); font-weight: 600; }
+    .pill.accent { background: var(--accent-soft); border-color: #e8bfb2; color: var(--accent); font-weight: 600; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1rem 1.05rem; transition: transform .15s, box-shadow .15s;
+    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(24,32,38,.06); }
+    .kpi-label { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .kpi-val { font-family: var(--serif); font-size: 2rem; line-height: 1.1; margin: .35rem 0 .25rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-val.pass { color: var(--pass); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-sub { font-size: .8rem; color: var(--muted); line-height: 1.35; }
+
+    /* Architecture Blueprint Grid */
+    .arch-wrap {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.25rem;
+      margin-top: 1.5rem; align-items: stretch;
+    }
+    .blueprint-box {
+      background: linear-gradient(180deg, var(--blueprint) 0%, var(--blueprint-2) 100%);
+      border: 1px solid #1e3145; border-radius: var(--radius);
+      padding: 1rem; color: #e2ecf5; position: relative; overflow: hidden;
+    }
+    .blueprint-hdr {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem;
+      font-family: var(--mono); font-size: .75rem; color: #8fb0cc;
+    }
+    .blueprint-box svg { width: 100%; height: auto; display: block; }
+    .layer-node { cursor: pointer; transition: filter .15s; }
+    .layer-node:hover rect.node-bg { stroke: #ff9c78; stroke-width: 2; }
+    .layer-node.active rect.node-bg { stroke: #ff7a4d; stroke-width: 2.4; fill: #1c3247; }
+    .layer-node.active text.node-tag { fill: #ff9c78; }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .flow-edge {
+      stroke-dasharray: 6 8;
+      animation: dashFlow 1.8s linear infinite;
+    }
+
+    .inspector {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.25rem 1.35rem; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .inspector-badge {
+      display: inline-block; font-family: var(--mono); font-size: .74rem; padding: .2rem .55rem;
+      border-radius: 6px; background: var(--cobalt-soft); color: var(--cobalt); font-weight: 600; margin-bottom: .5rem;
+    }
+    .inspector h3 { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; margin-bottom: .5rem; }
+    .inspector-eq {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+      padding: .6rem .75rem; font-family: var(--mono); font-size: .79rem; color: var(--ink);
+      overflow-x: auto; margin: .75rem 0;
+    }
+    .inspector-list { margin: .5rem 0 .9rem; padding-left: 1.15rem; font-size: .92rem; color: var(--ink); }
+    .inspector-list li { margin-bottom: .35rem; }
+    .inspector-meta {
+      border-top: 1px solid var(--line); padding-top: .75rem; margin-top: auto;
+      display: grid; gap: .4rem; font-size: .84rem;
+    }
+    .mono { font-family: var(--mono); font-size: .82em; }
+
+    /* Tabs & Controls */
+    .tab-bar { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.2rem 0; }
+    .tab-btn {
+      font-family: var(--mono); font-size: .82rem; padding: .45rem .85rem; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      cursor: pointer; transition: all .15s;
+    }
+    .tab-btn:hover { color: var(--ink); border-color: var(--ink); }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab-btn.sm { font-size: .76rem; padding: .35rem .7rem; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+    .hidden { display: none !important; }
+
+    /* Simulator Layout */
+    .sim-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.3rem; align-items: center; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .85rem 0; }
+    .btn {
+      font-family: var(--sans); font-size: .86rem; font-weight: 600; padding: .48rem .9rem;
+      border-radius: 7px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      cursor: pointer; transition: transform .08s, background .15s, border-color .15s;
+    }
+    .btn:hover { background: var(--paper-2); border-color: var(--muted); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: #9c3818; }
+    .btn.cobalt { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+    .btn.cobalt:hover { background: #1e4679; }
+
+    .reservoir-bars {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem;
+      background: var(--blueprint); border-radius: 8px; padding: 1rem; color: #dce8f2;
+    }
+    .res-col { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+    .res-track {
+      width: 100%; height: 150px; background: #192938; border: 1px solid #2b4257; border-radius: 6px;
+      position: relative; overflow: hidden; display: flex; align-items: flex-end;
+    }
+    .res-zero { position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #4a6b88; pointer-events: none; }
+    .res-fill { width: 100%; transition: height .22s ease, background .22s ease; }
+    .res-lbl { font-family: var(--mono); font-size: .74rem; color: #9ab7d1; text-align: center; }
+
+    .metric-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+    .mini-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .7rem .85rem; }
+    .mini-stat .num { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
+    th, td { padding: .78rem .95rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: var(--paper-2); font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fbfaf7; }
+    .num-cell { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .badge-pass { display: inline-block; font-family: var(--mono); font-size: .73rem; font-weight: 700; color: var(--pass); background: var(--pass-soft); padding: .15rem .45rem; border-radius: 5px; }
+
+    /* Two-column charts & cards */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .chart-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-note { font-size: .86rem; color: var(--muted); margin: .4rem 0 0; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .fig-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem; }
+    .fig-card img { width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #eceae2; }
+    .fig-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+
+    /* Timeline & Bug cards */
+    .timeline { display: grid; gap: .8rem; margin-top: 1rem; }
+    .commit-row {
+      display: grid; grid-template-columns: 7.2rem 1fr auto; gap: 1rem; align-items: baseline;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem;
+    }
+    .sha { font-family: var(--mono); font-size: .82rem; font-weight: 700; color: var(--cobalt); background: var(--cobalt-soft); padding: .18rem .5rem; border-radius: 5px; text-align: center; }
+    .bug-card {
+      background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+      border-radius: 8px; padding: 1rem 1.1rem;
+    }
+    .bug-card h4 { margin: 0 0 .35rem; font-size: .98rem; color: var(--ink); }
+    .bug-card p { margin: 0; font-size: .88rem; color: var(--muted); }
+
+    .callout {
+      background: var(--gold-soft); border: 1px solid #e6d39a; border-radius: 8px;
+      padding: .85rem 1rem; font-size: .9rem; color: #5c4000; margin-top: 1rem;
+    }
+
+    footer {
+      width: min(var(--maxw), calc(100% - 2.5rem)); margin: 0 auto 3rem;
+      padding-top: 1.5rem; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+      font-size: .84rem; color: var(--muted);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .arch-wrap, .sim-grid, .two-col, .gallery-grid { grid-template-columns: 1fr; }
+      .three-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .commit-row { grid-template-columns: 1fr; gap: .4rem; }
+      main { width: calc(100% - 1.5rem); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#top" class="brand">
+      <span class="brand-name">Temper</span>
+      <span class="brand-ver">v4 · clean slate</span>
+    </a>
+    <nav class="nav" aria-label="Section navigation">
+      <a href="#architecture">Architecture</a>
+      <a href="#simulators">Live Simulators</a>
+      <a href="#comparison">v1–v3.1 → v4</a>
+      <a href="#gates">Proof Gates 0–4</a>
+      <a href="#plots">Charts &amp; Figures</a>
+      <a href="#worklog">What We Did</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section aria-labelledby="hero-title">
+    <p class="kicker">Clean-Slate Architecture &amp; Empirical Verification · Branch v4/temper</p>
+    <h1 id="hero-title">Six-layer <em>bio-plastic</em> agents verified from scratch.</h1>
+    <p class="lead-copy">
+      Legacy Temper v1–v3.1 oscillated between hand-wired 8-module scaffolding and tiny additive-only Boolean circuits that stalled at chance under button swaps. Based on our 48-paper literature synthesis, we archived the old implementations into <code>legacy/</code> and rebuilt <code>src/temper/</code> around a 6-layer bio-plastic neural architecture governed by five falsifiable Proof Gates across four transfer domains.
+    </p>
+
+    <div class="pill-row">
+      <span class="pill pass"><span class="dot"></span> 5 / 5 Proof Gates PASSED</span>
+      <span class="pill pass"><span class="dot"></span> 19 / 19 Unit &amp; Invariant Tests PASSED</span>
+      <span class="pill accent">src/temper/ · branch v4/temper</span>
+      <span class="pill">4-Domain Transfer: Thermal · DMS/XNOR · Foraging · Palimpsest</span>
+      <span class="pill">Git LFS &amp; reports/v3.1 preserved</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Gate 0 · Vector Speed</div>
+        <div class="kpi-val accent">148.3×</div>
+        <div class="kpi-sub">388,974 steps/s batched NumPy vs 2,622 scalar loop</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gate 1 · Twin Pair</div>
+        <div class="kpi-val pass">98.4%</div>
+        <div class="kpi-sub">Collapses to 0.0% when plasticity is off or weights reset at birth</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gate 1 · 1000-Distractor</div>
+        <div class="kpi-val pass">83.6%</div>
+        <div class="kpi-sub">Benna-Fusi m=5 cascade vs 50.0% scalar m=1 (vs v2’s 30%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gate 2 · SMGrNN Rewire</div>
+        <div class="kpi-val pass">+19.3 pp</div>
+        <div class="kpi-sub">75.6% ON vs 56.3% OFF-at-shift (reversed v3’s -1.39 pp)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gate 4 · DTG + QD OOD</div>
+        <div class="kpi-val pass">+2.59 pp</div>
+        <div class="kpi-sub">4/4-seed win over static curriculum; 80.6% MAP-Elites coverage</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE VISUALIZATION -->
+  <section id="architecture" aria-labelledby="arch-heading">
+    <p class="kicker">Interactive System Map · Click Any Layer (L0–L5)</p>
+    <h2 id="arch-heading">Six-layer unified bio-plastic pipeline.</h2>
+    <p class="lead-copy">
+      Every organism starts life <em>tabula rasa</em> with zero inherited synaptic weights: local error/surprise traces drive a bidirectional multi-timescale Benna-Fusi cascade, bounded developmental growth, multi-horizon schema memory, and homeostatic curiosity under a Goldilocks autocurriculum.
+    </p>
+
+    <div class="arch-wrap">
+      <div class="blueprint-box">
+        <div class="blueprint-hdr">
+          <span>TEMPER V4 SIGNAL &amp; PLASTICITY GRAPH</span>
+          <span>CLICK NODE TO INSPECT EQUATIONS &amp; FILES</span>
+        </div>
+        <svg viewBox="0 0 760 520" role="img" aria-label="Interactive 6-layer Temper v4 architecture diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5da9e9" />
+            </marker>
+            <marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff9c78" />
+            </marker>
+            <pattern id="gridbg" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1a2c3d" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="760" height="520" fill="url(#gridbg)" rx="6" />
+
+          <!-- Outer evolution feedback loop -->
+          <path d="M 650 454 L 724 454 L 724 68 L 690 68" fill="none" stroke="#ff9c78" stroke-width="1.8" class="flow-edge" marker-end="url(#arr-warm)" />
+          <text x="733" y="265" fill="#ff9c78" font-family="monospace" font-size="11" transform="rotate(90 733 265)" text-anchor="middle">GOLDILOCKS DTG + QD SELECTION</text>
+
+          <!-- Vertical spine connections -->
+          <line x1="170" y1="68" x2="215" y2="68" stroke="#5da9e9" stroke-width="2" class="flow-edge" marker-end="url(#arr)" />
+          <line x1="450" y1="108" x2="450" y2="132" stroke="#5da9e9" stroke-width="2" class="flow-edge" marker-end="url(#arr)" />
+          <line x1="450" y1="192" x2="450" y2="216" stroke="#5da9e9" stroke-width="2" class="flow-edge" marker-end="url(#arr)" />
+          <line x1="450" y1="276" x2="450" y2="300" stroke="#5da9e9" stroke-width="2" class="flow-edge" marker-end="url(#arr)" />
+          <line x1="450" y1="360" x2="450" y2="384" stroke="#5da9e9" stroke-width="2" class="flow-edge" marker-end="url(#arr)" />
+
+          <!-- Left column: 4-Domain Worlds box -->
+          <rect x="20" y="34" width="150" height="220" rx="8" fill="#132231" stroke="#315270" stroke-width="1.5" />
+          <text x="34" y="56" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">4-DOMAIN WORLDS</text>
+          <text x="34" y="80" fill="#d8e6f3" font-family="sans-serif" font-size="12" font-weight="600">1. Thermal Suite</text>
+          <text x="34" y="96" fill="#8aa8c2" font-family="monospace" font-size="10">Probe / Twin / Swap / Endure</text>
+          <text x="34" y="124" fill="#d8e6f3" font-family="sans-serif" font-size="12" font-weight="600">2. Cognitive DMS</text>
+          <text x="34" y="140" fill="#8aa8c2" font-family="monospace" font-size="10">Held-out XNOR / XOR (#02)</text>
+          <text x="34" y="168" fill="#d8e6f3" font-family="sans-serif" font-size="12" font-weight="600">3. Seasonal Foraging</text>
+          <text x="34" y="184" fill="#8aa8c2" font-family="monospace" font-size="10">10x10 partial-obs flips</text>
+          <text x="34" y="212" fill="#d8e6f3" font-family="sans-serif" font-size="12" font-weight="600">4. Palimpsest Assay</text>
+          <text x="34" y="228" fill="#8aa8c2" font-family="monospace" font-size="10">1,000 distractors (#39)</text>
+
+          <!-- Left column: Causal Interventions & Baselines -->
+          <rect x="20" y="278" width="150" height="206" rx="8" fill="#132231" stroke="#315270" stroke-width="1.5" />
+          <text x="34" y="300" fill="#ff9c78" font-family="monospace" font-size="11" font-weight="bold">CAUSAL ABLATIONS</text>
+          <text x="34" y="324" fill="#cfe0ee" font-family="monospace" font-size="10.5">• Twin Opposite Pair</text>
+          <text x="34" y="344" fill="#cfe0ee" font-family="monospace" font-size="10.5">• plasticity_off_before</text>
+          <text x="34" y="364" fill="#cfe0ee" font-family="monospace" font-size="10.5">• newborn_reset_at_cue</text>
+          <text x="34" y="384" fill="#cfe0ee" font-family="monospace" font-size="10.5">• cascade_m1 / forget_off</text>
+          <text x="34" y="404" fill="#cfe0ee" font-family="monospace" font-size="10.5">• structural_off_at_shift</text>
+          <line x1="34" y1="420" x2="156" y2="420" stroke="#28425a" />
+          <text x="34" y="440" fill="#7ec2ff" font-family="monospace" font-size="10.5">MATCHED BASELINES</text>
+          <text x="34" y="458" fill="#9fb9cf" font-family="monospace" font-size="10">PyTorch GRU &amp; Transformer</text>
+          <text x="34" y="474" fill="#9fb9cf" font-family="monospace" font-size="10">Oracles / Const / Random</text>
+
+          <!-- Modulatory feedback from L4 to L1 -->
+          <path d="M 218 330 L 188 330 L 188 162 L 218 162" fill="none" stroke="#ff9c78" stroke-width="1.8" class="flow-edge" marker-end="url(#arr-warm)" />
+          <text x="196" y="250" fill="#ff9c78" font-family="monospace" font-size="10" transform="rotate(-90 196 250)" text-anchor="middle">RPE / SALIENCE + DRIVE</text>
+
+          <!-- Layer 0 -->
+          <g class="layer-node active" data-layer="0" tabindex="0" role="button" aria-label="Inspect Layer 0 Neural Substrate">
+            <rect class="node-bg" x="218" y="34" width="468" height="74" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="54" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">LAYER 0 · VECTORIZED MASKED NEURAL SUBSTRATE</text>
+            <text x="670" y="54" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 0 ✓</text>
+            <text x="234" y="75" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="600">Batched NumPy CTRNN &amp; Spiking LIF · Role-Typed Graph · I/O Path Guardrail</text>
+            <text x="234" y="94" fill="#9bb4ca" font-family="monospace" font-size="10.5">symlog obs • L2 incoming norm • tabula rasa birth init • 148.3× speedup</text>
+          </g>
+
+          <!-- Layer 1 -->
+          <g class="layer-node" data-layer="1" tabindex="0" role="button" aria-label="Inspect Layer 1 Plasticity and Benna-Fusi Cascade">
+            <rect class="node-bg" x="218" y="132" width="468" height="60" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="151" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">LAYER 1 · LOCAL PLASTICITY &amp; BENNA-FUSI CASCADE</text>
+            <text x="670" y="151" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 1 ✓</text>
+            <text x="234" y="170" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="600">ErrorGatedABCD + Silent Recruitment · exact expm(L·dt) 5-Stage Cascade</text>
+            <text x="234" y="185" fill="#9bb4ca" font-family="monospace" font-size="10.5">U1↔U2↔…↔U5 • forgetting gate • U2 salience injection • 83.6% @ 1000 dist</text>
+          </g>
+
+          <!-- Layer 2 -->
+          <g class="layer-node" data-layer="2" tabindex="0" role="button" aria-label="Inspect Layer 2 Developmental and Structural Plasticity">
+            <rect class="node-bg" x="218" y="216" width="468" height="60" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="235" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">LAYER 2 · DEVELOPMENT &amp; VOLATILITY STRUCTURAL PLASTICITY</text>
+            <text x="670" y="235" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 2 ✓</text>
+            <text x="234" y="254" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="600">Size-Invariant NDP (1,103p) · Spontaneous Activity · SMGrNN Mitosis/Prune</text>
+            <text x="234" y="269" fill="#9bb4ca" font-family="monospace" font-size="10.5">wiring cost 0.019 • +19.3 pp swap advantage • bounded 37.7 &lt; 46.7 edges</text>
+          </g>
+
+          <!-- Layer 3 -->
+          <g class="layer-node" data-layer="3" tabindex="0" role="button" aria-label="Inspect Layer 3 Continuum Memory and Schema Partition">
+            <rect class="node-bg" x="218" y="300" width="468" height="60" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="319" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">LAYER 3 · CONTINUUM MEMORY (CMS) &amp; HIERARCHICAL SCHEMAS</text>
+            <text x="670" y="319" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 3 ✓</text>
+            <text x="234" y="338" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="600">Nested Chunk Updates (1, 8, 64) · Online SI · Protected Schema Circuits</text>
+            <text x="234" y="353" fill="#9bb4ca" font-family="monospace" font-size="10.5">5-room drop 8.1 pp (vs v2 -33 pp) • schema/upstream drift ratio 0.249</text>
+          </g>
+
+          <!-- Layer 4 -->
+          <g class="layer-node" data-layer="4" tabindex="0" role="button" aria-label="Inspect Layer 4 Homeostatic Drive and ICM Curiosity">
+            <rect class="node-bg" x="218" y="384" width="468" height="48" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="401" fill="#7ec2ff" font-family="monospace" font-size="11" font-weight="bold">LAYER 4 · HOMEOSTATIC DRIVE &amp; CONTROLLABLE CURIOSITY (ICM)</text>
+            <text x="670" y="401" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 3B/C ✓</text>
+            <text x="234" y="421" fill="#f1f5f9" font-family="sans-serif" font-size="12.5" font-weight="600">Keramati-Gutkin Drive RPE • PyTorch Inverse+Forward ICM (2.47× vs Noisy TV)</text>
+          </g>
+
+          <!-- Layer 5 -->
+          <g class="layer-node" data-layer="5" tabindex="0" role="button" aria-label="Inspect Layer 5 Goldilocks Autocurriculum and Explorer">
+            <rect class="node-bg" x="218" y="446" width="468" height="52" rx="8" fill="#16293b" stroke="#3c668c" stroke-width="1.5" />
+            <text class="node-tag" x="234" y="464" fill="#ff9c78" font-family="monospace" font-size="11" font-weight="bold">LAYER 5 · GOLDILOCKS DTG + MAP-ELITES QD + REPORT &amp; EXPLORER</text>
+            <text x="670" y="464" fill="#6ee7b7" font-family="monospace" font-size="10.5" text-anchor="end">GATE 4 ✓</text>
+            <text x="234" y="484" fill="#f1f5f9" font-family="sans-serif" font-size="12.5" font-weight="600">Domain-Balanced PATA-EC [0.20, 0.80] · 6×6 Elites Grid (80.6% cov) · SQLite + HTTP</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- INSPECTOR PANEL -->
+      <aside class="inspector" aria-live="polite" id="layerInspector">
+        <div>
+          <span class="inspector-badge" id="insBadge">LAYER 0 · PROOF GATE 0</span>
+          <h3 id="insTitle">Vectorized Masked Neural Substrate</h3>
+          <p id="insDesc" style="margin:0;color:var(--muted);font-size:.94rem;">
+            Replaces pure-Python dict/Counter triple-nested loops with contiguous batched NumPy arrays and explicit node-role topology guardrails.
+          </p>
+          <pre class="inspector-eq" id="insEq">x[t+1] = (1 - alpha) * x[t] + alpha * (r[t] @ W_eff.T + b)
+r[t]   = tanh(x[t])   # or LIF spike + continuous _drive[0, motor_idx]</pre>
+          <ul class="inspector-list" id="insBullets">
+            <li>Five explicit node roles: <code>SENSORY</code>, <code>ASSOCIATION</code>, <code>SCHEMA</code>, <code>MODULATORY</code>, <code>MOTOR</code>.</li>
+            <li>BFS <code>has_io_paths()</code> invariant guarantees every active motor port has an unbroken path from active sensors.</li>
+            <li>Strict <em>tabula rasa</em> birth re-initialization zeros inherited lifetime weights before every episode.</li>
+          </ul>
+        </div>
+        <div class="inspector-meta">
+          <div><strong>Modules:</strong> <span class="mono" id="insFiles">src/temper/substrate/{graph.py, dynamics.py, homeostasis.py}</span></div>
+          <div><strong>Verified Evidence:</strong> <span id="insMetric">148.34× speedup over scalar loop (388,974 vs 2,622 steps/s); Oracles 95.3% / 100% / 97.0%.</span></div>
+          <div><strong>Research Basis:</strong> <span class="mono" id="insPapers">Papers #05, #10*, #13, #18, #44, #48b Ch. 8</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE SIMULATORS -->
+  <section id="simulators" aria-labelledby="sim-heading">
+    <p class="kicker">Interactive Core Mechanisms</p>
+    <h2 id="sim-heading">See why v4 solves what v2 and v3 could not.</h2>
+    <p class="lead-copy">
+      Explore the three structural bottlenecks solved in Temper v4: multi-timescale synaptic buffering, function-preserving relay mitosis under distress, and hierarchical schema memory protection.
+    </p>
+
+    <div class="tab-bar" role="tablist" aria-label="Mechanism simulators">
+      <button class="tab-btn active" data-sim="cascade" role="tab" aria-selected="true">1. Benna-Fusi Cascade vs Scalar</button>
+      <button class="tab-btn" data-sim="smgrnn" role="tab" aria-selected="false">2. SMGrNN Mitosis &amp; Pruning</button>
+      <button class="tab-btn" data-sim="cms" role="tab" aria-selected="false">3. CMS &amp; Hierarchical Schema</button>
+    </div>
+
+    <!-- SIM 1: BENNA-FUSI CASCADE -->
+    <div id="sim-cascade" class="panel">
+      <div class="sim-grid">
+        <div>
+          <h3>Coupled 5-Stage Synaptic Cascade (<code>#39</code> + <code>#34</code>)</h3>
+          <p style="margin:.25rem 0 .6rem;font-size:.93rem;color:var(--muted);">
+            In legacy v2, fast updates overwrote slow weights or washed out over long streams (<code>30%</code> @ 1,000 distractors). Temper v4 couples variables <code>U₁ ↔ U₂ ↔ U₃ ↔ U₄ ↔ U₅</code> with exponentially scaled capacities <code>Cₖ = 4ᵏ</code> and conductances <code>gₖ = 0.45·4⁻ᵏ</code> via exact matrix exponential <code>expm(L·dt)</code>, preserving <code>83.6%</code> recall after 1,000 distractors.
+          </p>
+          <div class="btn-row">
+            <button class="btn primary" id="btnInjectSignal">1. Inject Salient Memory (+1.0)</button>
+            <button class="btn" id="btnDistractors">2. Apply +100 Random Distractors</button>
+            <button class="btn" id="btnBurst1000">Run Full 1,000 Distractors</button>
+            <button class="btn cobalt" id="btnResetCascade">Reset Reservoirs</button>
+          </div>
+          <div class="metric-pair">
+            <div class="mini-stat">
+              <div class="kpi-label">Benna-Fusi m=5 Efficacy (U₁)</div>
+              <div class="num" id="simM5Val" style="color:var(--pass);">+0.000</div>
+              <div class="kpi-sub">Total Distractors Applied: <span id="simDistCount" class="mono">0</span></div>
+            </div>
+            <div class="mini-stat">
+              <div class="kpi-label">Scalar Synapse m=1 (No Deep Buffer)</div>
+              <div class="num" id="simM1Val" style="color:var(--accent);">+0.000</div>
+              <div class="kpi-sub">Empirical Gate 1 @ 1000d: 83.6% vs 50.0%</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="reservoir-bars" aria-label="Benna-Fusi U1 to U5 coupled reservoir state">
+            <div class="res-col">
+              <div class="res-track"><div class="res-zero"></div><div class="res-fill" id="barU0" style="height:50%;background:#5da9e9;"></div></div>
+              <div class="res-lbl">U₁ (C=1)<br><span id="txtU0">0.00</span></div>
+            </div>
+            <div class="res-col">
+              <div class="res-track"><div class="res-zero"></div><div class="res-fill" id="barU1" style="height:50%;background:#38bdf8;"></div></div>
+              <div class="res-lbl">U₂ (C=4)<br><span id="txtU1">0.00</span></div>
+            </div>
+            <div class="res-col">
+              <div class="res-track"><div class="res-zero"></div><div class="res-fill" id="barU2" style="height:50%;background:#34d399;"></div></div>
+              <div class="res-lbl">U₃ (C=16)<br><span id="txtU2">0.00</span></div>
+            </div>
+            <div class="res-col">
+              <div class="res-track"><div class="res-zero"></div><div class="res-fill" id="barU3" style="height:50%;background:#a7f3d0;"></div></div>
+              <div class="res-lbl">U₄ (C=64)<br><span id="txtU3">0.00</span></div>
+            </div>
+            <div class="res-col">
+              <div class="res-track"><div class="res-zero"></div><div class="res-fill" id="barU4" style="height:50%;background:#fbbf24;"></div></div>
+              <div class="res-lbl">U₅ (C=256)<br><span id="txtU4">0.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIM 2: SMGrNN MITOSIS & PRUNING -->
+    <div id="sim-smgrnn" class="panel hidden">
+      <div class="sim-grid">
+        <div>
+          <h3>SMGrNN Volatility Relay Mitosis &amp; Matured Pruning (<code>#46</code>)</h3>
+          <p style="margin:.25rem 0 .6rem;font-size:.93rem;color:var(--muted);">
+            Legacy v3 mutated random edges and barred edits near I/O ports (<code>-1.39 pp</code> damage). In Gate 2, Temper v4 starts as a zero-hidden bottleneck graph, holds topology frozen until distress + edge volatility surpass threshold post-shift, inserts function-preserving parallel relays (<code>pre → h_new → post</code>) with <code>edge_age</code> maturation, and prunes dead edges down to <code>37.67</code> (vs <code>46.73</code> growth-only), winning <strong>+19.27 pp</strong> (<code>p&lt;0.05</code> CI <code>[+9.90, +28.65]</code>).
+          </p>
+          <div class="btn-row" id="smgrnnStageBtns">
+            <button class="btn primary" data-stage="0">Stage 0: Neonatal Bottleneck</button>
+            <button class="btn" data-stage="1">Stage 1: Pre-Shift Settled</button>
+            <button class="btn" data-stage="2">Stage 2: Swap Distress &amp; Mitosis</button>
+            <button class="btn" data-stage="3">Stage 3: Matured Pruning</button>
+          </div>
+          <div class="mini-stat" id="smgrnnReadout">
+            <strong>Stage 0 · Neonatal Direct Bottleneck:</strong> 12 sensors → 5 motor nodes via sparse direct pathways (0 hidden bottlenecks active). All I/O connectivity verified by BFS <code>has_io_paths()</code>.
+          </div>
+        </div>
+        <div class="blueprint-box" style="padding:.85rem;">
+          <svg id="smgrnnSvg" viewBox="0 0 420 230" aria-label="SMGrNN structural plasticity diagram">
+            <rect width="420" height="230" fill="#0d1822" rx="6" />
+            <!-- Edges -->
+            <line id="e-direct-a" x1="80" y1="65" x2="340" y2="65" stroke="#5da9e9" stroke-width="2.5" />
+            <line id="e-direct-b" x1="80" y1="165" x2="340" y2="165" stroke="#5da9e9" stroke-width="2.5" />
+            <line id="e-stalled" x1="80" y1="65" x2="340" y2="165" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
+            <!-- Relay edges (hidden initially) -->
+            <line id="e-relay-1" x1="80" y1="65" x2="210" y2="115" stroke="#34d399" stroke-width="2.6" opacity="0" />
+            <line id="e-relay-2" x1="210" y1="115" x2="340" y2="65" stroke="#34d399" stroke-width="2.6" opacity="0" />
+            <line id="e-relay-3" x1="80" y1="165" x2="210" y2="115" stroke="#fbbf24" stroke-width="2.2" opacity="0" />
+            <line id="e-relay-4" x1="210" y1="115" x2="340" y2="165" stroke="#fbbf24" stroke-width="2.2" opacity="0" />
+
+            <!-- Nodes -->
+            <circle cx="80" cy="65" r="18" fill="#1d3b58" stroke="#7ec2ff" stroke-width="2" />
+            <text x="80" y="69" fill="#fff" font-family="monospace" font-size="11" text-anchor="middle">S_T+</text>
+            <circle cx="80" cy="165" r="18" fill="#1d3b58" stroke="#7ec2ff" stroke-width="2" />
+            <text x="80" y="169" fill="#fff" font-family="monospace" font-size="11" text-anchor="middle">S_T-</text>
+
+            <g id="relayNode" opacity="0">
+              <circle cx="210" cy="115" r="20" fill="#174636" stroke="#34d399" stroke-width="2.5" />
+              <text x="210" y="119" fill="#fff" font-family="monospace" font-size="11" text-anchor="middle">H_new</text>
+            </g>
+
+            <circle cx="340" cy="65" r="18" fill="#432319" stroke="#ff9c78" stroke-width="2" />
+            <text x="340" y="69" fill="#fff" font-family="monospace" font-size="11" text-anchor="middle">M_btn1</text>
+            <circle cx="340" cy="165" r="18" fill="#432319" stroke="#ff9c78" stroke-width="2" />
+            <text x="340" y="169" fill="#fff" font-family="monospace" font-size="11" text-anchor="middle">M_btn2</text>
+
+            <text id="smgrnnBadge" x="210" y="212" fill="#9bb4ca" font-family="monospace" font-size="11" text-anchor="middle">Post-shift Acc: Bottleneck baseline (structural gate armed)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIM 3: CMS & SCHEMA -->
+    <div id="sim-cms" class="panel hidden">
+      <div class="sim-grid">
+        <div>
+          <h3>Continuum Memory (<code>1 / 8 / 64</code>) &amp; Hierarchical Schema Protection (<code>#35</code>, <code>#36</code>)</h3>
+          <p style="margin:.25rem 0 .6rem;font-size:.93rem;color:var(--muted);">
+            On a 5-room continual binding stream, flat plasticity retained only <code>46.4%</code> of Room 0 after 5 shifts. Temper v4’s nested CMS (<code>chunk_sizes=(1, 8, 64)</code>) + Synaptic Intelligence anchoring + <code>0.1×</code> schema learning rate kept Room 0 at <code>91.9%</code> (<code>-8.07 pp</code> drop vs legacy v2’s <code>-33.0 pp</code>), while shielding downstream schema weights to <code>0.249×</code> the drift of upstream sensorimotor adapters during seasonal foraging flips.
+          </p>
+          <div class="metric-pair">
+            <div class="mini-stat">
+              <div class="kpi-label">5-Room Continual Drop (Gate 3A)</div>
+              <div class="num" style="color:var(--pass);">-8.07 pp</div>
+              <div class="kpi-sub">CMS 91.93% vs Flat 46.35% (+45.57 pp)</div>
+            </div>
+            <div class="mini-stat">
+              <div class="kpi-label">Schema / Upstream Drift Ratio</div>
+              <div class="num" style="color:var(--cobalt);">0.2489×</div>
+              <div class="kpi-sub">Target &lt; 1.0× across 4 foraging seasons</div>
+            </div>
+          </div>
+        </div>
+        <div class="blueprint-box" style="padding:1rem;">
+          <svg viewBox="0 0 420 220" aria-label="CMS and schema hierarchy diagram">
+            <rect width="420" height="220" fill="#0d1822" rx="6" />
+            <text x="20" y="26" fill="#7ec2ff" font-family="monospace" font-size="11">FAST ADAPTER vs PROTECTED SCHEMA DRIFT</text>
+            <!-- Bars -->
+            <text x="20" y="64" fill="#d8e6f3" font-family="monospace" font-size="11">Chunk=1  Upstream I/O (1.0× LR)</text>
+            <rect x="20" y="72" width="320" height="18" rx="4" fill="#ff7a4d" />
+            <text x="348" y="85" fill="#ff9c78" font-family="monospace" font-size="11">1.00×</text>
+
+            <text x="20" y="114" fill="#d8e6f3" font-family="monospace" font-size="11">Chunk=8  Association Mid</text>
+            <rect x="20" y="122" width="165" height="18" rx="4" fill="#5da9e9" />
+            <text x="193" y="135" fill="#7ec2ff" font-family="monospace" font-size="11">0.52×</text>
+
+            <text x="20" y="164" fill="#d8e6f3" font-family="monospace" font-size="11">Chunk=64 Schema Circuits (0.1× LR + SI)</text>
+            <rect x="20" y="172" width="80" height="18" rx="4" fill="#34d399" />
+            <text x="108" y="185" fill="#6ee7b7" font-family="monospace" font-size="11">0.249× measured drift</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGACY VS V4 -->
+  <section id="comparison" aria-labelledby="cmp-heading">
+    <p class="kicker">Root-Cause Engineering · What Changed</p>
+    <h2 id="cmp-heading">What we dropped from v1–v3.1 vs. what replaced it.</h2>
+    <p class="lead-copy">
+      Rather than patching brittle bottlenecks, every legacy failure documented in <code>reports/v2/limitations.md</code> and <code>runs/v3-eight-hour/report.md</code> was replaced cleanly from first principles.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Legacy Pattern (Archived in <code>legacy/</code>)</th>
+            <th>Observed Historical Failure</th>
+            <th>Temper v4 Replacement (<code>src/temper/</code>)</th>
+            <th>Verified v4 Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Monotonic positive-only synapses (<code>+0.25</code> trace, <code>[0,1]</code> clamp)</td>
+            <td><code>consolidation: +0.00 pp</code>; swap accuracy fell to <code>49.9%</code> chance</td>
+            <td>Signed error-gated Hebbian + anti-Hebbian suppression + silent-post recruitment + per-neuron L2 norm</td>
+            <td class="num-cell"><span class="badge-pass">Twin 98.4%</span> (0% off)</td>
+          </tr>
+          <tr>
+            <td>Decoupled fast/slow weights without cascade or forgetting gate</td>
+            <td>1,000-distractor recall fell to <code>30.0%</code>; 5-room continual dropped <code>-33.0 pp</code></td>
+            <td>Bidirectional <code>expm(L·dt)</code> Benna-Fusi Cascade (<code>m=5</code>) + forget gate + K=3 CMS &amp; SI</td>
+            <td class="num-cell"><span class="badge-pass">83.6%</span> @ 1000d · <span class="badge-pass">-8.1 pp</span> drop</td>
+          </tr>
+          <tr>
+            <td>Co-evolving fixed weights in static non-swapping rooms</td>
+            <td>Blind 4-tick button macro matched evolved champion (<code>37.2%</code> vs <code>38.4%</code>)</td>
+            <td>Strict <em>tabula rasa</em> lifetime weight reset + Twin Opposite-Experience + negated XNOR hold-outs</td>
+            <td class="num-cell"><span class="badge-pass">0.0%</span> newborn reset leak</td>
+          </tr>
+          <tr>
+            <td>Random distress rewiring barred from I/O edges</td>
+            <td>Structural mutations damaged survival by <code>-1.10</code> to <code>-1.39 pp</code></td>
+            <td>1,103-param NDP + OU spontaneous phase + SMGrNN volatility relay mitosis &amp; <code>edge_age</code> pruning</td>
+            <td class="num-cell"><span class="badge-pass">+19.27 pp</span> vs OFF-at-shift</td>
+          </tr>
+          <tr>
+            <td>Pure-Python nested dict/Counter loops across tangled packages</td>
+            <td>8 hours on 4 cores for 15-node Boolean circuits</td>
+            <td>Contiguous batched NumPy substrate + PyTorch CPU baselines/ICM in <code>src/temper/</code> (<code>OPENBLAS=1</code>)</td>
+            <td class="num-cell"><span class="badge-pass">148.3×</span> speedup</td>
+          </tr>
+          <tr>
+            <td>Single static thermal curriculum &amp; hand-wired scaffold</td>
+            <td>Multi-room generalization <code>22.5%</code>; zero cross-domain evidence</td>
+            <td>4-Domain Transfer Suite + Domain-Balanced Goldilocks PATA-EC + 2D MAP-Elites QD</td>
+            <td class="num-cell"><span class="badge-pass">+15.6 pp</span> XNOR · <span class="badge-pass">+2.6 pp</span> OOD</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROOF GATES -->
+  <section id="gates" aria-labelledby="gates-heading">
+    <p class="kicker">Falsifiable Verification · Gates 0–4</p>
+    <h2 id="gates-heading">All five Proof Gates cleared with 95% CIs &gt; 0.</h2>
+    <p class="lead-copy">
+      Select any Proof Gate below to inspect exact summary JSON metrics, paired causal ablation intervals, and 4-seed per-run breakdowns from immutable artifacts under <code>runs/v4/</code>.
+    </p>
+
+    <div class="tab-bar" role="tablist" aria-label="Proof Gate selector" id="gateTabs">
+      <button class="tab-btn active" data-gate="all">All Gates Scorecard</button>
+      <button class="tab-btn" data-gate="0">Gate 0 · Substrate (0.61s)</button>
+      <button class="tab-btn" data-gate="1">Gate 1 · Plasticity (457s)</button>
+      <button class="tab-btn" data-gate="2">Gate 2 · SMGrNN (127s)</button>
+      <button class="tab-btn" data-gate="3">Gate 3 · CMS &amp; Transfer (69s)</button>
+      <button class="tab-btn" data-gate="4">Gate 4 · DTG &amp; QD (226s)</button>
+    </div>
+
+    <div id="gateDetailContainer"></div>
+  </section>
+
+  <!-- PLOTS & DATA VISUALIZATIONS -->
+  <section id="plots" aria-labelledby="plots-heading">
+    <p class="kicker">Empirical Telemetry &amp; Matplotlib Artifacts</p>
+    <h2 id="plots-heading">Palimpsest scaling, causal CIs &amp; per-seed distributions.</h2>
+    <p class="lead-copy">
+      Interactive SVG plots rendered directly from the immutable Gate summary JSON files alongside the generated <code>reports/v4/gate*/figures/</code> PNG outputs.
+    </p>
+
+    <div class="two-col">
+      <!-- CHART 1: PALIMPSEST -->
+      <div class="panel chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem;">
+          <h3 style="margin:0;">1,000-Distractor Palimpsest Memory Recall</h3>
+          <span class="mono" style="color:var(--pass);">Gate 1 · #39</span>
+        </div>
+        <svg id="palimpsestChart" viewBox="0 0 520 270" role="img" aria-label="Log-scale palimpsest accuracy chart"></svg>
+        <p class="chart-note">
+          Logarithmic distractor count D ∈ {10, 100, 500, 1000}. Scalar fast (<code>m=1</code>) collapses to <code>50.0%</code> chance by D=100; coupled <code>benna_fusi_m5</code> retains <code>83.6%</code> at D=1,000 (<code>+33.6 pp</code>, CI <code>[+25.8, +40.6 pp]</code>).
+        </p>
+      </div>
+
+      <!-- CHART 2: FOREST CI PLOT -->
+      <div class="panel chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem;">
+          <h3 style="margin:0;">Causal Ablation Paired Deltas (95% Bootstrap CI)</h3>
+          <span class="mono" style="color:var(--cobalt);">Gates 1–4</span>
+        </div>
+        <svg id="forestChart" viewBox="0 0 520 270" role="img" aria-label="Paired causal delta forest plot"></svg>
+        <p class="chart-note">
+          Every key architectural claim shows its intact vs. ablated/baseline 95% confidence interval strictly above zero (dashed null line at <code>0.00</code>).
+        </p>
+      </div>
+    </div>
+
+    <!-- CHART 3: PER-SEED INTERACTIVE BAR CHART -->
+    <div class="panel chart-box" style="margin-top:1.2rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem;">
+        <h3 style="margin:0;">Per-Seed Paired Comparison (Seeds 0–3)</h3>
+        <div class="tab-bar" style="margin:0;" id="seedChartTabs">
+          <button class="tab-btn sm active" data-seedmetric="g2">Gate 2: Rewire ON vs OFF</button>
+          <button class="tab-btn sm" data-seedmetric="g3dms">Gate 3: Zero-Shot XNOR</button>
+          <button class="tab-btn sm" data-seedmetric="g3forg">Gate 3: Zero-Shot Foraging</button>
+          <button class="tab-btn sm" data-seedmetric="g4">Gate 4: DTG+QD vs Static OOD</button>
+        </div>
+      </div>
+      <svg id="seedBarChart" viewBox="0 0 920 245" role="img" aria-label="Per-seed paired outcome bars"></svg>
+    </div>
+
+    <!-- MATPLOTLIB GALLERY -->
+    <div style="margin-top:2rem;">
+      <h3>Generated Matplotlib Report Figures (<code>reports/v4/gate*/figures/</code>)</h3>
+      <div class="gallery-grid">
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 1 · Palimpsest &amp; SNR</span><a href="gate1/figures/palimpsest_snr.png" class="mono">gate1/figures/palimpsest_snr.png</a></div>
+          <img src="gate1/figures/palimpsest_snr.png" alt="Gate 1 Palimpsest SNR matplotlib chart" loading="lazy" />
+        </div>
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 4 · Scorecard</span><a href="gate4/figures/gate_scorecard.png" class="mono">gate4/figures/gate_scorecard.png</a></div>
+          <img src="gate4/figures/gate_scorecard.png" alt="Gate 4 Proof-Gate scorecard matplotlib chart" loading="lazy" />
+        </div>
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 1 · Evolution Curves</span><a href="gate1/figures/evolution_curves.png" class="mono">gate1/figures/evolution_curves.png</a></div>
+          <img src="gate1/figures/evolution_curves.png" alt="Gate 1 evolutionary fitness trajectories" loading="lazy" />
+        </div>
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 2 · Evolution Curves</span><a href="gate2/figures/evolution_curves.png" class="mono">gate2/figures/evolution_curves.png</a></div>
+          <img src="gate2/figures/evolution_curves.png" alt="Gate 2 evolutionary fitness trajectories" loading="lazy" />
+        </div>
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 3 · Evolution Curves</span><a href="gate3/figures/evolution_curves.png" class="mono">gate3/figures/evolution_curves.png</a></div>
+          <img src="gate3/figures/evolution_curves.png" alt="Gate 3 evolutionary fitness trajectories" loading="lazy" />
+        </div>
+        <div class="fig-card">
+          <div class="fig-head"><span>Gate 4 · Evolution Curves</span><a href="gate4/figures/evolution_curves.png" class="mono">gate4/figures/evolution_curves.png</a></div>
+          <img src="gate4/figures/evolution_curves.png" alt="Gate 4 evolutionary fitness trajectories" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE DID -->
+  <section id="worklog" aria-labelledby="work-heading">
+    <p class="kicker">Execution Log · Commits, Bugs Caught &amp; Package Layout</p>
+    <h2 id="work-heading">What we built and debugged end-to-end.</h2>
+    <p class="lead-copy">
+      Five structured commits on branch <code>v4/temper</code>, verified by 19 automated unit/invariant tests, a naming audit, and read-only HTTP telemetry.
+    </p>
+
+    <h3>1. Five Key Subtle Bugs Diagnosed &amp; Fixed Along the Way</h3>
+    <div class="two-col" style="margin-top:.75rem;">
+      <div class="bug-card">
+        <h4>1. <code>last_delta</code> Aliasing Wipe Blocked Mitosis</h4>
+        <p>In <code>ErrorGatedABCDRule.compute_delta()</code>, returning an aliased array meant <code>rule.reset()</code> zeroed <code>delta</code> before <code>structural_controller.observe_step()</code> could inspect edge volatility, leaving Gate 2 <code>mitosis_mean = 0.0</code>. Fixed via <code>delta.copy()</code> and reordering lifecycle hooks before trace reset.</p>
+      </div>
+      <div class="bug-card">
+        <h4>2. Stale <code>pre_r</code> Hid <code>hidden → motor</code> Credit</h4>
+        <p><code>select_and_record()</code> captured presynaptic activations prior to running <code>substrate.step()</code>. Updating it to snapshot <code>pre_r</code> immediately after <code>substrate.step()</code> and prior to motor efference injection restored end-to-end multi-layer plasticity.</p>
+      </div>
+      <div class="bug-card">
+        <h4>3. Premature Relay Pruning &amp; Un-Gated Mitosis</h4>
+        <p>Newborn zero-initialized SMGrNN relay edges were pruned on the very next check before learning could strengthen them, and early noise triggered pre-shift mitosis. Adding <code>edge_age &gt;= window</code> maturation, distress gating (<code>min_drive</code>), and zero-hidden neonatal start produced <code>+19.27 pp</code> with bounded topology (<code>37.67 &lt; 46.73</code> edges).</p>
+      </div>
+      <div class="bug-card">
+        <h4>4. Smooth <code>tanh</code> Symmetry vs. Spiking LIF for XNOR</h4>
+        <p>Because <code>tanh''(0) = 0</code>, bilinear XNOR separation converged slowly (~400 trials). Switching Gate 3/4 cognitive agents to spiking LIF (<code>mode="lif"</code>) while reading continuous postsynaptic motor drive unlocked sparse coincidence detection in &lt;40 trials (<code>67.5%</code> zero-shot XNOR).</p>
+      </div>
+      <div class="bug-card" style="grid-column: 1 / -1;">
+        <h4>5. Random-Noise Trap &amp; Tug-of-War in Goldilocks DTG</h4>
+        <p>Rank-only PATA-EC rewarded flat high-noise traps (<code>noise_std=3.5</code>) whose random probe orderings looked novel, and unconstrained domain streaks caused conflicting parameter drift. Weighting PATA-EC by probe spread (<code>(std + 0.05) * (0.35 + novelty)</code>) plus <code>max_per_domain=2</code> produced clean 4/4-seed OOD superiority over static curricula in Gate 4.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem;">2. Clean Git Commit History on <code>v4/temper</code></h3>
+    <div class="timeline">
+      <div class="commit-row">
+        <span class="sha">f3e1e50f</span>
+        <div><strong>Archive v1–v3.1 into <code>legacy/</code> and scaffold Temper v4</strong><div style="font-size:.86rem;color:var(--muted);">Updated <code>pyproject.toml</code> to <code>src/</code> layout; wrote <code>docs/V4_PLAN.md</code>; installed CPU PyTorch + editable <code>temper==4.0.0a1</code>.</div></div>
+        <span class="mono" style="color:var(--muted);">Phase 0</span>
+      </div>
+      <div class="commit-row">
+        <span class="sha">4bf7cbd2</span>
+        <div><strong>Implement Substrate, 4-Domain Worlds, Cascade Plasticity &amp; ES/RunStore</strong><div style="font-size:.86rem;color:var(--muted);">Passed Proof Gate 0 (<code>148.3×</code> speedup) &amp; Proof Gate 1 (Twin <code>98.4%</code>, Swap <code>65.5%</code>, Palimpsest <code>83.6%</code>).</div></div>
+        <span class="mono" style="color:var(--muted);">Phases 1–2</span>
+      </div>
+      <div class="commit-row">
+        <span class="sha">876ee72f</span>
+        <div><strong>Wire Layer 2 NDP, Spontaneous Activity &amp; SMGrNN Structural Plasticity</strong><div style="font-size:.86rem;color:var(--muted);">Passed Proof Gate 2 (<code>0.019</code> wiring cost, <code>0</code> collapses, <code>+19.27 pp</code> swap rewiring advantage).</div></div>
+        <span class="mono" style="color:var(--muted);">Phase 3</span>
+      </div>
+      <div class="commit-row">
+        <span class="sha">ae7a2d02</span>
+        <div><strong>Wire Layers 3–4 CMS, Hierarchical Schemas, Homeostatic Drive &amp; ICM</strong><div style="font-size:.86rem;color:var(--muted);">Passed Proof Gate 3 (5-room drop <code>8.1 pp</code>, zero-shot XNOR <code>67.5%</code> &amp; Foraging <code>60.2%</code>, ICM <code>2.47×</code>).</div></div>
+        <span class="mono" style="color:var(--muted);">Phase 4</span>
+      </div>
+      <div class="commit-row">
+        <span class="sha">79cfde49</span>
+        <div><strong>Implement Layer 5 Goldilocks DTG, MAP-Elites QD, Reports &amp; Explorer</strong><div style="font-size:.86rem;color:var(--muted);">Passed Proof Gate 4 across all 4 seeds (<code>+2.59 pp</code> OOD CI <code>[+1.02, +4.56 pp]</code>), generated 5 reports, verified HTTP Explorer.</div></div>
+        <span class="mono" style="color:var(--muted);">Phase 5</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>CLI &amp; Interactive Explorer:</strong> Run <code>.venv/bin/python -m pytest tests/v4 -v</code> (19/19 pass in 19.63s), generate any run report via <code>python -m temper report runs/v4/gate4</code>, or inspect live SQLite &amp; Gate JSON runs via <code>python -m temper explore --runs-root runs/v4 --port 8765</code>. Static report hosted continuously on <code>0.0.0.0:4176</code>.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Temper v4 Research Restructure · <code>src/temper/</code> · <code>v4/temper</code></span>
+  <span>All quantitative metrics loaded verbatim from immutable <code>runs/v4/gate0..4/gate*_summary.json</code> records.</span>
+</footer>
+
+<script>
+const LAYERS = [
+  {
+    badge: "LAYER 0 · PROOF GATE 0",
+    title: "Vectorized Masked Neural Substrate",
+    desc: "Replaces pure-Python dict/Counter triple-nested loops with contiguous batched NumPy arrays, role-typed graph constraints, and strict lifetime weight re-initialization.",
+    eq: "x[t+1] = (1 - α)·x[t] + α·(r[t] @ W_eff.T + b)\nr[t]   = tanh(x[t])   |   LIF drive[0, motor_idx]",
+    bullets: [
+      "Node roles: SENSORY (0..11), ASSOCIATION, SCHEMA, MODULATORY, MOTOR.",
+      "BFS has_io_paths() enforces unbroken sensor→motor pathways across all edits.",
+      "DreamerV3 symlog scaling + per-postsynaptic-neuron incoming L2 cap normalization."
+    ],
+    files: "src/temper/substrate/{graph.py, dynamics.py, homeostasis.py}",
+    metric: "148.34× speedup vs scalar Python loop; Oracles: Thermal 95.3%, DMS 100%, Foraging 97.0%; 0% leak.",
+    papers: "#05, #10*, #13, #18, #44, #48b Ch. 8"
+  },
+  {
+    badge: "LAYER 1 · PROOF GATE 1",
+    title: "Local Plasticity & Benna-Fusi Cascade",
+    desc: "Replaces monotonic positive-only Hebbian clamps with signed error/surprise-gated rules feeding an unconditionally stable 5-stage bidirectional synaptic cascade.",
+    eq: "Δw = η · [a·pre·post + b·pre + c·post + d + e·pre·(1 - |post|)]\nU(t+dt) = expm(L_forget · dt) @ U(t)   (m=5, β=3..4, U2 salience)",
+    bullets: [
+      "ErrorGatedABCDRule includes silent-post recruitment pre·(1 - |post|) for anti-Hebbian escape.",
+      "Exact 5×5 matrix exponential expm(L·dt) solves multi-timescale ODE without stiffness blowup.",
+      "PyTorch CPU DifferentiablePlasticLayer (#15) + TitansSurpriseMemory (#34) included."
+    ],
+    files: "src/temper/plasticity/{cascade.py, rules.py, differentiable.py}",
+    metric: "Twin pair 98.44% (0.0% plasticity off / newborn reset); 1,000-distractor recall 83.59% vs 50.00% (m=1).",
+    papers: "#02, #05, #15, #18, #34, #39"
+  },
+  {
+    badge: "LAYER 2 · PROOF GATE 2",
+    title: "Developmental Self-Assembly & Structural Plasticity",
+    desc: "Builds graphs from a compact size-invariant Neural Developmental Program (NDP), primes attractors via spontaneous activity, and rewires via function-preserving SMGrNN mitosis.",
+    eq: "S_ij = MLP([emb_i, emb_j, dist_ij])   (1,103 NDP params)\nRelay mitosis: insert pre → h_new → post preserving direct edge + edge_age",
+    bullets: [
+      "Wiring-cost regularization keeps connection density near 1.9% (max 2.6% < 60% limit) with 0 collapses.",
+      "Autoplastic distress + edge-volatility gating holds morphology stable until post-swap conflict arises.",
+      "edge_age maturation protects newborn relays from immediate pruning while pruning dead edges (37.7 < 46.7)."
+    ],
+    files: "src/temper/development/{ndp.py, spontaneous.py, structural.py}",
+    metric: "SMGrNN rewiring ON 75.56% vs OFF-at-shift 56.29% (+19.27 pp, CI [+9.90, +28.65]); 7.55 mitosis, 9.13 prunes.",
+    papers: "#04, #10*, #13, #29, #45, #46"
+  },
+  {
+    badge: "LAYER 3 · PROOF GATE 3A & 3B",
+    title: "Continuum Memory & Hierarchical Schemas",
+    desc: "Coordinates fast sensorimotor adaptation with slower chunked consolidation blocks and topologically protected schema circuits so new rooms do not erase prior knowledge.",
+    eq: "CMS updates on chunk_sizes = (1, 8, 64) + Synaptic Intelligence (λ=0.15)\nlr_scale(schema) = 0.1 × lr_scale(upstream)",
+    bullets: [
+      "Task/season boundary consolidation anchors slow memory blocks without freezing fast online plasticity.",
+      "Topological partition reduces schema weight drift to 0.249× upstream drift across 4 seasonal inversions.",
+      "Cleanly isolates sensorimotor adaptation (fast) from invariant structural knowledge (slow)."
+    ],
+    files: "src/temper/memory/{cms.py, schema.py}",
+    metric: "5-room continual drop 8.07 pp (CMS 91.93% vs Flat 46.35%); Zero-shot XNOR 67.54%, Foraging 60.24%.",
+    papers: "#33, #35, #36"
+  },
+  {
+    badge: "LAYER 4 · PROOF GATE 3B & 3C",
+    title: "Homeostatic Drive & Controllable Curiosity (ICM)",
+    desc: "Computes cross-domain physiological drive-reduction rewards alongside a PyTorch Inverse+Forward Intrinsic Curiosity Module that ignores unpredictable stochastic noise.",
+    eq: "RPE = drive(S_t) - drive(S_{t+1})  (percentile / symlog normalized)\nICM loss = (1-β)·L_inverse(a_hat, a) + β·L_forward(φ_hat_{t+1}, φ_{t+1})",
+    bullets: [
+      "Unified neuromodulator interface shared identically by Thermal, Cognitive DMS, and Foraging worlds.",
+      "Inverse kinematics encoder filters uncontrollable noise dimensions ('Noisy TV' immunity).",
+      "Drives both fast dopaminergic eligibility gating and structural distress signals."
+    ],
+    files: "src/temper/world_model/{drive.py, curiosity.py}",
+    metric: "ICM surprise-to-Noisy-TV ratio 2.465× (> 1.5× gate); enables +15.63 pp XNOR & +12.84 pp Foraging transfer.",
+    papers: "#37*, #42, #44"
+  },
+  {
+    badge: "LAYER 5 · PROOF GATE 4",
+    title: "Goldilocks DTG, MAP-Elites QD, Reports & Explorer",
+    desc: "Replaces static single-task evolution with a domain-balanced, learnability-weighted POET/XLand task generator paired with a 6×6 MAP-Elites generalist archive and read-only HTTP telemetry.",
+    eq: "priority = (std(probe_scores) + 0.05) · (0.35 + PATA_EC_novelty)\nFilter: 0.20 ≤ mean(score) ≤ 0.80, max_per_domain=2",
+    bullets: [
+      "Rejects trivial already-mastered rooms and random-noise traps that lack discriminative probe signal.",
+      "6×6 MAP-Elites grid preserves diverse sensorimotor × cognitive specialists (80.56% cell coverage).",
+      "Automated Matplotlib + Markdown report pipeline + strictly read-only SQLite HTTP Explorer."
+    ],
+    files: "src/temper/{worlds/dtg.py, evolution/qd.py, eval/report.py, explorer/server.py}",
+    metric: "4/4-seed OOD superiority over static curriculum: 54.25% vs 51.66% (+2.59 pp, CI [+1.02, +4.56 pp]).",
+    papers: "#26, #28"
+  }
+];
+
+function selectLayer(idx) {
+  document.querySelectorAll(".layer-node").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.layer) === idx);
+  });
+  const d = LAYERS[idx];
+  document.getElementById("insBadge").textContent = d.badge;
+  document.getElementById("insTitle").textContent = d.title;
+  document.getElementById("insDesc").textContent = d.desc;
+  document.getElementById("insEq").textContent = d.eq;
+  document.getElementById("insBullets").innerHTML = d.bullets.map(b => `<li>${b}</li>`).join("");
+  document.getElementById("insFiles").textContent = d.files;
+  document.getElementById("insMetric").textContent = d.metric;
+  document.getElementById("insPapers").textContent = d.papers;
+}
+
+document.querySelectorAll(".layer-node").forEach(node => {
+  node.addEventListener("click", () => selectLayer(Number(node.dataset.layer)));
+  node.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectLayer(Number(node.dataset.layer));
+    }
+  });
+});
+
+/* Simulator Tabs */
+document.querySelectorAll("[data-sim]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-sim]").forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
+    ["cascade", "smgrnn", "cms"].forEach(id => {
+      document.getElementById("sim-" + id).classList.toggle("hidden", btn.dataset.sim !== id);
+    });
+  });
+});
+
+/* Simulator 1: Benna-Fusi Coupled Cascade */
+const C = [1, 4, 16, 64, 256];
+const g = [0.45, 0.45 / 4, 0.45 / 16, 0.45 / 64];
+let u = [0, 0, 0, 0, 0];
+let m1 = 0;
+let distCount = 0;
+
+function stepCascade(delta, distractorMode) {
+  // Scalar baseline
+  m1 = Math.max(-1.2, Math.min(1.2, m1 * (distractorMode ? 0.90 : 1.0) + delta));
+  // Coupled Benna-Fusi diffusion + forget leak on deepest reservoir
+  const uNew = u.slice();
+  uNew[0] += delta;
+  for (let sub = 0; sub < 3; sub++) {
+    const nxt = uNew.slice();
+    for (let k = 0; k < 5; k++) {
+      let flux = 0;
+      if (k > 0) flux += (g[k - 1] / C[k]) * (uNew[k - 1] - uNew[k]);
+      if (k < 4) flux += (g[k] / C[k]) * (uNew[k + 1] - uNew[k]);
+      nxt[k] = uNew[k] + 0.35 * flux;
+    }
+    nxt[4] *= 0.996; // gentle forgetting gate on slow pool
+    for (let k = 0; k < 5; k++) uNew[k] = Math.max(-1.2, Math.min(1.2, nxt[k]));
+  }
+  u = uNew;
+}
+
+function renderCascade() {
+  document.getElementById("simM5Val").textContent = (u[0] >= 0 ? "+" : "") + u[0].toFixed(3);
+  document.getElementById("simM1Val").textContent = (m1 >= 0 ? "+" : "") + m1.toFixed(3);
+  document.getElementById("simDistCount").textContent = String(distCount);
+  for (let k = 0; k < 5; k++) {
+    const val = u[k];
+    const pct = Math.max(4, Math.min(100, 50 + val * 45));
+    const bar = document.getElementById("barU" + k);
+    bar.style.height = pct.toFixed(1) + "%";
+    bar.style.background = val >= 0 ? (k === 0 ? "#5da9e9" : k < 3 ? "#34d399" : "#fbbf24") : "#f87171";
+    document.getElementById("txtU" + k).textContent = (val >= 0 ? "+" : "") + val.toFixed(2);
+  }
+}
+
+document.getElementById("btnInjectSignal").addEventListener("click", () => {
+  stepCascade(1.0, false);
+  // Salience transfers directly into intermediate U2 pool (#34/#39)
+  u[1] = Math.max(-1.2, Math.min(1.2, u[1] + 0.45));
+  u[2] = Math.max(-1.2, Math.min(1.2, u[2] + 0.16));
+  renderCascade();
+});
+
+function runDistractors(n) {
+  let seed = (distCount + 17) * 9301 + 49297;
+  for (let i = 0; i < n; i++) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const sign = (seed & 1) ? 0.25 : -0.25;
+    stepCascade(sign, true);
+    distCount++;
+  }
+  renderCascade();
+}
+
+document.getElementById("btnDistractors").addEventListener("click", () => runDistractors(100));
+document.getElementById("btnBurst1000").addEventListener("click", () => runDistractors(1000));
+document.getElementById("btnResetCascade").addEventListener("click", () => {
+  u = [0, 0, 0, 0, 0]; m1 = 0; distCount = 0; renderCascade();
+});
+renderCascade();
+
+/* Simulator 2: SMGrNN Stages */
+const SMGRNN_STAGES = [
+  {
+    text: "<strong>Stage 0 · Neonatal Direct Bottleneck:</strong> Starts cleanly with minimal direct S→M edges and 0 active hidden hubs (no premature interference).",
+    badge: "Active edges: ~28 direct I/O • Structural edits frozen (armed)",
+    relayOpacity: 0, stalledOpacity: 1, directWidth: 2.5
+  },
+  {
+    text: "<strong>Stage 1 · Pre-Shift Settled:</strong> Low distress + steady error variance keeps autoplastic gate quiet; existing pathways master initial polarity cleanly.",
+    badge: "Pre-shift accuracy stable • Autoplasticity gate: QUIET",
+    relayOpacity: 0, stalledOpacity: 1, directWidth: 3.4
+  },
+  {
+    text: "<strong>Stage 2 · Swap Distress &amp; Relay Mitosis:</strong> Contingency flip elevates distress &amp; edge volatility. Function-preserving parallel relay <code>pre → H_new → post</code> sprouts without breaking I/O.",
+    badge: "Mitosis active (7.55 mean sprouts) • edge_age protects newborn relays",
+    relayOpacity: 1, stalledOpacity: 0.7, directWidth: 2.2
+  },
+  {
+    text: "<strong>Stage 3 · Matured Pruning &amp; Bounded Capacity:</strong> Once aged past the maturation window, dead obsolete edges prune away (<code>37.67</code> vs <code>46.73</code> growth-only), yielding <strong>+19.27 pp</strong> post-swap accuracy.",
+    badge: "Intact post-swap: 75.56% vs OFF-at-shift: 56.29% (CI [+9.90, +28.65 pp])",
+    relayOpacity: 1, stalledOpacity: 0.08, directWidth: 2.8
+  }
+];
+
+function setSmgrnnStage(idx) {
+  const s = SMGRNN_STAGES[idx];
+  document.querySelectorAll("#smgrnnStageBtns button").forEach((b, i) => b.classList.toggle("primary", i === idx));
+  document.getElementById("smgrnnReadout").innerHTML = s.text;
+  document.getElementById("smgrnnBadge").textContent = s.badge;
+  document.getElementById("relayNode").setAttribute("opacity", s.relayOpacity);
+  ["e-relay-1", "e-relay-2", "e-relay-3", "e-relay-4"].forEach(id => document.getElementById(id).setAttribute("opacity", s.relayOpacity));
+  document.getElementById("e-stalled").setAttribute("opacity", s.stalledOpacity);
+  document.getElementById("e-direct-a").setAttribute("stroke-width", s.directWidth);
+  document.getElementById("e-direct-b").setAttribute("stroke-width", s.directWidth);
+}
+document.querySelectorAll("#smgrnnStageBtns button").forEach(btn => {
+  btn.addEventListener("click", () => setSmgrnnStage(Number(btn.dataset.stage)));
+});
+
+/* Proof Gates Data & Renderer */
+const GATES_DATA = {
+  0: {
+    name: "Gate 0 · Vectorized Substrate, Oracles & Leak Check",
+    elapsed: "0.61 s",
+    summary: "Proved the batched NumPy neural core achieves a 148.34× speedup over scalar Python while verifying oracle policies (&gt;95%) across Thermal, DMS, and Foraging with 0.0% newborn weight leakage.",
+    metrics: [
+      ["Batched Speedup", "148.34× (388,974 vs 2,622 steps/s)"],
+      ["Thermal Oracle", "95.31% (const 50.5%, random 51.0%)"],
+      ["Cognitive DMS Oracle", "100.0%"],
+      ["Seasonal Foraging Oracle", "97.04% (random 48.39%)"],
+      ["Twin Newborn-Reset Leak", "0.00% (Twin Oracle passed: True)"]
+    ]
+  },
+  1: {
+    name: "Gate 1 · Causal Epigenetic Memory & Palimpsest Cascade",
+    elapsed: "457.35 s",
+    summary: "Proved live lifetime plasticity causes Identical-Twin opposite adaptation (98.4% intact vs 0.0% ablated), beats matched PyTorch RNN on button swaps, and retains 1,000 distractors at 83.6%.",
+    metrics: [
+      ["Twin Pair Intact Accuracy", "98.44% [97.92%, 99.48%] (n=4 seeds)"],
+      ["Twin Plasticity Off / Newborn Reset", "0.00% / 0.00% (Causal Δ +98.44 pp)"],
+      ["Post-Swap Intact vs Matched RNN", "65.53% [61.13%, 69.92%] vs 59.33%"],
+      ["1,000-Distractor Palimpsest (m=5)", "83.59% vs m=1 fast 50.00% (+33.59 pp CI [+25.78, +40.63])"],
+      ["Foraging Symmetric Purity", "57.85% (quiesce_on_pos: 55.66%)"]
+    ]
+  },
+  2: {
+    name: "Gate 2 · Size-Invariant NDP, Spontaneous Activity & SMGrNN",
+    elapsed: "127.30 s",
+    summary: "Proved compact indirect NDP growth produces sparse valid modular graphs (cost &lt; 0.027 &lt; 0.60, 0 collapses) and SMGrNN volatility mitosis/pruning yields +19.27 pp swap recovery.",
+    metrics: [
+      ["NDP Genome Dim / Collapses", "1,103 params / 0 empty-graph collapses"],
+      ["NDP Wiring Cost (N=24 / N=36)", "0.0190 / 0.0122 (max 0.0264 &lt; 0.60 limit)"],
+      ["4-Button Swap Rewiring ON", "75.56% [67.88%, 83.25%]"],
+      ["Paired Δ vs OFF-at-Shift", "+19.27 pp [+9.90, +28.65 pp] (OFF: 56.29%)"],
+      ["Mitosis / Prune / Bounded Edges", "7.55 / 9.13 / 37.67 final (vs 46.73 growth-only)"]
+    ]
+  },
+  3: {
+    name: "Gate 3 · CMS Continual Memory, Cross-Domain XNOR Transfer & ICM",
+    elapsed: "68.61 s",
+    summary: "Proved K=3 CMS+SI protects 5-room continual memory (-8.07 pp drop), hierarchical schema slows drift to 0.249×, and frozen thermal+linear genomes transfer zero-shot to held-out XNOR & Foraging.",
+    metrics: [
+      ["5-Room Continual Drop (CMS+SI)", "8.07 pp (CMS 91.93% vs Flat 46.35%; Δ +45.57 pp)"],
+      ["Schema / Upstream Drift Ratio", "0.2489× (&lt; 1.0× across 4 seasonal inversions)"],
+      ["Zero-Shot Held-Out DMS (XNOR)", "67.54% [63.28%, 71.80%] (Δ +15.63 pp vs no_plast 51.91%)"],
+      ["Zero-Shot Unseen Foraging", "60.24% [58.25%, 61.56%] (Δ +12.84 pp vs no_plast 47.41%)"],
+      ["PyTorch ICM vs Noisy TV Ratio", "2.4654× (&gt; 1.50× gate)"]
+    ]
+  },
+  4: {
+    name: "Gate 4 · Goldilocks DTG + MAP-Elites QD vs Static OOD Suite",
+    elapsed: "226.02 s",
+    summary: "Starting both curricula symmetrically from zero plasticity, domain-balanced Goldilocks PATA-EC + 6×6 MAP-Elites QD beat static single-domain evolution across all 4 seeds on held-out OOD worlds.",
+    metrics: [
+      ["DTG + QD Held-Out OOD Mean", "54.25% [52.54%, 55.57%] (4 seeds)"],
+      ["Static Thermal Curriculum OOD", "51.66%"],
+      ["Paired 4/4-Seed OOD Advantage", "+2.59 pp [+1.02, +4.56 pp] (ci_low = +0.0102 &gt; 0)"],
+      ["MAP-Elites Archive Coverage", "80.56% (target &gt; 15%)"],
+      ["DTG Accepted / Rejected Tasks", "168 accepted (42/seed) / 9 rejected"]
+    ]
+  }
+};
+
+function renderGatePanel(key) {
+  const el = document.getElementById("gateDetailContainer");
+  if (key === "all") {
+    el.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gate</th><th>Target Domain / Capability</th><th>Status</th><th>Runtime</th><th>Verified Primary Metric</th><th>Ablation / Baseline Margin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num-cell"><strong>Gate 0</strong></td><td>Substrate throughput &amp; environment oracles</td><td><span class="badge-pass">PASSED</span></td><td class="num-cell">0.61 s</td><td class="num-cell">148.3× speedup · Oracles 95.3–100%</td><td class="num-cell">0.0% newborn reset leak</td></tr>
+            <tr><td class="num-cell"><strong>Gate 1</strong></td><td>Twin test, Swap vs RNN, 1000-distractor Palimpsest</td><td><span class="badge-pass">PASSED</span></td><td class="num-cell">457.35 s</td><td class="num-cell">Twin 98.44% · Palimpsest 83.59%</td><td class="num-cell">+98.4 pp twin · +33.6 pp vs m=1</td></tr>
+            <tr><td class="num-cell"><strong>Gate 2</strong></td><td>NDP sparsity, SA, SMGrNN mitosis &amp; pruning</td><td><span class="badge-pass">PASSED</span></td><td class="num-cell">127.30 s</td><td class="num-cell">Cost 0.019 · Rewire ON 75.56%</td><td class="num-cell">+19.27 pp [+9.90, +28.65] vs OFF</td></tr>
+            <tr><td class="num-cell"><strong>Gate 3</strong></td><td>5-Room CMS+SI, zero-shot XNOR/Foraging, ICM</td><td><span class="badge-pass">PASSED</span></td><td class="num-cell">68.61 s</td><td class="num-cell">Drop 8.07 pp · XNOR 67.54% · Forg 60.24%</td><td class="num-cell">+45.6 pp CMS · +15.6 pp XNOR · 2.47× ICM</td></tr>
+            <tr><td class="num-cell"><strong>Gate 4</strong></td><td>Domain-balanced Goldilocks DTG + MAP-Elites QD</td><td><span class="badge-pass">PASSED</span></td><td class="num-cell">226.02 s</td><td class="num-cell">DTG OOD 54.25% · QD cov 80.56%</td><td class="num-cell">+2.59 pp [+1.02, +4.56] 4/4 seeds</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+  const g = GATES_DATA[key];
+  el.innerHTML = `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;">
+        <h3 style="margin:0;">${g.name}</h3>
+        <div><span class="badge-pass">PASSED</span> <span class="mono" style="margin-left:.4rem;color:var(--muted);">${g.elapsed}</span></div>
+      </div>
+      <p style="margin:.6rem 0 1rem;color:var(--muted);">${g.summary}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Verified Value (from <code>runs/v4/gate${key}/gate${key}_summary.json</code>)</th></tr></thead>
+          <tbody>${g.metrics.map(([k, v]) => `<tr><td>${k}</td><td class="num-cell"><strong>${v}</strong></td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+document.querySelectorAll("#gateTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#gateTabs button").forEach(b => b.classList.toggle("active", b === btn));
+    renderGatePanel(btn.dataset.gate);
+  });
+});
+renderGatePanel("all");
+
+/* Chart 1: Palimpsest SVG */
+(function drawPalimpsest() {
+  const svg = document.getElementById("palimpsestChart");
+  const W = 520, H = 270, ml = 50, mr = 20, mt = 24, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xs = [10, 100, 500, 1000];
+  const mapX = d => ml + ((Math.log10(d) - 1) / (3 - 1)) * pw;
+  const mapY = y => mt + (1 - (y - 0.4) / (1.03 - 0.4)) * ph;
+
+  let out = "";
+  [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(yv => {
+    const py = mapY(yv);
+    out += `<line x1="${ml}" y1="${py}" x2="${W - mr}" y2="${py}" stroke="#e7e4dc" stroke-dasharray="${yv === 0.5 ? "5 4" : "none"}" stroke-width="${yv === 0.5 ? 1.4 : 1}" />`;
+    out += `<text x="${ml - 8}" y="${py + 4}" fill="#52606d" font-family="monospace" font-size="10" text-anchor="end">${(yv * 100).toFixed(0)}%</text>`;
+  });
+  xs.forEach(xv => {
+    const px = mapX(xv);
+    out += `<line x1="${px}" y1="${mt}" x2="${px}" y2="${H - mb}" stroke="#efede6" />`;
+    out += `<text x="${px}" y="${H - mb + 16}" fill="#52606d" font-family="monospace" font-size="10.5" text-anchor="middle">D=${xv}</text>`;
+  });
+  out += `<line x1="${ml}" y1="${H - mb}" x2="${W - mr}" y2="${H - mb}" stroke="#182026" />`;
+  out += `<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${H - mb}" stroke="#182026" />`;
+
+  const series = [
+    { name: "scalar_m1_slow", color: "#94a3b8", dash: "5 4", pts: [1.0, 1.0, 1.0, 0.9453125] },
+    { name: "benna_fusi_m5", color: "#1f7a4c", dash: "none", pts: [1.0, 1.0, 0.9296875, 0.8359375] },
+    { name: "benna_fusi_no_forget", color: "#265999", dash: "none", pts: [1.0, 1.0, 0.921875, 0.796875] },
+    { name: "scalar_m1_fast", color: "#b8441e", dash: "none", pts: [1.0, 0.4921875, 0.5078125, 0.5] }
+  ];
+  series.forEach(s => {
+    const dAttr = s.pts.map((y, i) => `${i === 0 ? "M" : "L"}${mapX(xs[i]).toFixed(1)},${mapY(y).toFixed(1)}`).join(" ");
+    out += `<path d="${dAttr}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-dasharray="${s.dash}" />`;
+    s.pts.forEach((y, i) => {
+      out += `<circle cx="${mapX(xs[i]).toFixed(1)}" cy="${mapY(y).toFixed(1)}" r="4" fill="${s.color}" stroke="#fff" stroke-width="1.2"><title>${s.name} @ D=${xs[i]}: ${(y * 100).toFixed(1)}%</title></circle>`;
+    });
+  });
+  // Legend
+  series.forEach((s, idx) => {
+    const lx = ml + (idx % 2) * 215;
+    const ly = H - 10 - (idx >= 2 ? 0 : 12);
+    out += `<rect x="${lx}" y="${ly - 7}" width="12" height="3.5" fill="${s.color}" />`;
+    out += `<text x="${lx + 17}" y="${ly - 3}" fill="#182026" font-family="monospace" font-size="10">${s.name} (${(s.pts[3]*100).toFixed(1)}%)</text>`;
+  });
+  svg.innerHTML = out;
+})();
+
+/* Chart 2: Paired Causal Forest CI Plot */
+(function drawForest() {
+  const svg = document.getElementById("forestChart");
+  const W = 520, H = 270, ml = 165, mr = 24, mt = 18, mb = 36;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const rows = [
+    { lbl: "G1: Twin vs No-Plast", mean: 0.9844, lo: 0.9792, hi: 0.9948, col: "#1f7a4c" },
+    { lbl: "G3: CMS vs Flat 5-Rm", mean: 0.4557, lo: 0.3932, hi: 0.5000, col: "#265999" },
+    { lbl: "G1: M5 vs M1 (1000d)", mean: 0.3359, lo: 0.2578, hi: 0.4063, col: "#1f7a4c" },
+    { lbl: "G2: SMGrNN ON vs OFF", mean: 0.1927, lo: 0.0990, hi: 0.2865, col: "#b8441e" },
+    { lbl: "G3: XNOR vs No-Plast", mean: 0.1563, lo: 0.1020, hi: 0.1988, col: "#265999" },
+    { lbl: "G3: Forg vs No-Plast", mean: 0.1284, lo: 0.0981, hi: 0.1542, col: "#265999" },
+    { lbl: "G4: DTG+QD vs Static", mean: 0.0259, lo: 0.0102, hi: 0.0456, col: "#1f7a4c" }
+  ];
+  const mapX = v => ml + (v / 1.05) * pw;
+  let out = "";
+  [0.0, 0.25, 0.50, 0.75, 1.0].forEach(xv => {
+    const px = mapX(xv);
+    out += `<line x1="${px}" y1="${mt}" x2="${px}" y2="${H - mb}" stroke="${xv === 0 ? "#182026" : "#e7e4dc"}" stroke-dasharray="${xv === 0 ? "4 3" : "none"}" stroke-width="${xv === 0 ? 1.5 : 1}" />`;
+    out += `<text x="${px}" y="${H - mb + 16}" fill="#52606d" font-family="monospace" font-size="10" text-anchor="middle">${xv === 0 ? "0.00 (null)" : "+" + (xv * 100).toFixed(0) + " pp"}</text>`;
+  });
+  const step = ph / rows.length;
+  rows.forEach((r, idx) => {
+    const py = mt + (idx + 0.5) * step;
+    out += `<line x1="${ml}" y1="${py}" x2="${W - mr}" y2="${py}" stroke="#f3f1eb" />`;
+    out += `<text x="${ml - 10}" y="${py + 4}" fill="#182026" font-family="monospace" font-size="10.5" text-anchor="end">${r.lbl}</text>`;
+    const x1 = mapX(r.lo), x2 = mapX(r.hi), xm = mapX(r.mean);
+    out += `<line x1="${x1}" y1="${py}" x2="${x2}" y2="${py}" stroke="${r.col}" stroke-width="2.5" />`;
+    out += `<line x1="${x1}" y1="${py - 5}" x2="${x1}" y2="${py + 5}" stroke="${r.col}" stroke-width="2" />`;
+    out += `<line x1="${x2}" y1="${py - 5}" x2="${x2}" y2="${py + 5}" stroke="${r.col}" stroke-width="2" />`;
+    out += `<circle cx="${xm}" cy="${py}" r="4.5" fill="${r.col}"><title>${r.lbl}: +${(r.mean*100).toFixed(2)} pp [${(r.lo*100).toFixed(2)}, ${(r.hi*100).toFixed(2)}]</title></circle>`;
+    out += `<text x="${x2 + 6}" y="${py + 3.5}" fill="${r.col}" font-family="monospace" font-size="10" font-weight="bold">+${(r.mean*100).toFixed(1)} pp</text>`;
+  });
+  svg.innerHTML = out;
+})();
+
+/* Chart 3: Per-Seed Interactive Grouped Bar Chart */
+const SEED_SERIES = {
+  g2: {
+    aLabel: "SMGrNN Rewire ON", bLabel: "OFF-at-Shift Baseline", aCol: "#1f7a4c", bCol: "#94a3b8",
+    a: [0.82118, 0.68750, 0.84375, 0.67014],
+    b: [0.57118, 0.56771, 0.52083, 0.59201]
+  },
+  g3dms: {
+    aLabel: "Intact Plasticity (XNOR)", bLabel: "plasticity_off_before", aCol: "#265999", bCol: "#94a3b8",
+    a: [0.64219, 0.70625, 0.62344, 0.72969],
+    b: [0.56406, 0.53281, 0.46094, 0.51875]
+  },
+  g3forg: {
+    aLabel: "Intact Zero-Shot Foraging", bLabel: "plasticity_off_before", aCol: "#1f7a4c", bCol: "#94a3b8",
+    a: [0.61461, 0.61659, 0.57183, 0.60668],
+    b: [0.45131, 0.47807, 0.48716, 0.47971]
+  },
+  g4: {
+    aLabel: "Goldilocks DTG + QD (OOD)", bLabel: "Static Thermal Curriculum", aCol: "#b8441e", bCol: "#94a3b8",
+    a: [0.55200, 0.51650, 0.55931, 0.54207],
+    b: [0.54764, 0.48896, 0.50407, 0.52555]
+  }
+};
+
+function drawSeedBars(key) {
+  const svg = document.getElementById("seedBarChart");
+  const d = SEED_SERIES[key];
+  const W = 920, H = 245, ml = 56, mr = 24, mt = 28, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const mapY = v => mt + (1 - v) * ph;
+
+  let out = "";
+  [0.2, 0.4, 0.5, 0.6, 0.8, 1.0].forEach(yv => {
+    const py = mapY(yv);
+    out += `<line x1="${ml}" y1="${py}" x2="${W - mr}" y2="${py}" stroke="${yv === 0.5 ? "#94a3b8" : "#eae7df"}" stroke-dasharray="${yv === 0.5 ? "5 4" : "none"}" />`;
+    out += `<text x="${ml - 8}" y="${py + 4}" fill="#52606d" font-family="monospace" font-size="11" text-anchor="end">${(yv * 100).toFixed(0)}%</text>`;
+  });
+
+  const groupW = pw / 4;
+  const barW = Math.min(54, groupW * 0.28);
+  for (let s = 0; s < 4; s++) {
+    const cx = ml + (s + 0.5) * groupW;
+    const va = d.a[s], vb = d.b[s];
+    const ya = mapY(va), yb = mapY(vb);
+    out += `<rect x="${cx - barW - 4}" y="${ya}" width="${barW}" height="${H - mb - ya}" rx="4" fill="${d.aCol}" />`;
+    out += `<text x="${cx - barW / 2 - 4}" y="${ya - 6}" fill="${d.aCol}" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">${(va*100).toFixed(1)}%</text>`;
+
+    out += `<rect x="${cx + 4}" y="${yb}" width="${barW}" height="${H - mb - yb}" rx="4" fill="${d.bCol}" />`;
+    out += `<text x="${cx + barW / 2 + 4}" y="${yb - 6}" fill="#52606d" font-family="monospace" font-size="11.5" text-anchor="middle">${(vb*100).toFixed(1)}%</text>`;
+
+    const delta = (va - vb) * 100;
+    out += `<text x="${cx}" y="${H - mb + 18}" fill="#182026" font-family="monospace" font-size="12" font-weight="600" text-anchor="middle">Seed ${s} (+${delta.toFixed(1)} pp)</text>`;
+  }
+  out += `<line x1="${ml}" y1="${H - mb}" x2="${W - mr}" y2="${H - mb}" stroke="#182026" />`;
+  out += `<rect x="${ml}" y="8" width="12" height="10" rx="2" fill="${d.aCol}" />`;
+  out += `<text x="${ml + 18}" y="17" fill="#182026" font-family="monospace" font-size="11.5">${d.aLabel}</text>`;
+  out += `<rect x="${ml + 260}" y="8" width="12" height="10" rx="2" fill="${d.bCol}" />`;
+  out += `<text x="${ml + 278}" y="17" fill="#52606d" font-family="monospace" font-size="11.5">${d.bLabel}</text>`;
+  svg.innerHTML = out;
+}
+
+document.querySelectorAll("#seedChartTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#seedChartTabs button").forEach(b => b.classList.toggle("active", b === btn));
+    drawSeedBars(btn.dataset.seedmetric);
+  });
+});
+drawSeedBars("g2");
+</script>
+</body>
+</html>

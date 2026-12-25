@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="The V3.1 recurrent ANN and Temper’s fixed-wiring champion survived 88 ticks each in one unseen thermal room.">
+  <title>Temper V3.1 · Endurance matchup</title>
+  <style>
+    :root { color-scheme: light; --paper:#f8f9f5; --ink:#242a30; --muted:#536063; --line:#cdd3cf; --heat:#a6401d; }
+    * { box-sizing:border-box }
+    html { font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--paper) }
+    body { margin:0; font-size:1rem; line-height:1.55 }
+    main { width:min(69rem,calc(100% - 3rem)); margin:0 auto 2rem }
+    header { display:flex; align-items:baseline; justify-content:space-between; padding:1.3rem 0 .9rem; border-bottom:2px solid var(--ink) }
+    .brand { font-family:Georgia,serif; font-weight:700; font-size:1.7rem; letter-spacing:-.06em }
+    .version,th,td,code,.meta { font-variant-numeric:tabular-nums }
+    .meta { font: .82rem/1.5 ui-monospace,monospace; color:var(--muted) }
+    .version { margin-left:.5rem; color:var(--heat); font: .8rem ui-monospace,monospace }
+    .lead,.evidence { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(2rem,6vw,5rem) }
+    .lead { align-items:center; padding:clamp(2rem,5vw,4rem) 0 }
+    h1,h2,p,figure { margin:0 }
+    h1,h2 { font-family:Georgia,'Times New Roman',serif; font-weight:normal; letter-spacing:-.045em }
+    h1 { font-size:clamp(3.3rem,7vw,6.6rem); line-height:.98; margin:.5rem 0 1rem }
+    h1 em { color:var(--heat); font-weight:normal }
+    h2 { font-size:clamp(1.65rem,3vw,2.2rem); line-height:1.15; margin-bottom:.7rem }
+    .summary { max-width:38rem; font-size:clamp(1.05rem,1.6vw,1.22rem); line-height:1.46 }
+    .kicker { font: .81rem ui-monospace,monospace; letter-spacing:.07em; text-transform:uppercase; color:var(--muted) }
+    table { width:100%; border-collapse:collapse; text-align:right }
+    th,td { padding:.55rem 0 .55rem .6rem; border-bottom:1px solid var(--line) }
+    th:first-child { text-align:left; padding-left:0 }
+    thead th { font-size:.87rem; color:var(--muted); font-weight:500; border-bottom-color:var(--ink); vertical-align:bottom }
+    tbody th { font-size:.98rem; font-weight:normal }
+    td { font:1.08rem ui-monospace,monospace }
+    tbody tr:first-child td { font-weight:bold; color:var(--heat) }
+    .evidence { padding:2rem 0; border-top:1px solid var(--line); align-items:start }
+    figure svg { display:block; width:100%; height:auto; margin-top:.9rem; overflow:visible }
+    .note { font-size:.94rem; color:var(--muted) }
+    .method p + p { margin-top:.9rem }
+    .method code { white-space:nowrap }
+    a { color:var(--heat); text-decoration-thickness:1px; text-underline-offset:.2em }
+    a:hover { text-decoration-thickness:2px }
+    :focus-visible { outline:2px solid var(--heat); outline-offset:4px }
+    details { border-top:1px solid var(--ink); border-bottom:1px solid var(--line) }
+    summary { padding:.85rem 0; cursor:pointer; font-weight:600 }
+    .files { padding:0 0 1rem; display:grid; gap:.5rem }
+    .files nav { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem }
+    code { font: .88em/1.5 ui-monospace,monospace; overflow-wrap:anywhere }
+    @media(max-width:740px) {
+      main { width:calc(100% - 2.1rem) }
+      .lead,.evidence { grid-template-columns:1fr; gap:1.6rem }
+      .lead { padding:2rem 0 1.6rem }
+      .evidence { padding:1.6rem 0 }
+      header { padding-top:.85rem }
+    }
+    @media print { main { width:100% } body { background:white } .lead,.evidence { gap:2rem } details { display:none } }
+  </style>
+</head>
+<body>
+<main>
+  <header><div><span class="brand">Temper</span><span class="version">V3.1</span></div><span class="meta">Experiment report</span></header>
+  <section class="lead" aria-labelledby="result">
+    <div>
+      <p class="kicker">Stage 4 · Endurance matchup</p>
+      <h1 id="result">An <em>88-tick</em> draw.</h1>
+      <p class="summary">The trained recurrent ANN and Temper’s fixed-wiring champion each survived 88 ticks in the same unseen room. Both died from accumulated heat injury on tick 89.</p>
+    </div>
+    <table aria-label="Controller outcomes in the unseen room">
+      <thead><tr><th scope="col">Room outcome</th><th scope="col"><abbr title="Recurrent neural network">RNN</abbr></th><th scope="col">Temper</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ticks alive</th><td>88</td><td>88</td></tr>
+        <tr><th scope="row">Button presses</th><td>20</td><td>12</td></tr>
+        <tr><th scope="row">Ticks with master power on</th><td>37</td><td>4</td></tr>
+        <tr><th scope="row">Ticks in comfort</th><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="evidence" aria-label="Evidence and experiment design">
+    <figure aria-labelledby="plot-heading">
+      <h2 id="plot-heading">The room heated up.</h2>
+      <p class="note">Both rooms followed the same temperature curve. Each mark below it is a button press.</p>
+      <svg role="img" aria-labelledby="chart-title chart-desc" xmlns:xlink="http://www.w3.org/1999/xlink" width="432pt" height="198pt" viewBox="0 0 432 198" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<title id="chart-title">Room temperature and controller button presses</title><desc id="chart-desc">Both rooms follow one temperature curve from 27.52 °C to a peak of 37.93 °C at tick 76. Two rows beneath show the times of all 20 ANN presses and 12 Temper presses.</desc>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 198 
+L 432 198 
+L 432 0 
+L 0 0 
+L 0 198 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 45.36 119.173585 
+L 419.904 119.173585 
+L 419.904 9.9 
+L 45.36 9.9 
+L 45.36 119.173585 
+z
+" style="fill: none"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 247.037538 119.173585 
+L 247.037538 9.9 
+" clip-path="url(#p1f1acc0bb0)" style="fill: none; stroke-dasharray: 2,2.4; stroke-dashoffset: 0; stroke: #7c8688; stroke-width: 0.8"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_2"/>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3"/>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_4"/>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_5"/>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_6"/>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 45.36 112.123676 
+L 419.904 112.123676 
+" clip-path="url(#p1f1acc0bb0)" style="fill: none; stroke: #d4d8d4; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="41.36" y="116.302387" transform="rotate(-0 41.36 116.302387)">26°</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 45.36 69.824224 
+L 419.904 69.824224 
+" clip-path="url(#p1f1acc0bb0)" style="fill: none; stroke: #d4d8d4; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="41.36" y="74.002935" transform="rotate(-0 41.36 74.002935)">32°</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 45.36 27.524772 
+L 419.904 27.524772 
+" clip-path="url(#p1f1acc0bb0)" style="fill: none; stroke: #d4d8d4; stroke-width: 0.65; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="41.36" y="31.703483" transform="rotate(-0 41.36 31.703483)">38°</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <path d="M 49.475868 101.432354 
+L 53.591736 99.117092 
+L 57.707604 95.955419 
+L 61.823473 92.592786 
+L 65.939341 89.311384 
+L 70.055209 86.232839 
+L 74.171077 83.407495 
+L 78.286945 80.853734 
+L 82.402813 78.575289 
+L 86.518681 76.568885 
+L 90.634549 74.827596 
+L 94.750418 73.342354 
+L 98.866286 72.102618 
+L 102.982154 71.096706 
+L 107.098022 70.31196 
+L 111.21389 69.734864 
+L 115.329758 69.351131 
+L 119.445626 69.145783 
+L 123.561495 69.103239 
+L 127.677363 69.207404 
+L 131.793231 69.441761 
+L 135.909099 69.78947 
+L 140.024967 70.233471 
+L 144.140835 70.756588 
+L 148.256703 71.34164 
+L 152.372571 71.971547 
+L 156.48844 72.629442 
+L 160.604308 73.298782 
+L 164.720176 73.963453 
+L 168.836044 74.607878 
+L 172.951912 75.217121 
+L 177.06778 75.776982 
+L 181.183648 76.274096 
+L 185.299516 76.696015 
+L 189.415385 77.031295 
+L 193.531253 77.269566 
+L 197.647121 77.401602 
+L 201.762989 77.419376 
+L 205.878857 77.316113 
+L 209.994725 77.086323 
+L 214.110593 76.725839 
+L 218.226462 76.231832 
+L 222.34233 75.60282 
+L 226.458198 74.838673 
+L 230.574066 73.940596 
+L 234.689934 72.91111 
+L 238.805802 71.754024 
+L 242.92167 70.474388 
+L 247.037538 69.078448 
+L 251.153407 67.573579 
+L 255.269275 65.968227 
+L 259.385143 64.27182 
+L 263.501011 62.494692 
+L 267.616879 60.64799 
+L 271.732747 58.743572 
+L 275.848615 56.79391 
+L 279.964484 54.811979 
+L 284.080352 52.811146 
+L 288.19622 50.805055 
+L 292.312088 48.807513 
+L 296.427956 46.832371 
+L 300.543824 44.893405 
+L 304.659692 43.004203 
+L 308.77556 41.178049 
+L 312.891429 39.42781 
+L 317.007297 37.765826 
+L 321.123165 36.20381 
+L 325.239033 34.752747 
+L 329.354901 33.4228 
+L 333.470769 32.223225 
+L 337.586637 31.162295 
+L 341.702505 30.247228 
+L 345.818374 29.484122 
+L 349.934242 28.87791 
+L 354.05011 28.43231 
+L 358.165978 28.149796 
+L 362.281846 28.031577 
+L 366.397714 28.07758 
+L 370.513582 28.286452 
+L 374.629451 28.655566 
+L 378.745319 29.181042 
+L 382.861187 29.857778 
+L 386.977055 30.679484 
+L 391.092923 31.638737 
+L 395.208791 32.727036 
+L 399.324659 33.934868 
+L 403.440527 35.251789 
+L 407.556396 36.666498 
+L 411.672264 38.166937 
+L 415.788132 39.740381 
+" clip-path="url(#p1f1acc0bb0)" style="fill: none; stroke: #b44820; stroke-width: 2.35; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="242.92167" y="18.148575" transform="rotate(-0 242.92167 18.148575)">Panel remap</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mcdfb036f6b" d="M 0 2 
+C 0.530406 2 1.03916 1.789267 1.414214 1.414214 
+C 1.789267 1.03916 2 0.530406 2 0 
+C 2 -0.530406 1.789267 -1.03916 1.414214 -1.414214 
+C 1.03916 -1.789267 0.530406 -2 0 -2 
+C -0.530406 -2 -1.03916 -1.789267 -1.414214 -1.414214 
+C -1.789267 -1.03916 -2 -0.530406 -2 0 
+C -2 0.530406 -1.789267 1.03916 -1.414214 1.414214 
+C -1.03916 1.789267 -0.530406 2 0 2 
+z
+" style="stroke: #b44820"/>
+    </defs>
+    <g clip-path="url(#p1f1acc0bb0)">
+     <use xlink:href="#mcdfb036f6b" x="49.475868" y="101.432354" style="fill: #b44820; stroke: #b44820"/>
+     <use xlink:href="#mcdfb036f6b" x="415.788132" y="39.740381" style="fill: #b44820; stroke: #b44820"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_3">
+    <path d="M 45.36 164.34 
+L 419.904 164.34 
+L 419.904 127.915472 
+L 45.36 127.915472 
+L 45.36 164.34 
+z
+" style="fill: none"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 247.037538 164.34 
+L 247.037538 127.915472 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke-dasharray: 2,2.4; stroke-dashoffset: 0; stroke: #7c8688; stroke-width: 0.8"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_6">
+     <g id="line2d_15"/>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="49.475868" y="176.697422" transform="rotate(-0 49.475868 176.697422)">0</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_16"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="148.256703" y="176.697422" transform="rotate(-0 148.256703 176.697422)">24</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_17"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="247.037538" y="176.697422" transform="rotate(-0 247.037538 176.697422)">48</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_18"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="345.818374" y="176.697422" transform="rotate(-0 345.818374 176.697422)">72</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_19"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="415.788132" y="176.697422" transform="rotate(-0 415.788132 176.697422)">89</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #596469" x="232.632" y="190.938437" transform="rotate(-0 232.632 190.938437)">Room tick</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_4">
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="41.36" y="140.076304" transform="rotate(-0 41.36 140.076304)">RNN</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21"/>
+     <g id="text_12">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #596469" x="41.36" y="158.288568" transform="rotate(-0 41.36 158.288568)">Temper</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 49.475868 136.657358 
+L 415.788132 136.657358 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #d4d8d4; stroke-width: 0.65"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 57.707604 140.846179 
+L 57.707604 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 74.171077 140.846179 
+L 74.171077 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 90.634549 140.846179 
+L 90.634549 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 107.098022 140.846179 
+L 107.098022 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 123.561495 140.846179 
+L 123.561495 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 144.140835 140.846179 
+L 144.140835 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 160.604308 140.846179 
+L 160.604308 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 177.06778 140.846179 
+L 177.06778 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 197.647121 140.846179 
+L 197.647121 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 214.110593 140.846179 
+L 214.110593 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 230.574066 140.846179 
+L 230.574066 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 247.037538 140.846179 
+L 247.037538 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 263.501011 140.846179 
+L 263.501011 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 279.964484 140.846179 
+L 279.964484 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 296.427956 140.846179 
+L 296.427956 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 312.891429 140.846179 
+L 312.891429 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 341.702505 140.846179 
+L 341.702505 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 370.513582 140.846179 
+L 370.513582 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 395.208791 140.846179 
+L 395.208791 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+    <path d="M 411.672264 140.846179 
+L 411.672264 132.468538 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #b44820; stroke-width: 1.6"/>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 49.475868 154.869623 
+L 415.788132 154.869623 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #d4d8d4; stroke-width: 0.65"/>
+   </g>
+   <g id="LineCollection_4">
+    <path d="M 115.329758 159.058443 
+L 115.329758 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 131.793231 159.058443 
+L 131.793231 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 148.256703 159.058443 
+L 148.256703 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 251.153407 159.058443 
+L 251.153407 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 267.616879 159.058443 
+L 267.616879 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 284.080352 159.058443 
+L 284.080352 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 300.543824 159.058443 
+L 300.543824 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 317.007297 159.058443 
+L 317.007297 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 333.470769 159.058443 
+L 333.470769 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 354.05011 159.058443 
+L 354.05011 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 370.513582 159.058443 
+L 370.513582 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+    <path d="M 407.556396 159.058443 
+L 407.556396 150.680802 
+" clip-path="url(#pfbb48ec0e7)" style="fill: none; stroke: #286c6a; stroke-width: 1.6"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1f1acc0bb0">
+   <rect x="45.36" y="9.9" width="374.544" height="109.273585"/>
+  </clipPath>
+  <clipPath id="pfbb48ec0e7">
+   <rect x="45.36" y="127.915472" width="374.544" height="36.424528"/>
+  </clipPath>
+ </defs>
+</svg>
+    </figure>
+    <div class="method">
+      <h2>Why they tied</h2>
+      <p>Their actions first differed on tick 2, when the ANN pressed the vent button and Temper waited. Neither controller ever ran the AC or heater. Both rooms peaked at <strong>37.93 °C</strong>.</p>
+      <p class="note">The ANN trained for 8,834 generations on the V3 curriculum. After its weights were frozen, it faced champion <code>g008833-018</code> in one newly drawn room. The panel remapped at tick 48.</p>
+    </div>
+  </section>
+  <details>
+    <summary>Replay and download the data</summary>
+    <div class="files">
+      <p>Room seed <code>20780407928233399470</code></p>
+      <p>From the repository root, run <code>python3 -m temper.v31 replay reports/v3.1</code></p>
+      <nav aria-label="Data downloads"><a href="match.json">Match data</a><a href="training.json">Training totals</a><a href="rnn.csv.gz" download>ANN trace</a><a href="temper.csv.gz" download>Temper trace</a><a href="policy.npz" download>Frozen weights</a></nav>
+    </div>
+  </details>
+</main>
+</body>
+</html>

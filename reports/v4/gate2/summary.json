@@ -1,0 +1,77 @@
+{
+  "run": "gate2",
+  "gates": {
+    "2": {
+      "gate": 2,
+      "passed": true,
+      "elapsed_s": 127.30192377604544,
+      "ndp_dim": 1103,
+      "ndp_wiring_cost_n24_mean": 0.01904709147612731,
+      "ndp_wiring_cost_n36_mean": 0.012237179781213343,
+      "ndp_wiring_cost_max": 0.026356841415649285,
+      "ndp_empty_collapses": 0,
+      "bottleneck_intact_post_ci": {
+        "mean": 0.755642361111111,
+        "ci_low": 0.6788194444444444,
+        "ci_high": 0.8324652777777778,
+        "n": 4
+      },
+      "swap_rewiring_on_mean": 0.755642361111111,
+      "bottleneck_off_shift_mean": 0.5629340277777777,
+      "bottleneck_off_birth_mean": 0.5629340277777777,
+      "bottleneck_intact_vs_off_shift_ci": {
+        "mean": 0.1927083333333334,
+        "ci_low": 0.09895833333333343,
+        "ci_high": 0.28645833333333337,
+        "n": 4
+      },
+      "mitosis_mean": 7.546875,
+      "prune_mean": 9.125,
+      "intact_final_edges_mean": 37.671875,
+      "growth_only_final_edges_mean": 46.734375,
+      "seeds": [
+        {
+          "seed_idx": 0,
+          "intact_post_acc": 0.8211805555555556,
+          "off_at_shift_post_acc": 0.5711805555555556,
+          "off_from_birth_post_acc": 0.5711805555555556,
+          "mitosis_mean": 7.125,
+          "prune_mean": 6.8125,
+          "intact_final_edges": 40.4375,
+          "growth_only_final_edges": 47.125
+        },
+        {
+          "seed_idx": 1,
+          "intact_post_acc": 0.6875,
+          "off_at_shift_post_acc": 0.5677083333333333,
+          "off_from_birth_post_acc": 0.5677083333333333,
+          "mitosis_mean": 8.6875,
+          "prune_mean": 11.875,
+          "intact_final_edges": 37.6875,
+          "growth_only_final_edges": 47.125
+        },
+        {
+          "seed_idx": 2,
+          "intact_post_acc": 0.84375,
+          "off_at_shift_post_acc": 0.5208333333333333,
+          "off_from_birth_post_acc": 0.5208333333333333,
+          "mitosis_mean": 6.0,
+          "prune_mean": 2.6875,
+          "intact_final_edges": 43.4375,
+          "growth_only_final_edges": 46.125
+        },
+        {
+          "seed_idx": 3,
+          "intact_post_acc": 0.670138888888889,
+          "off_at_shift_post_acc": 0.5920138888888888,
+          "off_from_birth_post_acc": 0.5920138888888888,
+          "mitosis_mean": 8.375,
+          "prune_mean": 15.125,
+          "intact_final_edges": 29.125,
+          "growth_only_final_edges": 46.5625
+        }
+      ]
+    }
+  },
+  "generations_count": 96
+}

@@ -1,0 +1,49 @@
+Category	Year	Title	Landing page	PDF candidates
+Core EPANN	2018	Born to Learn: The Inspiration, Progress, and Future of Evolved Plastic Artificial Neural Networks	https://pubmed.ncbi.nlm.nih.gov/30142505/	https://sebastianrisi.com/wp-content/uploads/soltoggio_nn18.pdf
+Core EPANN	2023	Learning to Acquire Novel Cognitive Tasks with Evolution, Plasticity and Meta-Meta-Learning	https://proceedings.mlr.press/v202/miconi23a.html	https://proceedings.mlr.press/v202/miconi23a/miconi23a.pdf;https://arxiv.org/pdf/2112.08588
+Core EPANN	2020	Meta-Learning through Hebbian Plasticity in Random Networks	https://arxiv.org/abs/2007.02686	https://arxiv.org/pdf/2007.02686
+Core EPANN	2013	On the Relationships between Generative Encodings, Regularity, and Learning Abilities when Evolving Plastic Artificial Neural Networks	https://doi.org/10.1371/journal.pone.0079138	https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0079138&type=printable
+Core EPANN	2021	Evolving Plasticity for Autonomous Learning under Changing Environmental Conditions	https://pubmed.ncbi.nlm.nih.gov/34467993/	https://arxiv.org/pdf/1904.01709;https://pure.tue.nl/ws/portalfiles/portal/122570653/1904.01709.pdf
+Architecture	2002	Evolving Neural Networks through Augmenting Topologies (NEAT)	https://pubmed.ncbi.nlm.nih.gov/12180173/	https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf
+Architecture	2008	Neuroevolution and Complexifying Genetic Architectures for Memory and Control Tasks	https://pmc.ncbi.nlm.nih.gov/articles/PMC2758373/	https://link.springer.com/content/pdf/10.1007/s12064-008-0029-9.pdf
+Architecture	2009	A Hypercube-Based Encoding for Evolving Large-Scale Neural Networks (HyperNEAT)	https://pubmed.ncbi.nlm.nih.gov/19199382/	https://eplex.cs.ucf.edu/papers/stanley_alife09.pdf
+Architecture	2011	Evolving Scalable and Modular Adaptive Networks with Developmental Symbolic Encoding	https://pmc.ncbi.nlm.nih.gov/articles/PMC3161195/	
+Architecture	2013	The Evolutionary Origins of Modularity	https://pmc.ncbi.nlm.nih.gov/articles/PMC3574393/	
+Architecture	2016	The Evolutionary Origins of Hierarchy	https://pubmed.ncbi.nlm.nih.gov/27280881/	
+Architecture	2020	AutoML-Zero: Evolving Machine Learning Algorithms From Scratch	https://proceedings.mlr.press/v119/real20a.html	https://proceedings.mlr.press/v119/real20a/real20a.pdf
+Architecture	2024	Evolving Self-Assembling Neural Networks: From Spontaneous Activity to Experience-Dependent Learning	https://arxiv.org/abs/2406.09787	https://arxiv.org/pdf/2406.09787
+Architecture	2025	Neuroevolution Insights into Biological Neural Computation	https://pmc.ncbi.nlm.nih.gov/articles/PMC12238971/	
+Plasticity and SNNs	2018	Differentiable Plasticity	https://proceedings.mlr.press/v80/miconi18a.html	https://proceedings.mlr.press/v80/miconi18a/miconi18a.pdf
+Plasticity and SNNs	2021	Evolving Interpretable Plasticity for Spiking Networks	https://pmc.ncbi.nlm.nih.gov/articles/PMC8553337/	
+Plasticity and SNNs	2023	Meta-SpikePropamine	https://pmc.ncbi.nlm.nih.gov/articles/PMC10213417/	
+Plasticity and SNNs	2023	Meta-Learning Biologically Plausible Plasticity Rules	https://www.nature.com/articles/s41467-023-37562-1	https://www.nature.com/articles/s41467-023-37562-1.pdf
+Plasticity and SNNs	2023	Learning Rules in Spiking Neural Networks: A Survey	https://www.sciencedirect.com/science/article/pii/S0925231223001662	
+Plasticity and SNNs	2024	Brain-Inspired Learning Rules for SNN-Based Control	https://pmc.ncbi.nlm.nih.gov/articles/PMC11704115/	
+Plasticity and SNNs	2025	Balancing Complexity, Performance and Plausibility to Meta Learn Plasticity Rules in Recurrent Spiking Networks	https://pmc.ncbi.nlm.nih.gov/articles/PMC12021293/	
+Artificial life	2009	How Evolution Guides Complexity (Polyworld)	https://pmc.ncbi.nlm.nih.gov/articles/PMC2801533/	
+Artificial life	2019	Evolutionary Innovations and Where to Find Them	https://pubmed.ncbi.nlm.nih.gov/31150286/	
+Artificial life	2019	The MODES Toolbox	https://pubmed.ncbi.nlm.nih.gov/30933626/	
+Artificial life	2019	On the Potential for Open-Endedness in Neural Networks	https://doi.org/10.1162/artl_a_00286	https://arxiv.org/pdf/1812.04907
+Artificial life	2020	Enhanced POET	https://proceedings.mlr.press/v119/wang20l.html	https://proceedings.mlr.press/v119/wang20l/wang20l.pdf
+Artificial life	2020	Growing Neural Cellular Automata	https://doi.org/10.23915/distill.00023	
+Artificial life	2021	Open-Ended Learning Leads to Generally Capable Agents	https://arxiv.org/abs/2107.12808	https://arxiv.org/pdf/2107.12808
+Artificial life	2023	Towards Self-Assembling Artificial Neural Networks through Neural Developmental Programs	https://arxiv.org/abs/2307.08197	https://arxiv.org/pdf/2307.08197
+Artificial life	2024	Evolutionary Implications of Self-Assembling Cybernetic Materials	https://pmc.ncbi.nlm.nih.gov/articles/PMC11275831/	
+Artificial life	2026	Self-Replicating Neural Cellular Automata	https://www.mdpi.com/2313-433X/12/10/496	https://arxiv.org/pdf/2609.19902
+Memory and continual learning	2016	What Learning Systems Do Intelligent Agents Need?	https://pubmed.ncbi.nlm.nih.gov/27315762/	
+Memory and continual learning	2017	Continual Learning Through Synaptic Intelligence	https://proceedings.mlr.press/v70/zenke17a.html	https://proceedings.mlr.press/v70/zenke17a/zenke17a.pdf
+Memory and continual learning	2025	Titans: Learning to Memorize at Test Time	https://research.google/pubs/titans-learning-to-memorize-at-test-time/	https://arxiv.org/pdf/2501.00663
+Memory and continual learning	2025	Nested Learning: The Illusion of Deep Learning Architectures	https://proceedings.neurips.cc/paper_files/paper/2025/hash/4309616aaed8e848009bc4a7ef73b493-Abstract-Conference.html	https://proceedings.neurips.cc/paper_files/paper/2025/file/4309616aaed8e848009bc4a7ef73b493-Paper-Conference.pdf
+Memory and continual learning	2026	Hierarchical Learning Creates Invariant Schema within Plastic Neural Networks	https://link.springer.com/article/10.1007/s10827-026-00940-x	https://link.springer.com/content/pdf/10.1007/s10827-026-00940-x.pdf
+Motivation and world models	2014	Homeostatic Reinforcement Learning	https://elifesciences.org/articles/04811	https://elifesciences.org/articles/04811.pdf
+Motivation and world models	2016	Meta-Learning with Memory-Augmented Neural Networks	https://proceedings.mlr.press/v48/santoro16.html	https://proceedings.mlr.press/v48/santoro16.pdf
+Motivation and world models	2016	Computational Principles of Synaptic Memory Consolidation	https://www.nature.com/articles/nn.4401	https://www.nature.com/articles/nn.4401.pdf
+Motivation and world models	2016	RL2: Fast Reinforcement Learning via Slow Reinforcement Learning	https://arxiv.org/abs/1611.02779	https://arxiv.org/pdf/1611.02779
+Motivation and world models	2016	Learning to Learn by Gradient Descent by Gradient Descent	https://arxiv.org/abs/1606.04474	https://arxiv.org/pdf/1606.04474
+Motivation and world models	2017	Curiosity-Driven Exploration by Self-Supervised Prediction	https://proceedings.mlr.press/v70/pathak17a.html	https://proceedings.mlr.press/v70/pathak17a/pathak17a.pdf
+Motivation and world models	2022	A Path Towards Autonomous Machine Intelligence	https://openreview.net/forum?id=BZ5a1r-kVsf	https://openreview.net/pdf?id=BZ5a1r-kVsf
+Motivation and world models	2025	Mastering Diverse Control Tasks Through World Models (DreamerV3)	https://www.nature.com/articles/s41586-025-08744-2	https://arxiv.org/pdf/2301.04104
+Recent research	2026	Autoplastic Neural Network: Self-Evolving Networks with Dynamic Connectivity and Modality Adaptation	https://www.nature.com/articles/s44387-026-00169-0	https://www.nature.com/articles/s44387-026-00169-0_reference.pdf
+Recent research	2026	Self-Motivated Growing Neural Network for Adaptive Architecture via Local Structural Plasticity	https://discovery.ucl.ac.uk/id/eprint/10232224/	https://discovery.ucl.ac.uk/id/eprint/10232224/1/1-s2.0-S092523122601979X-main.pdf;https://arxiv.org/pdf/2512.12713
+Recent research	2026	How Biological Synapses Self-Assemble Gradient Learning	https://dspace.mit.edu/entities/publication/67d18ac3-31c6-45a2-923e-1876e1a959ed	
+Recent research	2026	Self-Assembling Intelligence: Self-Organisation, Development, and Control in Artificial Neural Systems (PhD thesis)	https://researcher.itu.dk/en/publications/self-assembling-intelligence-self-organisation-development-and-co/	

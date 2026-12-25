@@ -1,0 +1,92 @@
+{
+  "run": "gate3",
+  "gates": {
+    "3": {
+      "gate": 3,
+      "passed": true,
+      "elapsed_s": 68.61489966500085,
+      "continual_5room_drop_mean": 0.08072916666666669,
+      "continual_5room_cms_after5_mean": 0.9192708333333334,
+      "continual_5room_flat_after5_mean": 0.4635416666666667,
+      "continual_cms_vs_flat_ci": {
+        "mean": 0.45572916666666663,
+        "ci_low": 0.3932291666666666,
+        "ci_high": 0.5,
+        "n": 4
+      },
+      "schema_vs_upstream_drift_ratio_mean": 0.24893957058202185,
+      "transfer_dms_acc": 0.675390625,
+      "transfer_dms_ci": {
+        "mean": 0.675390625,
+        "ci_low": 0.6328125,
+        "ci_high": 0.71796875,
+        "n": 4
+      },
+      "transfer_dms_no_plast_mean": 0.519140625,
+      "transfer_dms_vs_no_plast_ci": {
+        "mean": 0.15625,
+        "ci_low": 0.10195312499999992,
+        "ci_high": 0.19882812500000002,
+        "n": 4
+      },
+      "transfer_foraging_purity": 0.602429044535923,
+      "transfer_foraging_ci": {
+        "mean": 0.602429044535923,
+        "ci_low": 0.5825233671995469,
+        "ci_high": 0.615602394770286,
+        "n": 4
+      },
+      "transfer_foraging_no_plast_mean": 0.47406161512532624,
+      "transfer_foraging_vs_no_plast_ci": {
+        "mean": 0.12836742941059687,
+        "ci_low": 0.09812822903217362,
+        "ci_high": 0.15422430707521856,
+        "n": 4
+      },
+      "icm_surprise_ratio_mean": 2.465405101654679,
+      "seeds": [
+        {
+          "seed_idx": 0,
+          "continual_5room_drop": 0.11458333333333337,
+          "schema_vs_upstream_drift_ratio": 0.19329368270116548,
+          "transfer_dms_intact": 0.6421874999999999,
+          "transfer_dms_no_plast": 0.5640625,
+          "transfer_foraging_intact": 0.6146132506574684,
+          "transfer_foraging_no_plast": 0.45130702552083146,
+          "icm_surprise_vs_noisy_tv_ratio": 4.1810722689555755
+        },
+        {
+          "seed_idx": 1,
+          "continual_5room_drop": 0.05208333333333337,
+          "schema_vs_upstream_drift_ratio": 0.2952398375124337,
+          "transfer_dms_intact": 0.70625,
+          "transfer_dms_no_plast": 0.5328125,
+          "transfer_foraging_intact": 0.6165915388831036,
+          "transfer_foraging_no_plast": 0.4780705875252702,
+          "icm_surprise_vs_noisy_tv_ratio": 1.4304834784940863
+        },
+        {
+          "seed_idx": 2,
+          "continual_5room_drop": 0.08333333333333337,
+          "schema_vs_upstream_drift_ratio": 0.14814955664447582,
+          "transfer_dms_intact": 0.6234375000000001,
+          "transfer_dms_no_plast": 0.4609375,
+          "transfer_foraging_intact": 0.5718267393802396,
+          "transfer_foraging_no_plast": 0.48716275112328594,
+          "icm_surprise_vs_noisy_tv_ratio": 2.080340339442596
+        },
+        {
+          "seed_idx": 3,
+          "continual_5room_drop": 0.07291666666666663,
+          "schema_vs_upstream_drift_ratio": 0.35907520547001237,
+          "transfer_dms_intact": 0.7296875,
+          "transfer_dms_no_plast": 0.51875,
+          "transfer_foraging_intact": 0.6066846492228807,
+          "transfer_foraging_no_plast": 0.4797060963319173,
+          "icm_surprise_vs_noisy_tv_ratio": 2.169724319726457
+        }
+      ]
+    }
+  },
+  "generations_count": 48
+}
